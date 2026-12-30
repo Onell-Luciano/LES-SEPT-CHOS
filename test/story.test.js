@@ -9,6 +9,8 @@ import { closed, PODS, BINS, SMELLS, CLAUSES, BUNDLES, FAMILIES } from '../src/c
 import { closed4, CRABS, NOTCH, ROUTE, TIDE, levelAt, passable } from '../src/content/chapitre4.js';
 import { closed5, drift, OLD, PLANKS, RELAY, SHEET } from '../src/content/chapitre5.js';
 import { closed6, bestMouth, BOARDS, FORKS, LEDGER, RUBBLE, SONG, told } from '../src/content/chapitre6.js';
+import { buoyed, closed7, MOORS, QUIZ, SIGNS, SWING } from '../src/content/chapitre7.js';
+import { seabed } from '../src/world/reef.js';
 import { RELAYS, STATIONS } from '../src/content/stations.js';
 import { PEOPLE, CLUES, SOUNDS, SPECIES } from '../src/content/notebook.js';
 
@@ -40,6 +42,7 @@ const variants = [
   { fame: 'crowd', repaired5: true, contract: 'exclusive' }, { fame: 'crowd', repaired5: false, contract: 'collective' }, { fame: 'locked', repaired5: true }, { fame: 'locked', repaired5: false }, { fame: 'shared' },
   { slack4: 'late', birds: 'fled', crabMiss: 2, channel: 'open', place4: 'exact', unheard: 'tovo', frag4: 'half' }, { channel: 'block', place4: 'vague', unheard: 'zaina', repaired4: true, frag4: 'whole' }, { channel: 'study', place4: 'asked', unheard: 'lanto' }, { channel: 'open', repaired4: false, unheard: 'nirina' },
   { path: 'short', repaired6: true, heart: 'name' }, { path: 'short', repaired6: false, heart: 'kept' }, { path: 'long', heart: 'number' }, { path: 'bridge', heart: 'name' },
+  { thumb7: true, reef7: 'open', dera7: 'knock' }, { reef7: 'open', repaired7: true, gift3: true, dera7: 'reef' }, { reef7: 'refuse', dera7: 'quiet' }, { reef7: 'refuse', repaired7: true }, { reef7: 'share', place4: 'vague', channel: 'study' },
 ].map((flags) => ({ ...fresh(), flags }));
 
 test('tous les dialogues se terminent et toutes les répliques sont atteignables', () => {
@@ -320,7 +323,7 @@ test('chapitre 6 : l’écho a toujours une bonne réponse, et le registre dit l
 
 test('aucun chapitre n’écrase les textes d’un autre', async () => {
   const seen = new Map();
-  for (const n of [2, 3, 4, 5, 6]) {
+  for (const n of [2, 3, 4, 5, 6, 7]) {
     const m = await import(`../src/content/chapitre${n}.js`);
     for (const [kind, all] of [['TALKS', TALKS], ['THOUGHTS', THOUGHTS]]) for (const [id, v] of Object.entries(m[kind + n])) {
       assert.ok(!seen.has(kind + id), `${id} : chapitres ${seen.get(kind + id)} et ${n}`);
@@ -337,4 +340,41 @@ test('chapitre 6 : le registre tient compte des réparations', () => {
   assert.match(line(131, { tale: 'stolen', taleErased: true })[1], /Réparée/);
   assert.match(line(233, { fame: 'locked' })[1], /boîte/);
   assert.match(line(233, { fame: 'crowd' })[1], /route/);
+});
+
+test('chapitre 7 : trois réponses à Rado, cinq suites, et les deux silences se réparent', () => {
+  const after = new Set();
+  const doors = new Set();
+  for (const a of explore('offer7', fresh())) {
+    assert.ok(a.decisions.some((d) => d.id === 'recif'));
+    for (const s of explore('months7', a)) {
+      after.add(s.decisions.find((d) => d.id === 'recif').after);
+      doors.add(`${s.flags.reef7}/${closed7(s)}/${buoyed(s)}`);
+      for (const e of explore('ripple7', s)) assert.ok(e.clues.includes('south7')); // la route du Sud reste ouverte
+    }
+  }
+  assert.equal(after.size, 5);
+  assert.ok(![...after].includes(''));
+  assert.deepEqual([...doors].sort(), ['open/false/true', 'open/true/false', 'refuse/false/true', 'refuse/true/false', 'share/false/true']);
+});
+
+test('chapitre 7 : Dera en direct, la phrase coupée, et toujours cinq stations', () => {
+  const ways = new Set();
+  for (const s of explore('live7', { ...fresh(), clues: ['relay6'] })) {
+    ways.add(s.flags.dera7);
+    assert.ok(s.clues.includes('cut7') && s.clues.includes('live7'));
+    assert.ok(RELAYS.find((r) => r.place === 'Nosy Be').found(s));
+    assert.equal(STATIONS.filter((q) => q.found(s)).length, 0); // un relais n'est jamais compté parmi les sept
+  }
+  assert.equal(ways.size, 3);
+  const heard = Object.values(TALKS.live7).map((n) => n.text).join(' ');
+  assert.ok(!/ne la réparez pas/.test(heard)); // le mot perdu n'est écrit nulle part dans le jeu, pour l'instant
+});
+
+test('chapitre 7 : quatre signes, et trois bouées qui laissent le corail tranquille', () => {
+  assert.equal(Object.keys(SIGNS).length, 4);
+  for (const q of QUIZ) assert.deepEqual([q.ok, ...Object.keys(q.no)].sort(), Object.keys(SIGNS).sort());
+  const touches = (m) => { for (let r = 0; r <= SWING; r++) for (let a = 0; a < 6.28; a += 0.087) if (seabed(m.x + Math.cos(a) * r, m.z + Math.sin(a) * r)[0] > -1.3) return true; return false; };
+  for (const m of MOORS) assert.equal(touches(m), !m.ok, `${m.x}, ${m.z}`);
+  assert.equal(MOORS.filter((m) => m.ok).length, 3);
 });

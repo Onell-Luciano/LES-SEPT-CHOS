@@ -77,7 +77,7 @@ function bay(G, { air, wet = 'under', box, step = 1.6, reef, night = false, hill
         G.audio.dive(u ? 1 : 0);
         stars.visible = !u;
         if (fx) for (const m of fx) m.visible = u;
-        if (garden) garden.far = u ? (night ? 24 : 38) : 26;
+        if (garden) garden.far = u ? (night ? 24 : G.levelName === 'low' ? 34 : 38) : 26;
       }
       garden?.update(cam.position);
     },
@@ -577,11 +577,16 @@ export const reef = {
     bg(G.think('crackle7'));
     G.goal('Regarder autour de toi', 'La souris, pour regarder. Chaque étincelle, c’est une crevette qui claque.');
     await G.wait(6.5);
-    G.goal('Remonter prendre de l’air', 'Maintiens Espace. L’anneau, en haut, c’est ton souffle : on remonte avant qu’il soit vide.');
+    G.goal('Remonter prendre de l’air', 'Maintiens Espace. L’anneau, en bas à gauche, c’est ton souffle : on remonte avant qu’il soit vide.');
     await G.until(() => !swim.under);
     await G.wait(0.8);
-    L.go(V(swim.p.x + 1.6, -0.35, swim.p.z - 1.6));
-    await G.until(() => L.near);
+    // Loin de la coque : entre deux bordés, on ne voit pas les mains.
+    const off = V(swim.p.x - boat.x, 0, swim.p.z - boat.z);
+    if (off.length() < 9) {
+      L.go(V(16, -0.35, -58).add(V(8.4 - 16, 0, -73.6 + 58).setLength(11)));
+      G.goal('Rejoindre Tiana', `Elle t’attend à la surface, un peu plus loin. ${ui.key('forward')} pour nager.`, () => D.p.clone().add(V(0, 0.9, 0)));
+      await L.lead(L.to, 3);
+    } else { L.go(V(swim.p.x + 1.6, -0.35, swim.p.z - 1.6)); await G.until(() => L.near); }
     await L.sign('ok', 1.6);
     const id0 = await answer(G, P, 'Tiana te demande si ça va. Tout va bien : dis-le.');
     G.cine(false);

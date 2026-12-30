@@ -353,4 +353,4 @@ export const QUIZ = [
 
 /** Où poser les bouées, au troisième acte. `ok` : le bateau peut tourner sans toucher le corail. */
 export const SWING = 8;
-export const MOORS = [{ x: -45, z: -6 }, { x: -21, z: 30, ok: true }, { x: 18, z: -3, ok: true }, { x: 30, z: 14 }, { x: 50, z: 17, ok: true }];
+export const MOORS = [{ x: -46, z: 22 }, { x: -21, z: 30, ok: true }, { x: 18, z: -3, ok: true }, { x: 30, z: 14 }, { x: 50, z: 17, ok: true }];
