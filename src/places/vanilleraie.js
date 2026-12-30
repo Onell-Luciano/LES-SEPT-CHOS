@@ -182,7 +182,7 @@ async function patience(G, P) {
   G.cine(true);
   nell.want = 'crouch';
   P.hery.want = 'crouch';
-  close(G, f, 26, 0.56);
+  close(G, f, 26, 0.46);
   G.goal('Ne rien faire', 'Vraiment. Ne touche à aucune touche. La fleur s’ouvrira toute seule.');
   await G.wait(1.4);
   let v = 0;
@@ -208,6 +208,7 @@ async function patience(G, P) {
   await G.wait(4.6);
   nell.want = 'stand';
   P.hery.want = 'stand';
+  await G.wait(0.9);
   G.goal('');
   G.cine(false);
 }

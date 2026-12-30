@@ -318,7 +318,7 @@ export function ribbon(root, points, color, n = 300) {
 export function haze(root, { x, z, r: R }, area, color, r, n = 620) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-  const mat = new THREE.PointsMaterial({ color, size: 0.3, map: dot(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+  const mat = new THREE.PointsMaterial({ color, size: 0.38, map: dot(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
   const m = new THREE.Points(g, mat);
   m.frustumCulled = false;
   root.add(m);

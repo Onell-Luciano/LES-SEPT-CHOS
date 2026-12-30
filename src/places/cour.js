@@ -14,7 +14,8 @@ import { V } from '../game.js';
 
 const TABLE = [2, -11];
 const DRY = [-10.5, -13.2]; // le séchoir et son toit
-const BOX = [-18.4, -4]; // le vieux grenier, et la malle dessous
+const BOX = [-18.4, -4]; // le vieux grenier
+const CHEST = [BOX[0] + 0.6, BOX[1] + 0.92]; // la malle, entre deux pilotis
 const VAT = [10, -2.6];
 const CLOVE = [16.8, 5.4];
 const COFFEE = [-15.4, 11.4];
@@ -145,7 +146,7 @@ function build(G, mode) {
 
   // --- le vieux grenier et la malle scellée
   const [bx, bz] = BOX;
-  k.at(bx - 0.4, 0, bz, 1.57); stiltHouse(k, r, { w: 4, d: 3, lift: 1.25, h: 1.7, roof: '#b8905a', wall: '#8f7350', stairs: false }); k.at();
+  k.at(bx - 0.4, 0, bz, 1.57); stiltHouse(k, r, { w: 4, d: 3, lift: 1.7, h: 1.7, roof: '#b8905a', wall: '#8f7350', stairs: false }); k.at();
   for (const [x, z] of [[-1.7, -1.7], [-1.7, 1.7], [0.9, -1.7], [0.9, 1.7]]) solids.push({ x: bx + x, z: bz + z, r: 0.16, h: 1.3 });
   solids.push({ x: bx - 1.6, z: bz, w: 1.4, d: 4, h: 3 });
   // les maisons autour
@@ -223,7 +224,7 @@ function build(G, mode) {
     ad.position.set(-9.6, 0, 11.2); ad.rotation.y = 0.7;
     const post = new Kit().box(0.14, 3.4, 0.14, '#5a6266', -2, 0, -0.08).box(0.14, 3.4, 0.14, '#5a6266', 2, 0, -0.08).build();
     ad.sheet = poster();
-    const pivot = new THREE.Group(); pivot.position.set(0, 4.1, 0); ad.sheet.position.set(0, -1.51, 0.02); pivot.add(ad.sheet); ad.pivot = pivot;
+    const pivot = new THREE.Group(); pivot.position.set(0, 4.1, 0); ad.sheet.position.set(0, -1.51, 0.02); pivot.add(ad.sheet); ad.hinge = pivot;
     ad.add(post, pivot); root.add(ad);
     solids.push({ x: -9.6, z: 11.2, w: 4.6, d: 0.4, ry: 0.7, h: 4 });
   }
@@ -261,7 +262,7 @@ function build(G, mode) {
 
   // --- la malle de Dera
   const chest = new THREE.Group();
-  chest.position.set(bx + 0.5, 0, bz);
+  chest.position.set(CHEST[0], 0, CHEST[1]);
   chest.rotation.y = 1.57;
   const ck = new Kit();
   for (const s of [-1, 1]) ck.box(0.05, 0.5, 0.62, '#4a5a54', s * 0.5, 0.04, 0, { ao: 0.3 }).box(1.05, 0.5, 0.05, '#4a5a54', 0, 0.04, s * 0.3, { ao: 0.3 });
@@ -274,7 +275,7 @@ function build(G, mode) {
   chest.add(lid);
   chest.visible = mode !== 'moons';
   root.add(chest);
-  if (chest.visible) solids.push({ x: bx + 0.5, z: bz, w: 0.8, d: 1.2, h: 0.6 });
+  if (chest.visible) solids.push({ x: CHEST[0], z: CHEST[1], w: 0.8, d: 1.2, h: 0.6 });
 
   // --- odeurs
   let scent = null;
@@ -282,7 +283,7 @@ function build(G, mode) {
     scent = {
       clou: ribbon(root, [[CLOVE[0], 0.2, CLOVE[1]], [13.5, 1.4, 6.6], [9, 1.9, 4.6], [5, 1.3, 1.4], [2.5, 1.6, -2], [1.6, 1.3, -6.6]], '#ff7a45', 340),
       cafe: ribbon(root, [[COFFEE[0], 0.5, COFFEE[1]], [-11.5, 1.6, 9.4], [-5, 2, 8], [2, 1.4, 6.6], [8, 1.9, 5.2], [14.6, 1.3, 5.4]], '#d99a55', 380),
-      vide: haze(root, { x: bx + 0.4, z: bz, r: 3 }, [-19, 17, -9, 17], '#ffd27a', r),
+      vide: haze(root, { x: CHEST[0], z: CHEST[1], r: 3 }, [-19, 17, -9, 17], '#ffd27a', r, 1100),
     };
     for (const q of Object.values(scent)) q.mesh.visible = false;
   }
@@ -508,7 +509,7 @@ export const trace = {
     G.save();
 
     // --- suivre : d'abord le girofle, puis le café, puis rien
-    const [bx, bz] = BOX;
+    const [bx, bz] = [CHEST[0] - 0.5, CHEST[1]];
     const tip = 'Arrête-toi une seconde : Nell ferme les yeux et le parfum se dessine. Suis-le jusqu’au bout, puis arrête-toi encore si tu le perds.';
     const follow = async (id, goal, to, label, thought) => {
       P.sniff = id;
@@ -751,7 +752,7 @@ export const moons = {
       await G.fade(0, 0.6);
       let a = 0;
       G.think('J’ai dit « j’ai eu tort » trois fois, à trois personnes. La troisième, c’était Perline.');
-      await G.until((dt) => { a += dt; P.ad.pivot.rotation.z = a > 2 ? Math.min(1.5, (a - 2) ** 2 * 0.5) * (1 + Math.sin(a * 6) * 0.03) : 0; P.ad.pivot.position.y = 4.1 - Math.max(0, a - 3.4) ** 2 * 1.4; if (a - dt < 3.9 && a >= 3.9) audio.fx('paper'); if (a > 5) P.ad.pivot.visible = false; return a >= 6.4; });
+      await G.until((dt) => { a += dt; P.ad.hinge.rotation.z = a > 2 ? Math.min(1.5, (a - 2) ** 2 * 0.5) * (1 + Math.sin(a * 6) * 0.03) : 0; P.ad.hinge.position.y = 4.1 - Math.max(0, a - 3.4) ** 2 * 1.4; if (a - dt < 3.9 && a >= 3.9) audio.fx('paper'); if (a > 5) P.ad.hinge.visible = false; return a >= 6.4; });
       nell.want = 'stand'; nell.hold(null);
       G.cine(false);
     }
