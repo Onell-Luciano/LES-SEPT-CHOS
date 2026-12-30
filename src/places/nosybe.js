@@ -1036,7 +1036,7 @@ export const nightsea = {
     G.withFins = true;
     G.dress();
     D.place(43.4, -0.6, -63.6, 0);
-    swim.place(45, -0.2, -61.6, Math.atan2(-1.6, -2));
+    swim.place(43.7, -0.2, -63.2, Math.atan2(-1.6, -2));
     swim.top = 1.5; swim.breath = 44;
     swim.start();
     audio.fx('plunge');
