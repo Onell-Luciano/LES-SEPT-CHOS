@@ -231,9 +231,9 @@ function build(G, mode) {
   if (deal === 'collective') {
     const m = new Kit();
     m.at(7.6, 0, -15.6); for (const s of [0, 2.09, 4.19]) m.box(0.05, 7.5, 0.05, '#c8472f', Math.cos(s) * 0.22, 0, Math.sin(s) * 0.22); for (let y = 0; y < 14; y++) m.box(0.42, 0.03, 0.03, '#f1e6cc', 0, 0.4 + y * 0.52, 0, { r: [0, y * 2.09, 0.5] }); m.box(1.7, 0.05, 0.05, '#e6e2d6', 0, 7.2, 0).box(1.2, 0.05, 0.05, '#e6e2d6', 0, 6.8, 0).ball(0.09, '#ffb648', 0, 7.62, 0); m.at();
-    m.at(-3.9, 0, -5.6, 0.5); m.box(0.09, 1.9, 0.09, '#7a5638', -0.95, 0, -0.06).box(0.09, 1.9, 0.09, '#7a5638', 0.95, 0, -0.06).box(2, 1.15, 0.05, '#c79a62', 0, 0.8, 0);
+    m.at(10.6, 0, -7.4, -0.45); m.box(0.09, 1.9, 0.09, '#7a5638', -0.95, 0, -0.06).box(0.09, 1.9, 0.09, '#7a5638', 0.95, 0, -0.06).box(2, 1.15, 0.05, '#c79a62', 0, 0.8, 0);
     for (let i = 0; i < 12; i++) { const x = -0.78 + (i % 6) * 0.31; const y = 0.9 + Math.floor(i / 6) * 0.52; m.box(0.25, 0.32, 0.012, '#fffdf6', x, y, 0.03, { r: [0, 0, ((i * 7) % 5 - 2) * 0.03] }).box(0.21, 0.19, 0.014, ['#8a5a3c', '#7fae4a', '#b5452c', '#3a2117'][i % 4], x, y + 0.1, 0.032); if (i % 3 === 1) m.box(0.3, 0.02, 0.016, '#c8322f', x, y + 0.15, 0.034, { r: [0, 0, 0.7] }); }
-    m.at(); root.add(m.build()); solids.push({ x: 7.6, z: -15.6, r: 0.4, h: 5 }, { x: -3.9, z: -5.6, w: 2.1, d: 0.2, ry: 0.5, h: 1.9 });
+    m.at(); root.add(m.build()); solids.push({ x: 7.6, z: -15.6, r: 0.4, h: 5 }, { x: 10.6, z: -7.4, w: 2.1, d: 0.2, ry: -0.45, h: 1.9 });
   }
 
   // --- feu et fumée
@@ -657,7 +657,7 @@ async function bringIn(G, P) {
   const { ui, audio, state, nell } = G;
   const f = state.flags;
   const [bras, time] = { exclusive: f.repaired3 ? [3, 58] : [0, 52], refuse: [6, 58], collective: [4, 80] }[f.contract] ?? [4, 80];
-  const door = () => Math.abs(nell.position.x - TABLE[0]) < 6.2 && nell.position.z < TABLE[1] + 3.3;
+  const door = () => Math.abs(nell.position.x - TABLE[0]) < 6.2 && nell.position.z < TABLE[1] + 4.4;
   let slot = 0;
   let saved = 0;
   const total = P.loads.length;
@@ -667,6 +667,8 @@ async function bringIn(G, P) {
   let over = false;
   // les voisins
   const crew = [P.hery];
+  const aside = P.spots; // plus rien d'autre à regarder tant que le ciel menace
+  P.spots = [];
   if (f.contract === 'collective' || f.repaired3 || f.contract === 'refuse') crew.push(P.rivo);
   for (let i = 0; crew.length < bras + 1; i++) { const h = new Human({ ...LOOKS[(i * 2 + 1) % 6], low: true, height: 0.95 + (i % 3) * 0.03 }); h.position.set(-3 + i * 1.6, 0, 16.5); h.solid = false; P.root.add(h.root); P.humans.push(h); crew.push(h); }
   crew.forEach((h) => { h.solid = false; });
@@ -709,7 +711,7 @@ async function bringIn(G, P) {
   });
   f.lost = total - saved;
   if (!over) { await G.wait(1.2); P.wet = 1; audio.loopRain(1); audio.fx('thunder'); }
-  P.spots = P.spots.filter((s) => !/^c\d/.test(s.id));
+  P.spots = aside;
   audio.fx('good');
   G.goal('');
   over = true;
@@ -730,7 +732,7 @@ export const moons = {
     look('hens', V(-14, 0.4, 12.6), 'Observer les poules', 3);
     if (f.contract === 'exclusive') { look('poster', V(-8.8, 1.6, 12.2), 'Regarder l’affiche', 3.6); P.perline.root.visible = false; P.perline.position.set(60, 0, 60); place(P.hery, -4.6, 8.4, -0.6); P.women.slice(1).forEach((h) => { if (!f.repaired3) { h.root.visible = false; h.position.set(60, 0, 62); } }); place(P.rivo, 6.2, -7.2, 0.3); }
     if (f.contract === 'refuse') { look('ladder', V(DRY[0] + 1.4, 1.4, DRY[1] + 3.6), 'Regarder le toit', 3); place(P.hery, -6.4, -8.4, 0.7); place(P.rivo, DRY[0] + 1.4, DRY[1] + 3.9, 3.14, 'reach'); }
-    if (f.contract === 'collective') { look('board', V(-3.7, 1.4, -5.2), 'Regarder les photos', 2.8); place(P.hery, 0.4, -6.4, 0.3); place(P.rivo, 6.4, -7.2, 0.2, 'phone'); P.rivo.hold('phone'); }
+    if (f.contract === 'collective') { look('board', V(10.4, 1.4, -7), 'Regarder les photos', 2.8); place(P.hery, 0.4, -6.4, 0.3); place(P.rivo, 6.4, -7.2, 0.2, 'phone'); P.rivo.hold('phone'); }
 
     G.cine(true);
     const from = { exclusive: [V(-3, 3.4, 19), V(-9.6, 2.4, 11), V(-1.5, 2.4, 16.8), V(-7, 1.8, 9)], refuse: [V(-1, 5, -2), V(DRY[0], 2.4, DRY[1]), V(-3, 3.2, -5), V(DRY[0] + 1, 2, DRY[1])], collective: [V(-6, 4, -2), V(6, 6, -15), V(-7, 2.4, 0), V(0, 1.6, -8)] }[f.contract];
@@ -777,7 +779,7 @@ export const moons = {
     await G.fade(1, 0.8);
     audio.ambience('lamps');
     audio.loopRain(0.8);
-    P.humans.filter((h) => h.solid === false && h !== P.hery && h !== P.rivo).forEach((h, i) => { place(h, TABLE[0] + 1.4 + i * 0.8, TABLE[1] + 2.4 + (i % 2) * 0.4, 0.2); });
+    P.humans.filter((h) => h.solid === false && h !== P.hery && h !== P.rivo).forEach((h, i) => { place(h, DRY[0] - 2 + i * 1.05, DRY[1] + 0.9 + (i % 2) * 0.5, 0.9 - i * 0.1); });
     P.halo.visible = P.pool.visible = true;
     P.lit = P.litNow = 0.8;
     place(P.perline, 4.8, -9.6, 0.4); place(P.hery, 0.6, -8.9, 0.6); place(P.rivo, 5.8, -8.6, -0.3);
@@ -822,7 +824,7 @@ export const moons = {
     await G.say('ripple', { phone: true });
     G.cine(true);
     G.walk(nell, [[0.2, 19], [0, 27]], { speed: 1.3 }).catch(() => {});
-    G.shot(V(-5, 2.6, 9), V(0, 1.4, 18), { to: V(-9, 9, 2), lookTo: V(4, 2, 34), time: 15, fov: 48 });
+    G.shot(V(-5.4, 3.4, 9.6), V(0, 0.6, 18), { to: V(-9, 9, 3), lookTo: V(3, -4.5, 32), time: 15, fov: 48 });
     await G.wait(4.5);
     audio.fx('title');
     ui.card(`${waveMark()}<h1>À suivre</h1><h2>Chapitre 4, la mangrove : là où la terre et la mer négocient</h2>`);
