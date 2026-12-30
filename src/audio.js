@@ -247,6 +247,28 @@ export class Sound {
       this.every('voices', [2.5, 7], () => { let t = 0; for (let i = 0; i < rand(3, 9); i++) { const f = rand(120, 270); this.tone(amb(), { f, f2: f * rand(0.8, 1.2), type: 'triangle', t, a: 0.03, d: 0.13, g: 0.016 }); t += rand(0.12, 0.25); } });
       this.every('tern', [6, 16], () => { const p = this.at(null, 'nature', { wet: 0.6 }); for (let i = 0; i < rand(2, 5); i++) this.tone(p, { f: rand(2300, 2700), f2: 1700, type: 'sawtooth', t: i * 0.24, a: 0.02, d: 0.13, g: 0.007 }); });
     }
+    if (name === 'grove') { // la vanilleraie à l'aube : oiseaux, insectes, coq très loin
+      this.bed({ f: 420, q: 0.4, g: 0.03, lfo: 0.6, rate: 0.07, bus: nat() });
+      this.bed({ f: 5600, q: 12, g: 0.01, lfo: 0.7, rate: 4.6, bus: nat() });
+      this.every('bird', [1.2, 3.6], () => chirp(rand(0.015, 0.045)));
+      this.every('coo', [7, 16], () => { const p = this.at(null, 'nature', { wet: 0.9 }); for (let i = 0; i < 3; i++) this.tone(p, { f: 410, f2: 350, t: i * 0.42, a: 0.05, s: 0.08, d: 0.16, g: 0.028 }); });
+      this.every('rooster', [18, 44], () => { const p = this.at(null, 'nature', { wet: 1.2 }); [620, 760, 980, 700].forEach((f, i) => this.tone(p, { f, f2: f * 0.92, type: 'sawtooth', t: i * 0.2, a: 0.03, s: i === 2 ? 0.3 : 0, d: 0.18, g: 0.006 })); }, 6);
+      this.every('dew', [2, 6], () => this.tone(this.at(null, 'nature', { wet: 0.8 }), { f: rand(1200, 1900), f2: 2600, a: 0.002, d: 0.06, g: 0.02 }));
+    }
+    if (name === 'yard' || name === 'lamps') { // la cour, le jour ou à la lampe
+      const day = name === 'yard';
+      this.bed({ f: 300, q: 0.4, g: 0.03, lfo: 0.5, rate: 0.08, bus: nat() });
+      if (day) {
+        this.every('bird', [2.5, 7], () => chirp(rand(0.012, 0.03)));
+        this.every('hen', [3, 9], () => { const p = this.at(null, 'nature', { wet: 0.2 }); for (let i = 0; i < rand(2, 6); i++) this.tone(p, { f: rand(420, 560), f2: 330, type: 'sawtooth', t: i * rand(0.16, 0.26), a: 0.01, d: 0.06, g: 0.008 }); });
+        this.every('axe', [9, 22], () => { for (let i = 0; i < 3; i++) { this.tone(amb(), { f: 210, f2: 120, t: i * 0.8, a: 0.002, d: 0.08, g: 0.03 }); this.hiss(amb(), { f: 1400, t: i * 0.8, d: 0.04, g: 0.02 }); } });
+      } else {
+        this.bed({ f: 4300, q: 10, g: 0.016, lfo: 0.85, rate: 3.1, bus: nat() });
+        this.bed({ f: 5100, q: 13, g: 0.01, lfo: 0.9, rate: 1.7, bus: nat() });
+        this.every('frog', [4, 10], () => { const p = this.at(null, 'nature'); const f = rand(820, 1200); for (let i = 0; i < 4; i++) this.tone(p, { f, t: i * 0.17, a: 0.004, d: 0.05, g: 0.016 }); });
+      }
+      this.every('voices', [3, 8], () => { let t = 0; for (let i = 0; i < rand(3, 8); i++) { const f = rand(150, 290); this.tone(amb(), { f, f2: f * rand(0.8, 1.2), type: 'triangle', t, a: 0.03, d: 0.13, g: 0.013 }); t += rand(0.12, 0.25); } });
+    }
     if (name === 'road') {
       this.bed({ f: 95, type: 'lowpass', g: 0.6, lfo: 0.2, rate: 0.4 });
       this.bed({ f: 520, q: 0.4, g: 0.07, lfo: 0.4, rate: 0.13 });
@@ -329,6 +351,18 @@ export class Sound {
     answer.forEach((f, n) => { for (const d of [0.5, 0.996, 1.007]) this.sing(out, { f: f * d, t: t + 1.06 + n * 0.3, len: n === 2 ? 0.5 : 0.24, g: g * 0.6, open: 0.95 + n * 0.08 }); });
     this.tone(out, { f: 82, f2: 46, t: t + 1.66, a: 0.004, d: 0.22, g: g * 1.6 });
     this.hiss(out, { f: 380, t: t + 1.66, a: 0.004, d: 0.12, g: g * 0.8 });
+  }
+
+  /** La table de tri : des gousses qu'on roule, du raphia qu'on serre, un rire qui passe. */
+  hands(pos, len = 9, g = 1) {
+    if (!this.ctx) return;
+    const p = this.at(pos, 'nature', { ref: 3.5, roll: 1, wet: 0.25 });
+    for (let t = 0.1; t < len - 0.4; t += rand(0.22, 0.5)) {
+      const k = Math.random();
+      if (k < 0.55) this.hiss(p, { f: rand(1500, 2600), f2: rand(900, 1700), q: 0.9, t, a: 0.05, d: rand(0.1, 0.22), g: 0.1 * g });
+      else if (k < 0.8) { this.tone(p, { f: rand(170, 240), f2: 120, t, a: 0.002, d: 0.07, g: 0.14 * g }); this.hiss(p, { f: 700, t, d: 0.03, g: 0.07 * g }); } else for (let i = 0; i < 4; i++) this.hiss(p, { f: 3200 + i * 260, q: 2, t: t + i * 0.035, d: 0.03, g: 0.08 * g });
+    }
+    for (const at of [len * 0.38, len * 0.8]) for (let i = 0; i < 4; i++) this.tone(p, { f: rand(270, 330) * (1 - i * 0.05), f2: 240, type: 'triangle', t: at + i * 0.13, a: 0.015, d: 0.08, g: 0.045 * g });
   }
 
   /** Le module chante, quelque part. Le niveau suit le réglage du filtre. */
@@ -436,6 +470,11 @@ export class Sound {
       radio: () => { this.hiss(e, { f: 1400, q: 1, a: 0.05, s: 1, d: 0.3, g: 0.06 }); [392, 440, 493.88, 440, 392, 329.63].forEach((f, i) => this.tone(e, { f, type: 'triangle', t: 0.25 + i * 0.2, d: 0.2, g: 0.05 })); },
       leap: () => { this.hiss(e, { f: 700, f2: 2400, q: 0.6, a: 0.1, d: 0.35, g: 0.1 }); },
       honk: () => { for (let i = 0; i < 2; i++) for (const m of [1, 1.26]) this.tone(e, { f: 430 * m, type: 'square', t: i * 0.16, a: 0.01, s: 0.07, d: 0.05, g: 0.045 }); },
+      bubble: () => { for (let i = 0; i < 4; i++) this.tone(e, { f: rand(190, 380), f2: rand(420, 700), t: rand(0, 0.35), a: 0.006, d: 0.07, g: 0.05 }); },
+      blow: () => this.hiss(e, { f: 520, f2: 260, q: 0.6, a: 0.12, d: 0.4, g: 0.08 }),
+      raffia: () => { for (let i = 0; i < 6; i++) this.hiss(e, { f: 2600 + i * 240, q: 2, t: i * 0.035, d: 0.035, g: 0.1 }); },
+      pod: () => { this.hiss(e, { f: 1900, f2: 1200, q: 0.8, a: 0.03, d: 0.12, g: 0.13 }); this.tone(e, { f: 190, f2: 120, t: 0.09, d: 0.06, g: 0.1 }); },
+      sniff: () => { this.hiss(e, { f: 1100, f2: 2300, q: 0.7, a: 0.35, d: 0.2, g: 0.07 }); },
       thunder: () => { this.hiss(e, { f: 130, f2: 50, type: 'lowpass', a: 0.08, s: 0.7, d: 2.6, g: 0.75 * k }); this.hiss(e, { f: 260, f2: 70, type: 'lowpass', t: 0.5, a: 0.1, s: 0.3, d: 1.8, g: 0.45 * k }); },
       wash: () => this.hiss(e, { f: 700, f2: 2100, q: 0.5, a: 0.05, d: 0.5, g: 0.2 }),
       lid: () => { this.hiss(e, { f: 420, f2: 230, q: 6, a: 0.12, d: 0.4, g: 0.2 }); this.tone(e, { f: 110, f2: 60, t: 0.5, d: 0.16, g: 0.3 }); },
@@ -447,7 +486,7 @@ export class Sound {
   /** Murmure de voix : une hauteur par personnage, jamais un vrai mot. */
   murmur(who) {
     if (!this.ctx) return;
-    const f = { Neny: 235, Noro: 262, 'Noro (message)': 262, 'Mme Lalao': 220, Tahina: 175, Ranaivo: 118, Nell: 150, Tsiory: 132, Aina: 285, Bako: 248, Randria: 104, Solo: 138, Vola: 226, 'Mme Soa': 196, Tojo: 310, Gardien: 112, 'Voix enregistrée': 205 }[who] ?? 160;
+    const f = { Neny: 235, Noro: 262, 'Noro (message)': 262, 'Mme Lalao': 220, Tahina: 175, Ranaivo: 118, Nell: 150, Tsiory: 132, Aina: 285, Bako: 248, Randria: 104, Solo: 138, Vola: 226, 'Mme Soa': 196, Tojo: 310, Gardien: 112, Hery: 128, Zaly: 292, Perline: 188, Rivo: 158, 'Mme Vasseur': 232, Donat: 108, Fara: 214, 'Fara (message)': 214, 'Bako (message)': 248, 'Voix de Dera': 122, 'Voix enregistrée': 205 }[who] ?? 160;
     const j = f * rand(0.9, 1.14);
     const far = who.startsWith('Voix') || who.includes('message');
     this.tone(this.bus.dialogue, { f: j, f2: j * rand(0.88, 1.08), type: 'triangle', a: 0.02, d: 0.09, g: far ? 0.07 : 0.11 });

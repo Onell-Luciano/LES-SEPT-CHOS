@@ -602,10 +602,11 @@ export const tendays = {
     ui.card(`<h2>Ce que l’île a retenu</h2><ul>${lines}</ul><p>Le quai aussi a de la mémoire. D’autres choix auraient laissé d’autres traces.</p>`, 'end');
     G.unlock();
     await G.wait(1);
-    const i = await G.ask(ui.choose([{ text: 'Relire mon carnet' }, { text: 'Revenir au menu' }]));
-    if (i === 0) { ui.card(''); await G.ask(ui.notebook(state, 'choix')); }
+    const i = await G.ask(ui.choose([{ text: 'Partir pour la SAVA (chapitre 3)' }, { text: 'Relire mon carnet' }, { text: 'Revenir au menu' }]));
+    if (i === 1) { ui.card(''); await G.ask(ui.notebook(state, 'choix')); }
+    const on = i === 0 || (i === 1 && (await G.ask(ui.choose([{ text: 'Partir pour la SAVA (chapitre 3)' }, { text: 'Revenir au menu' }]))) === 0);
     await G.fade(1, 1.4);
-    return null;
+    return on ? 'grove' : null;
   },
 };
 

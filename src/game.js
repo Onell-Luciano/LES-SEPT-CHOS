@@ -237,7 +237,7 @@ export class Game {
     this.ui.picker?.abort();
     this.ui.closePanel();
     this.ui.$.panel.className = '';
-    this.ui.hush(); this.ui.pull(null); this.ui.bars(false); this.ui.goal(''); this.ui.use(null); this.ui.marker(null); this.ui.direction(null); this.ui.recorder(null); this.ui.photoFrame(null); this.ui.keys([]); this.ui.card(''); this.ui.skip(null); this.ui.clearEchoes();
+    this.ui.hush(); this.ui.pull(null); this.ui.ring(null); this.ui.thermo(null); this.ui.$.eyes.style.opacity = 0; this.ui.bars(false); this.ui.goal(''); this.ui.use(null); this.ui.marker(null); this.ui.direction(null); this.ui.recorder(null); this.ui.photoFrame(null); this.ui.keys([]); this.ui.card(''); this.ui.skip(null); this.ui.clearEchoes();
     this.busy = 0; this.cineN = 0; this.shot_ = null; this.recording = false; this.shooting = false; this.goal_ = null; this.onSkip = null; this.actors = {}; this.spot = null; this.running = false; this.quitting = false;
     if (this.nell) Object.assign(this.nell, { scripted: false, want: 'stand', crouch: false, lookAt: null, speed: 0, talking: 0 });
     this.ride = null; this.camD = undefined;

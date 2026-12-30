@@ -18,15 +18,17 @@ import { forest, later } from './places/forest.js';
 import { title, dusk } from './places/viewpoint.js';
 import { arrive, downpour } from './places/toamasina.js';
 import { quay, night, tendays } from './places/port.js';
+import { grove } from './places/vanilleraie.js';
+import { yard, trace, lamps, moons } from './places/cour.js';
 
-const PLACES = { home, street, road, forest, later, dusk, arrive, quay, downpour, night, tendays };
+const PLACES = { home, street, road, forest, later, dusk, arrive, quay, downpour, night, tendays, grove, yard, trace, lamps, moons };
 const query = new URLSearchParams(location.search);
 const opt = loadOptions();
 const audio = new Sound(opt);
 const ui = new UI(opt, audio);
 ui.onTape = (id) => {
   audio.start();
-  ({ signal: () => { for (let i = 0; i < 7; i++) setTimeout(() => audio.echo(i), i * 900); }, drop: () => { for (let i = 0; i < 3; i++) setTimeout(() => audio.drop(null), i * 800); }, bamboo: () => { for (let i = 0; i < 9; i++) setTimeout(() => audio.bamboo(null), i * 260); }, indri: () => audio.indri(null, 0.9), voice: () => { for (let i = 0; i < 12; i++) setTimeout(() => audio.murmur('Voix enregistrée'), i * 130); }, quay: () => { for (let i = 0; i < 3; i++) audio.heave(audio.bus?.nature, i, { t: i * 2.4 }); } })[id]?.();
+  ({ signal: () => { for (let i = 0; i < 7; i++) setTimeout(() => audio.echo(i), i * 900); }, drop: () => { for (let i = 0; i < 3; i++) setTimeout(() => audio.drop(null), i * 800); }, bamboo: () => { for (let i = 0; i < 9; i++) setTimeout(() => audio.bamboo(null), i * 260); }, indri: () => audio.indri(null, 0.9), voice: () => { for (let i = 0; i < 12; i++) setTimeout(() => audio.murmur('Voix enregistrée'), i * 130); }, quay: () => { for (let i = 0; i < 3; i++) audio.heave(audio.bus?.nature, i, { t: i * 2.4 }); }, hands: () => audio.hands(null, 6) })[id]?.();
 };
 const tape = ui.onTape;
 
@@ -55,7 +57,8 @@ async function main() {
     G.begin(slot, state ?? fresh());
     let scene = PLACES[G.state.scene] ? G.state.scene : 'home';
     if (G.state.scene === 'end') scene = 'arrive'; // le chapitre 1 est fini : la suite
-    if (G.state.scene === 'end2') scene = 'tendays';
+    if (G.state.scene === 'end2') scene = 'grove'; // et le chapitre 2 aussi
+    if (G.state.scene === 'end3') scene = 'moons';
     while (scene) scene = await G.play(PLACES[scene], scene);
     G.unlock();
   }

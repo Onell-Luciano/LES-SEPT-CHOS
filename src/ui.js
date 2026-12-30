@@ -4,7 +4,7 @@ import { describe } from './core/recorder.js';
 import { GROUPS, ACTIONS, keyName, saveOptions } from './options.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const SCENES = { home: 'Tana, à la maison', street: 'Tana, dans la rue', road: 'Sur la route de l’Est', forest: 'Forêt de l’Est', later: 'Trois semaines plus tard', dusk: 'Tana, le soir', end: 'Chapitre 2, Toamasina', arrive: 'Arrivée à Toamasina', quay: 'Sur le quai de Toamasina', downpour: 'L’averse à Toamasina', night: 'La nuit au port', tendays: 'Dix jours plus tard', end2: 'Chapitre 2 terminé' };
+const SCENES = { home: 'Tana, à la maison', street: 'Tana, dans la rue', road: 'Sur la route de l’Est', forest: 'Forêt de l’Est', later: 'Trois semaines plus tard', dusk: 'Tana, le soir', end: 'Chapitre 2, Toamasina', arrive: 'Arrivée à Toamasina', quay: 'Sur le quai de Toamasina', downpour: 'L’averse à Toamasina', night: 'La nuit au port', tendays: 'Dix jours plus tard', end2: 'Chapitre 3, SAVA', grove: 'La vanilleraie, à l’aube', yard: 'La cour, le temps long', trace: 'Une odeur dans le carnet', lamps: 'Le contrat, à la lampe', moons: 'Cinq semaines plus tard', end3: 'Chapitre 3 terminé' };
 
 /** Les sept barres du jeu : une onde, une par écho. */
 export const waveMark = (cls = '') => `<svg class="mark ${cls}" viewBox="0 0 140 48" aria-hidden="true">${[10, 22, 38, 16, 46, 26, 12].map((h, i) => `<rect x="${i * 20 + 7}" y="${24 - h / 2}" width="5" height="${h}" rx="2.5" style="--i:${i}"/>`).join('')}</svg>`;
@@ -17,6 +17,7 @@ export class UI {
     this.root.innerHTML = `
       <div id="vignette"></div>
       <div id="bars"><i></i><i></i></div>
+      <div id="eyes"></div>
       <div id="hud">
         <div id="goal"><span class="pin"></span><p></p><small></small></div>
         <div id="marker"><b></b><span></span></div>
@@ -38,6 +39,8 @@ export class UI {
       <div id="talk"><div class="who"></div><div class="text"></div><div class="more">▾</div></div>
       <div id="choices"></div>
       <div id="pull"><i></i><b></b><kbd></kbd><p></p></div>
+      <div id="ring"><i></i><kbd></kbd><p></p></div>
+      <div id="thermo"><div class="tube"><u></u><i></i></div><b></b><p></p><div class="time"><em></em></div></div>
       <div id="flash"></div>
       <div id="fade"></div>
       <div id="card"></div>
@@ -166,6 +169,35 @@ export class UI {
     this.html('pull', 'p', esc(text));
   }
 
+  /** Anneau d'un geste lent. `lo`/`hi` : la zone dorée où relâcher. */
+  ring(o) {
+    this.on('ring', Boolean(o));
+    if (!o) return;
+    const e = this.$.ring;
+    e.style.setProperty('--v', Math.min(1, o.v / (o.hi ? 1.14 : 1)).toFixed(3));
+    e.style.setProperty('--lo', ((o.lo ?? 0) / 1.14).toFixed(3));
+    e.style.setProperty('--hi', ((o.hi ?? 0) / 1.14).toFixed(3));
+    e.dataset.state = o.state ?? '';
+    e.dataset.v = o.v.toFixed(3);
+    this.html('ring', 'kbd', o.lo ? this.key('use') : '');
+    this.html('ring', 'p', esc(o.text));
+  }
+
+  /** La cuve : température, zone utile, temps passé dans la bonne eau. */
+  thermo(o) {
+    this.on('thermo', Boolean(o));
+    if (!o) return;
+    const e = this.$.thermo;
+    const y = (t) => Math.min(100, Math.max(0, ((t - 45) / 30) * 100));
+    e.dataset.t = o.t.toFixed(2);
+    e.className = `on ${o.t > o.hi ? 'hot' : o.t < o.lo ? 'cold' : 'good'}`;
+    e.querySelector('i').style.height = `${y(o.t)}%`;
+    e.querySelector('u').style.cssText = `bottom:${y(o.lo)}%;height:${y(o.hi) - y(o.lo)}%`;
+    this.html('thermo', 'b', `${o.t.toFixed(0)} °C`);
+    this.html('thermo', 'p', esc(o.text));
+    e.querySelector('em').style.width = `${Math.round(o.k * 100)}%`;
+  }
+
   flash() { if (this.opt.noflash) return; this.$.flash.classList.remove('go'); void this.$.flash.offsetWidth; this.$.flash.classList.add('go'); }
   bars(v) { this.on('bars', v); document.body.classList.toggle('cine', v); }
   fade(v, sec = 1, color = '#0d1412') { const f = this.$.fade; f.style.transition = `opacity ${sec}s ease`; f.style.background = color; f.style.opacity = v; }
@@ -292,7 +324,7 @@ export class UI {
     const TABS = { carte: 'Carte', gens: 'Rencontres', sons: 'Sons', photos: 'Photos', indices: 'Indices', choix: 'Choix', vivant: 'Atlas vivant' };
     const page = {
       carte: () => this.map(state),
-      gens: () => (state.met.length ? state.met.map((k) => `<article><h4>${esc(PEOPLE[k][0])}</h4><p>${esc(PEOPLE[k][1])}</p>${['noro', 'tsiory', 'aina', 'ranaivo', 'bako', 'solo', 'vola', 'randria'].includes(k) ? `<em>${esc(bond(state, k))}</em>` : ''}</article>`).join('') : '<p class="empty">Encore personne ce matin.</p>'),
+      gens: () => (state.met.length ? state.met.map((k) => `<article><h4>${esc(PEOPLE[k][0])}</h4><p>${esc(PEOPLE[k][1])}</p>${['noro', 'tsiory', 'aina', 'ranaivo', 'bako', 'solo', 'vola', 'randria', 'hery', 'perline', 'rivo'].includes(k) ? `<em>${esc(bond(state, k))}</em>` : ''}</article>`).join('') : '<p class="empty">Encore personne ce matin.</p>'),
       sons: () => (Object.keys(state.sounds).length ? Object.entries(state.sounds).map(([k, q]) => `<article class="tape"><button data-play="${k}" aria-label="Écouter">▶</button><div><h4>${esc(SOUNDS[k][0])}</h4><p>${esc(SOUNDS[k][1])}${q ? `, prise ${describe(q)}` : ''}</p></div></article>`).join('') : '<p class="empty">Le silence, pour l’instant.</p>'),
       photos: () => (state.photos.length ? `<div class="pics">${state.photos.map((f, i) => `<figure style="--r:${((i * 53) % 7) - 3}deg"><img src="${f.src}" alt="${esc(f.text)}"><figcaption>${esc(f.text)}</figcaption></figure>`).join('')}</div>` : '<p class="empty">Aucune photo. Rien ne presse.</p>'),
       indices: () => (state.clues.length ? state.clues.map((k) => `<article><p>${esc(CLUES[k])}</p></article>`).join('') : '<p class="empty">Rien d’étrange. Encore.</p>'),
@@ -315,9 +347,11 @@ export class UI {
     const pts = COAST.map(([a, b]) => [X(a), Y(b)]);
     const d = pts.map(([x, y], i) => { const n = pts[(i + 1) % pts.length]; return `${i ? '' : `M${((x + pts.at(-1)[0]) / 2).toFixed(1)} ${((y + pts.at(-1)[1]) / 2).toFixed(1)}`}Q${x.toFixed(1)} ${y.toFixed(1)} ${((x + n[0]) / 2).toFixed(1)} ${((y + n[1]) / 2).toFixed(1)}`; }).join('');
     const gone = state.flags.carnet;
-    const two = ['arrive', 'quay', 'downpour', 'night', 'tendays', 'end2'].includes(state.scene);
+    const three = ['grove', 'yard', 'trace', 'lamps', 'moons', 'end3'].includes(state.scene);
+    const two = three || ['arrive', 'quay', 'downpour', 'night', 'tendays', 'end2'].includes(state.scene);
     const east = two || ['road', 'forest', 'later', 'dusk', 'end'].includes(state.scene);
-    const done = ['tendays', 'end2'].includes(state.scene);
+    const done = three || ['tendays', 'end2'].includes(state.scene);
+    const west = state.scene === 'end3' || state.clues.includes('seaHour');
     const [px, py] = [X(PLACES.toamasina[1]), Y(PLACES.toamasina[2])];
     const [sx, sy] = [X(PLACES.sava[1]), Y(PLACES.sava[2])];
     const [T, E] = [PLACES.tana, PLACES.est];
@@ -330,7 +364,8 @@ export class UI {
       <circle cx="${tx}" cy="${ty}" r="6" class="been"/><text x="${tx - 8}" y="${ty + 5}" text-anchor="end">Tana</text>
       ${state.scene === 'end' || state.scene === 'dusk' ? `<circle cx="${X(49.4)}" cy="${Y(-18.15)}" r="6" class="next"/><text x="${X(49.4) - 4}" y="${Y(-18.15) + 24}" text-anchor="end">Toamasina ?</text>` : ''}
       ${two ? `<path d="M${ex} ${ey} Q${(ex + px) / 2 + 5} ${(ey + py) / 2 + 9} ${px} ${py}" class="trail"/><circle cx="${px}" cy="${py}" r="6" class="been"/><text x="${px - 9}" y="${py - 9}" text-anchor="end">Toamasina</text>` : ''}
-      ${done ? `<path d="M${px} ${py} Q${sx + 14} ${(py + sy) / 2} ${sx} ${sy}" class="trail"/><circle cx="${sx}" cy="${sy}" r="6" class="next"/><text x="${sx - 10}" y="${sy + 4}" text-anchor="end">SAVA ?</text>` : ''}
+      ${done ? `<path d="M${px} ${py} Q${sx + 14} ${(py + sy) / 2} ${sx} ${sy}" class="trail"/><circle cx="${sx}" cy="${sy}" r="6" class="${three ? 'been' : 'next'}"/><text x="${sx - 10}" y="${sy + 4}" text-anchor="end">SAVA${three ? '' : ' ?'}</text>` : ''}
+      ${west ? `<circle cx="${X(46.3)}" cy="${Y(-15.85)}" r="6" class="next"/><text x="${X(46.3) + 2}" y="${Y(-15.85) + 26}" text-anchor="middle">La mangrove ?</text>` : ''}
       </svg><div class="notes">${gone ? '<p>Sept stations dessinées à la main. La plupart des pages sont arrachées.</p><p class="big">« Le huitième n’a jamais été installé. »</p>' : '<p>Trois punaises. Il y a de la place pour d’autres.</p>'}<p>${Object.keys(state.sounds).length ? `Sons gardés : ${Object.keys(state.sounds).length}` : ''}</p></div></div>`;
   }
 
@@ -350,7 +385,7 @@ export class UI {
     const p = this.$.panel;
     const draw = (view = 'main') => {
       const saves = Array.from({ length: SLOTS }, (_, i) => load(i + 1));
-      const last = saves.map((s, i) => [s, i + 1]).filter(([s]) => s && s.scene !== 'end2').sort((a, b) => b[0].date - a[0].date)[0];
+      const last = saves.map((s, i) => [s, i + 1]).filter(([s]) => s && s.scene !== 'end3').sort((a, b) => b[0].date - a[0].date)[0];
       p.className = 'on title';
       const when = (s) => new Date(s.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
       const body = {

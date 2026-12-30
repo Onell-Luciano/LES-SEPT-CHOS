@@ -12,6 +12,13 @@ export const PEOPLE = {
   solo: ['Solo', 'Manutentionnaire. Quarante caisses par jour, un seul feutre.'],
   vola: ['Vola', 'Répare tout ce qui a un fil. Elle a entendu la caisse chanter.'],
   soa: ['Mme Soa', 'Tient les tables sous le banian. Elle a connu le port quand il chantait.'],
+  hery: ['Hery', 'Producteur de vanille. Il fait attendre les gens pour voir ce qu’il y a dedans.'],
+  zaly: ['Zaly', 'La fille de Hery. Huit cents fleurs par jour, et une opinion sur tout.'],
+  perline: ['Perline', 'Trie la vanille depuis toujours. Elle voit le givre, le moisi, et les voyants rouges.'],
+  rivo: ['Rivo', 'Le plus jeune de la coopérative. Il veut qu’on les voie. Trois cents abonnés, dont sa tante deux fois.'],
+  vasseur: ['Mme Vasseur', 'Achète de la vanille pour une maison de desserts. Elle a de mauvaises chaussures et de bonnes questions.'],
+  donat: ['Donat', 'Collecteur. Il achète ce qui est écrit.'],
+  fara: ['Fara', 'Une voix, depuis la mangrove. Elle connaît l’heure de la mer.'],
   tojo: ['Tojo', 'Va à l’école par le port. C’est un détour.'],
 };
 export const CLUES = {
@@ -27,6 +34,11 @@ export const CLUES = {
   quaySong: 'Le chanteur demande qu’on dise que la chanson est au quai, pas à lui.',
   envelope: '« Pour la personne qui aura demandé avant d’ouvrir. » D. savait que quelqu’un viendrait.',
   dera: 'Dera gardait les archives de VATO. Est-ce lui qui a réveillé le réseau ?',
+  knots: 'Chaque famille de la coopérative a son nœud de raphia. Celui de Perline fait deux tours.',
+  page3: '« Le girofle d’abord. Ensuite, le café. Ensuite, plus rien du tout. C’est là que j’écoute. »',
+  dera2: 'Dera a fermé les stations : des voix confiées à VATO avaient servi à vendre autre chose.',
+  seaHour: 'La station suivante est chez « quelqu’un qui connaît l’heure de la mer ».',
+  deraPath: 'Dera est parti dans l’ouest, dans la mangrove, chez une femme qui s’appelle Fara.',
   voice: 'Une femme parle dans la station. Elle accepte qu’on garde sa voix, pas son nom.',
 };
 export const SOUNDS = {
@@ -36,11 +48,15 @@ export const SOUNDS = {
   indri: ['Chant d’indri, au loin', 'Forêt de l’Est'],
   voice: ['Voix de la station', 'Anonyme, à sa demande'],
   quay: ['La chanson du quai', 'Port de Toamasina'],
+  hands: ['La table de tri', 'Antalaha. Des mains, et pas de noms'],
 };
 export const SPECIES = {
   indri: ['Indri (babakoto)', 'Le plus grand lémurien vivant. Presque pas de queue. Les familles chantent surtout le matin, et leur chant porte à plus d’un kilomètre. En danger critique d’extinction.'],
   ravinala: ['Ravinala, l’arbre du voyageur', 'Un éventail presque plat, haut comme une maison. Il pousse surtout dans l’Est et garde l’eau de pluie à la base de ses feuilles.'],
   sterne: ['Sterne', 'Un oiseau de mer fin et blanc, au vol nerveux. Elle pêche en plongeant, près des ports et des lagons.'],
+  vanille: ['Vanille', 'Une orchidée venue du Mexique. Sa fleur s’ouvre un seul matin. Hors de son pays, on la féconde à la main, une par une.'],
+  phelsuma: ['Gecko diurne (Phelsuma)', 'Vert vif, avec des taches rouges. Il chasse en plein jour et lèche le nectar. Pas de paupières : il se nettoie les yeux avec la langue.'],
+  souimanga: ['Souimanga', 'Un petit oiseau au bec courbe et au plumage métallique. Il butine les fleurs du jardin, mais il ne sait pas féconder la vanille.'],
   cameleon: ['Caméléon', 'Ses yeux bougent séparément. Madagascar abrite près de la moitié des espèces de caméléons du monde.'],
 };
 // Contour simplifié de l'île (longitude, latitude), pour la carte dessinée.

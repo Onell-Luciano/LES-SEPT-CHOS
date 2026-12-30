@@ -11,6 +11,7 @@ export const POSES = {
   read: { armRx: -0.6, armRz: 0.25, foreR: -1.35, armLx: -0.6, armLz: -0.25, foreL: -1.35, neck: 0.42 },
   crouch: { y: -0.4, spine: 0.35, legLx: -1.45, legRx: -1.2, shinL: 2.2, shinR: 2.0, armLx: -0.5, armRx: -0.5, foreL: -0.8, foreR: -0.8, armLz: 0.15, armRz: -0.15 },
   sit: { y: -0.44, legLx: -1.5, legRx: -1.5, shinL: 1.5, shinR: 1.5, armLx: -0.5, armRx: -0.5, foreL: -0.7, foreR: -0.7 },
+  sort: { y: -0.44, spine: 0.16, neck: 0.3, legLx: -1.5, legRx: -1.5, shinL: 1.5, shinR: 1.5, armLx: -0.72, armRx: -0.8, armLz: -0.08, armRz: 0.08, foreL: -0.95, foreR: -0.85 },
   drive: { y: -0.44, legLx: -1.42, legRx: -1.42, shinL: 1.25, shinR: 1.25, armLx: -1.05, armRx: -1.05, armLz: 0.12, armRz: -0.12, foreL: -0.5, foreR: -0.5 },
   lie: { armLz: 0.2, armRz: -0.2, foreL: -0.1, foreR: -0.1 },
   stretch: { armLx: -2.7, armRx: -2.9, armLz: 0.25, armRz: -0.25, foreL: -0.35, foreR: -0.25, neck: -0.3, spine: -0.12 },

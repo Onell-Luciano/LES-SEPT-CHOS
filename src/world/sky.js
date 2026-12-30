@@ -6,6 +6,8 @@ const TIMES = {
   road: { top: '#4f93c8', mid: '#b6d8e2', low: '#f1e6c4', sun: '#fff3d2', light: '#fff0d4', power: 2.8, dir: [0.4, 0.7, 0.55], hemi: ['#b9d6ea', '#8a7a55', 2.27], fog: '#cfdccf', near: 60, far: 420, clouds: 0.75 },
   forest: { top: '#7fb0a8', mid: '#c9dcae', low: '#eef0c2', sun: '#fff6cf', light: '#fff0c0', power: 2.7, dir: [0.45, 0.8, 0.3], hemi: ['#bfe0c4', '#4a5a34', 2.19], fog: '#a9c4a0', near: 7, far: 92, clouds: 0.3 },
   coast: { top: '#2f86c9', mid: '#9fd6e8', low: '#f3ecd0', sun: '#fff2cf', light: '#fff0d0', power: 3, dir: [0.62, 0.62, -0.3], hemi: ['#bfe0f2', '#a08a68', 2.35], fog: '#cfe2dc', near: 60, far: 420, clouds: 0.62 },
+  mist: { top: '#6b9fc4', mid: '#ecd0a4', low: '#ffe9bd', sun: '#ffd698', light: '#ffdba6', power: 2.6, dir: [-0.62, 0.42, -0.62], hemi: ['#d3deE4', '#93904f', 2.55], fog: '#f2dfb8', near: 12, far: 360, clouds: 0.45 },
+  sava: { top: '#3585c2', mid: '#a6d6e0', low: '#f7ebc8', sun: '#fff1c8', light: '#ffefcc', power: 3, dir: [0.5, 0.72, 0.42], hemi: ['#bcdcec', '#a3795a', 2.3], fog: '#d6e0c8', near: 45, far: 330, clouds: 0.58 },
   storm: { top: '#56666f', mid: '#8b9b9f', low: '#b3bdb9', sun: '#8b9797', light: '#c9d6d8', power: 0.75, dir: [0.3, 0.85, -0.3], hemi: ['#aebfc6', '#6a675c', 2.2], fog: '#93a3a5', near: 12, far: 120, clouds: 1.3 },
   after: { top: '#3f7fb8', mid: '#f2c79a', low: '#ffe3a6', sun: '#ffcf80', light: '#ffd9a0', power: 2.9, dir: [-0.3, 0.3, -0.9], hemi: ['#b9d3ea', '#a07a58', 2.2], fog: '#f0d3a6', near: 50, far: 380, clouds: 0.75 },
   evening: { top: '#2f4a86', mid: '#e08a6e', low: '#ffc27a', sun: '#ffa858', light: '#ffc08a', power: 2.1, dir: [-0.8, 0.26, -0.5], hemi: ['#a9b4dc', '#8a6a5a', 2], fog: '#d79a80', near: 60, far: 420, clouds: 0.7 },

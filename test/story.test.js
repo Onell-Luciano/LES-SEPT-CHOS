@@ -5,6 +5,7 @@ import { Talk } from '../src/core/talk.js';
 import { Take, noiseOf, tuning } from '../src/core/recorder.js';
 import { TALKS, THOUGHTS } from '../src/content/dialogues.js';
 import { cold, TRAIL, TRAIL_ORDER } from '../src/content/chapitre2.js';
+import { closed, PODS, BINS, SMELLS, CLAUSES, BUNDLES, FAMILIES } from '../src/content/chapitre3.js';
 import { PEOPLE, CLUES, SPECIES } from '../src/content/notebook.js';
 
 const clone = (s) => structuredClone(s);
@@ -31,12 +32,13 @@ const variants = [
   { scared: true }, { station: 'public' }, { station: 'public', photo: 'public', repaired: true }, { station: 'zone', photo: 'guide', debt: 'gift' },
   { station: 'zone', photo: 'public' }, { cut: 'guess' }, { cut: 'guess', accused: true }, { accused: true, tRandria: true, cut: 'guess' },
   { tRandria: true, tSolo: true, coco: true, crate: 'accuse', credit: 'name' }, { crate: 'quiet', credit: 'quay' }, { crate: 'meet' }, { guarded: true }, { station: 'local', photo: 'nolocation', debt: 'lalao' },
+  { restless: true, sortMiss: 2, contract: 'exclusive', tale: 'stolen', lost: 1 }, { sortMiss: 6, contract: 'exclusive', repaired3: true, tale: 'kept', lost: 7 }, { contract: 'refuse', lost: 2 }, { contract: 'collective' },
 ].map((flags) => ({ ...fresh(), flags }));
 
 test('tous les dialogues se terminent et toutes les répliques sont atteignables', () => {
   for (const id of Object.keys(TALKS)) {
     const seen = new Set();
-    const states = [...variants, { ...fresh(), sounds: { drop: 1 } }, { ...fresh(), sounds: { drop: 1, bamboo: 1 } }, { ...fresh(), sounds: { drop: 1, bamboo: 1, indri: 1 } }];
+    const states = [...variants, { ...fresh(), met: ['aina'] }, { ...fresh(), sounds: { drop: 1 } }, { ...fresh(), sounds: { drop: 1, bamboo: 1 } }, { ...fresh(), sounds: { drop: 1, bamboo: 1, indri: 1 } }];
     for (const s of states) {
       explore(id, s, (node, n) => {
         seen.add(node);
@@ -148,4 +150,31 @@ test('le filtre : mal réglé, la prise échoue même tout près et sans bruit',
   const run = (tuned) => { const k = new Take({ near: 5, far: 15 }); for (let i = 0; i < 60; i++) k.feed(1 / 60, { sounding: true, dist: 2, noise: 0, tuned }); return k.feed(1 / 60, { sounding: false, dist: 2, noise: 0, tuned }); };
   assert.ok(run(tuning(0.3, 0.3)).ok && run(tuning(0.36, 0.3)).ok);
   assert.equal(run(tuning(0.6, 0.3)).why, 'filtre');
+});
+
+test('chapitre 3 : le contrat a des retombées différentes, et la confiance de Hery se répare', () => {
+  const after = new Set();
+  for (const end of explore('vote', fresh())) {
+    assert.ok(['exclusive', 'refuse', 'collective'].includes(end.flags.contract));
+    for (const s of explore('moon', end)) {
+      after.add(s.decisions.find((d) => d.id === 'vanille').after);
+      for (const b of explore('heryBye', s)) assert.equal(b.clues.includes('deraPath'), !closed(s)); // l'indice retenu
+      for (const r of explore('ripple', s)) assert.ok(r.met.includes('fara')); // mais la route reste ouverte
+    }
+  }
+  assert.equal(after.size, 4);
+  assert.ok(![...after].includes(''));
+});
+
+test('chapitre 3 : chaque décision reçoit une suite', () => {
+  for (const s of explore('tale', fresh())) for (const e of explore('bye3', s)) assert.ok(e.decisions[0].after);
+  for (const s of explore('crate3', fresh())) for (const e of s.flags.crate3 === 'trace' ? explore('traced', s) : [s]) assert.ok(e.decisions[0].after);
+});
+
+test('chapitre 3 : les petits jeux ont toujours une bonne réponse', () => {
+  assert.ok(PODS.every((p) => BINS[p.bin - 1] && p.note));
+  assert.ok(PODS.some((p) => p.white === 'frost' && p.bin === 1) && PODS.some((p) => p.white === 'mould' && p.bin === 4));
+  assert.ok(SMELLS.every((s) => s.list[s.ok] && s.words.length === 4));
+  assert.equal(CLAUSES.filter((c) => c.trap).length, 3);
+  assert.ok(BUNDLES.every((b) => FAMILIES[b - 1]));
 });
