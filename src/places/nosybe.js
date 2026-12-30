@@ -594,9 +594,8 @@ export const reef = {
       await L.lead(L.to, 3);
     } else { // trop loin pour l'attendre : c'est elle qui vient
       L.gap = Infinity;
-      L.go(V(swim.p.x + 1.6, -0.35, swim.p.z - 1.6));
       G.goal('Rejoindre Tiana', 'Elle vient vers toi, à la surface.', () => D.p.clone().add(V(0, 0.9, 0)));
-      await L.lead(L.to, 3.4);
+      await G.until(() => { const met = swim.p.distanceTo(D.p) < 3; L.go(met ? D.p.clone() : V(swim.p.x + 1.6, -0.35, swim.p.z - 1.6)); return met; });
       L.gap = 6.5;
     }
     G.goal('');
@@ -619,7 +618,9 @@ export const reef = {
     if (seen === 'look') ui.caption('« Regarde », dit ta main. Tiana regardait déjà');
     G.goal('Regarder la tortue, sans la gêner', `Reste sur le côté, et jamais au-dessus. ${ui.key('photo')} pour une photo.`, () => turtle.position.clone().add(V(0, 0.9, 0)));
     let close = 0;
-    bg(G.until((dt) => { if (P.after7) return true; const d = far(swim.p, turtle.position.x, turtle.position.z); close = d < 1.7 ? close + dt : 0; if (close > 0.4 && !D.sign && !G.busy) { close = -6; bg(L.sign('slow', 1.8)); ui.caption('Trop près. La tortue s’écarte, sans un mot'); P.side = V(turtle.position.x - swim.p.x, 0, turtle.position.z - swim.p.z).normalize(); } return false; }));
+    let flee = 0;
+    const away = V(0, 0, 0);
+    bg(G.until((dt) => { if (P.after7) return true; if (flee > 0 && turtle.graze) { flee -= dt; turtle.go(away, dt, 0.9); if (flee <= 0) turtle.v = 0; } const d = far(swim.p, turtle.position.x, turtle.position.z); close = d < 1.7 ? close + dt : 0; if (close > 0.4 && !D.sign && !G.busy) { close = -6; bg(L.sign('slow', 1.8)); ui.caption('Trop près. La tortue s’écarte, sans un mot'); flee = 2; away.set(turtle.position.x - swim.p.x, 0, turtle.position.z - swim.p.z).setLength(1.6).add(turtle.position); away.y = P.floor(away.x, away.z) + 0.32; } return false; }));
     G.apply({ species: 'tortue' });
     await G.think('turtle7');
     await G.wait(2.5);
@@ -953,7 +954,7 @@ export const nightsea = {
     root.add(k.build());
     P.ear = V(EAR[0], y(EAR) + 1, EAR[1]);
     P.horn = V(HORN[0], y(HORN) + 0.65, HORN[1]);
-    P.cable = new Cable(root, 120, '#ffb45c');
+    P.cable = new Cable(root, 300, '#ffb45c');
     P.small = new Shoal(root, 'larve', 46, { at: P.ear.clone().add(V(3, 1.4, 5)), R: 1.6, size: 0.12, speed: 1.4, flat: 0.6, seed: 21, glow: 0.75 });
     P.small.shown = 0;
     P.torch = new THREE.PointLight('#cfe6ff', 0, 11, 1.2);
@@ -1002,7 +1003,7 @@ export const nightsea = {
       G.audio.crackle(P.hush ? 0 : (P.sub ? 0.9 : 0.1) * v);
       P.live(dt, t, at, { stir: P.stir });
       P.small.m.visible = P.small.shown > 0.02 && Boolean(P.sub);
-      P.small.update(dt, t, { floor: P.floor, eye: G.camera.position });
+      P.small.update(dt, t, { floor: P.floor, eye: G.camera.position, always: P.small.shown > 0.02 }); // ils suivent aussi quand Nell respire en haut
       P.cable.update(P.carry ? hand : null, G.camera.position, 0.026);
       P.radio.material.opacity = P.on ? 0.5 + 0.5 * Math.random() : 0;
     };
@@ -1178,7 +1179,7 @@ export const sails = {
     const { root } = S;
     for (const [x, z, R, H, seed] of [[-210, -300, 90, 34, 6], [120, -380, 120, 44, 2], [-390, 60, 90, 26, 3], [330, 190, 60, 16, 5]]) { const h = hill({ R, H, seed, color: '#6f8f9a', dark: '#5b7a88' }); h.position.set(x, 0, z); root.add(h); }
     S.water.uGlow.value = 0;
-    S.water.uMove.value.set(40, -190); // plus rien sous la coque que du bleu
+    S.water.uMove.value.set(40, -1090); // plus rien sous la coque que du bleu
     S.water.uSee.value = 0;
     const P = { ...S.base, low, shadowSpan: 14, view: 'L’aube, à la voile' };
     Object.assign(P, { mamy: S.human(MAMY), zaliha: S.human(ZALIHA), tiana: S.human(TIANA), rado: S.human(RADO) });
@@ -1211,7 +1212,7 @@ export const sails = {
       S.tick(P, dt, t);
       const s = S.water.uMove.value;
       s.y += dt * P.way; // la mer défile : c'est nous qui avançons
-      if (s.y > -140) s.y -= 900;
+      if (s.y > -600) s.y -= 900;
       if (!low) { P.yacht.userData.tick(dt); P.yacht.position.y = 0; }
       S.water.uWake.value.set(0, low ? -5 : -11.5, P.way / 4, 0);
       P.whale.update(dt, 0.7);

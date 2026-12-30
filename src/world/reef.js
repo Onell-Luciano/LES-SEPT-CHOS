@@ -509,10 +509,10 @@ export class Shoal {
   }
 
   /** `scare` : un point qui dérange, et à quelle distance. */
-  update(dt, t, { scare, range = 1.7, floor, tame = false, eye } = {}) {
+  update(dt, t, { scare, range = 1.7, floor, tame = false, eye, always = false } = {}) {
     this.fear = Math.max(0, this.fear - dt * 0.5);
     const { c, R } = this;
-    if (!this.m.visible) return;
+    if (!this.m.visible && !always) return;
     const kv = Math.min(1, dt * (1.6 + this.fear * 3));
     for (let i = 0; i < this.n; i++) {
       const f = this.f[i];
@@ -806,7 +806,8 @@ export class Cable {
     root.add(this.m);
   }
 
-  add(p) { if (this.pts.length < this.max - 1) this.pts.push(p.clone()); }
+  /** Le fil accepte toujours un point de plus : s'il est trop long, on en garde un sur deux. */
+  add(p) { if (this.pts.length >= this.max - 1) this.pts = this.pts.filter((_, i) => i % 2 === 0); this.pts.push(p.clone()); }
   update(head, cam, w = 0.022) {
     const l = head ? [...this.pts, head] : this.pts;
     this.g.setDrawRange(0, Math.max(0, l.length - 1) * 6);
