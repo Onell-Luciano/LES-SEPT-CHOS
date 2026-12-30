@@ -172,8 +172,7 @@ function build(G, mode) {
   const lights = new THREE.Points(pg, new THREE.PointsMaterial({ color: '#ffd08a', size: 1.7, map: dot(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
   lights.visible = mode === 'night';
   root.add(lights);
-  const pools = instances(new THREE.CircleGeometry(4.6, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffb866', map: null, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }), lamps.map(([x, z], i) => ({ p: [x + 0.7, 0.025 + i * 0.001, z] })));
-  pools.material.alphaMap = dot();
+  const pools = instances(new THREE.CircleGeometry(4.6, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffb866', map: dot(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }), lamps.map(([x, z], i) => ({ p: [x + 0.7, 0.025 + i * 0.001, z] })));
   pools.visible = mode === 'night';
   root.add(pools);
 
@@ -359,6 +358,7 @@ export const night = {
       G.cine(false);
       P.lit = 0.8;
       G.sky.blend('night', 60);
+      P.torchOn = true;
     } else if (f.crate === 'quiet') {
       G.sky.set('night');
       P.lit = P.litNow = 1;
@@ -388,6 +388,7 @@ export const night = {
       await G.say('meet2', { stay: true });
       G.cine(true);
       await G.fade(1, 0.6);
+      P.torchOn = true;
       place(P.solo, 41.2, 24, 2.6); place(P.bako, 34, 25.6, 2.6); place(P.vola, 27, 25.6, 2.6);
       nell.position.set(9, 0, 27); G.yaw = -1.2;
       P.lit = 1;

@@ -85,6 +85,8 @@ function build(G, wet) {
   let shop = 0;
   const row = (axis, from, to, front, dir) => { // axis : direction de la rangée ; front : façade ; dir : côté de la rue
     let k = new Kit();
+    let fine = new Kit();
+    const flush = () => { if (!k.parts.length) return; const d = fine.build(MAT.solid, { cast: false }); d.userData.detail = true; city.add(k.build(), d); k = new Kit(); fine = new Kit(); };
     let n = 0;
     for (let q = Math.max(from, to); q > Math.min(from, to) + 4;) {
       const w = Math.min(r.range(6, 9.5), q - Math.min(from, to));
@@ -95,8 +97,8 @@ function build(G, wet) {
       const [x, z] = axis === 'z' ? [f, c] : [c, f];
       const ry = axis === 'z' ? (dir * Math.PI) / 2 : dir > 0 ? 0 : Math.PI;
       const floors = r() < 0.55 ? 2 : 1;
-      k.at(x, 0, z, ry);
-      coastHouse(k, r, { w, d, floors });
+      k.at(x, 0, z, ry); fine.at(x, 0, z, ry);
+      coastHouse(k, r, { w, d, floors, fine });
       k.at();
       solids.push(axis === 'z' ? { x, z: c, w: d + 0.2, d: w, h: floors * 3 + 1.5 } : { x: c, z, w, d: d + 0.2, h: floors * 3 + 1.5 });
       if (shop < 40 && r() < 0.36) {
@@ -108,9 +110,9 @@ function build(G, wet) {
         shop++;
       }
       q -= w + r.range(0, 0.7);
-      if (++n % 4 === 0) { city.add(k.build()); k = new Kit(); }
+      if (++n % 4 === 0) flush();
     }
-    if (k.parts.length) city.add(k.build());
+    flush();
   };
   row('z', 55, -78, 9.6, -1); row('z', -102, -218, 9.6, -1); row('z', -242, -256, 9.6, -1);
   row('z', 55, -8, -9.6, 1); row('z', -32, -200, -9.6, 1);
@@ -237,6 +239,9 @@ function build(G, wet) {
   mirror.visible = false;
   root.add(mirror);
 
+  // de loin, on ne garde que l'essentiel
+  const parts_ = [...city.children.map((o) => [o, false]), ...mirror.children.map((o) => [o, true])].filter(([o]) => o.isMesh && !o.isInstancedMesh).map(([o, low]) => { o.geometry.computeBoundingSphere(); const s = o.geometry.boundingSphere; return { o, x: s.center.x + o.position.x, z: s.center.z + o.position.z, r: s.radius, max: (o.userData.detail ? 48 : low ? 85 : 400) }; });
+  const thin = (cam) => { for (const q of parts_) q.o.visible = Math.hypot(q.x - cam.x, q.z - cam.z) - q.r < q.max; };
   // --- circulation
   const humans = [];
   const cars = [];
@@ -285,6 +290,8 @@ function build(G, wet) {
       return free;
     },
   });
+  const parked = { x: 0, z: 0, r: 0.95, h: 0 };
+  solids.push(parked);
   ride.place(2.1, 33, Math.PI);
 
   const walkable = [...ROADS, PLAZA];
@@ -302,6 +309,7 @@ function build(G, wet) {
     ],
     update(dt, t) {
       const n = G.nell.position;
+      thin(G.camera.position);
       gulls.update(t);
       boats.forEach((b, i) => { b.rotation.z = Math.sin(t * 0.9 + i) * 0.05; if (i < 4) b.position.y = -0.72 + Math.sin(t * 0.8 + i * 2) * 0.09; });
       ships.forEach((b, i) => { b.position.x += dt * (i ? -0.5 : 0.4); });
@@ -369,6 +377,7 @@ function build(G, wet) {
       mirror.visible = this.wetNow > 0.06 && G.camera.position.y < 14;
       rainfallStep(dt, this.rainNow, G.camera.position, n);
       if (Math.abs(um0 - this.rainNow) > 0.004) { um0 = this.rainNow; const v = Math.min(1, this.rainNow * 1.6); fit(um, brolly, v); fit(tarp, covers, v, true); }
+      parked.x = ride.on ? -999 : ride.x; parked.z = ride.z;
       ghost.position.copy(own.position); ghost.rotation.copy(own.rotation);
       // gerbes d'eau derrière les roues
       const fast = this.wetNow > 0.3 ? Math.abs(ride.v) : 0;
@@ -524,7 +533,7 @@ export const downpour = {
       if (f.coco && !P.drank) { P.drank = true; nell.hold('cup'); nell.want = 'rub'; audio.fx('cup'); G.think('Froide, un peu salée. Je crois que je n’ai jamais rien bu d’aussi bon.'); await G.wait(2.4); nell.hold(null); nell.want = 'stand'; }
     }, { r: 2.7 });
     spot('tojo', V(-9.5, 1.1, -216), 'Parler à l’écolier', async () => { gone('tojo'); await G.say('tojo'); P.tojo.yaw = 1.6; }, { r: 2.4 });
-    spot('banyan', V(BANYAN[0], 1.6, BANYAN[1]), 'Toucher le grand arbre', async () => { gone('banyan'); nell.face(V(BANYAN[0], 0, BANYAN[1])); nell.want = 'tree'; await G.wait(0.4); G.think('banyan'); await G.wait(1.8); nell.want = 'stand'; }, { r: 3.4 });
+    spot('banyan', V(BANYAN[0], 1.6, BANYAN[1]), 'Toucher le grand arbre', async () => { gone('banyan'); nell.face(V(BANYAN[0], 0, BANYAN[1])); nell.want = 'tree'; await G.wait(0.4); G.think('banyan'); await G.wait(1.8); nell.want = 'stand'; }, { r: 4.2 });
     let go;
     const ready = new Promise((x) => { go = x; });
     spot('bajaj', V(R.x, 1.3, R.z), 'Repartir chez Vola', async () => { gone('bajaj'); go(); }, { r: 2.8 });

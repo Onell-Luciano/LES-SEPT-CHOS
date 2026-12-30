@@ -72,14 +72,16 @@ export class Human {
     const hips = this.hips = this.joint(this.body, 0, 0.9, 0);
     const spine = this.spine = this.joint(hips, 0, 0.04, 0);
     const neck = this.neck = this.joint(spine, 0, 0.54, 0);
-    const ball = (r, c, x, y, z, s) => [new THREE.SphereGeometry(r, 16, 12), c, { p: [x, y, z], s }];
+    const low = o.low; // silhouettes figées : mêmes formes, beaucoup moins de facettes
+    const caps = (r, h) => new THREE.CapsuleGeometry(r, h, low ? 2 : 4, low ? 6 : 10);
+    const ball = (r, c, x, y, z, s) => [new THREE.SphereGeometry(r, low ? 8 : 16, low ? 6 : 12), c, { p: [x, y, z], s }];
 
     const k = new Kit();
     k.add(...ball(0.16, o.bottom, 0, -0.05, 0, [1.02 * w, 0.72, 0.74]));
     this.put(k, hips);
 
     // buste : un profil tourné puis aplati
-    const torso = new THREE.LatheGeometry([[0.001, -0.1], [0.16, -0.09], [0.156, 0], [0.15, 0.12], [0.165, 0.28], [0.18, 0.4], [0.14, 0.49], [0.06, 0.53], [0.001, 0.54]].map(([x, y]) => new THREE.Vector2(x, y)), 20);
+    const torso = new THREE.LatheGeometry([[0.001, -0.1], [0.16, -0.09], [0.156, 0], [0.15, 0.12], [0.165, 0.28], [0.18, 0.4], [0.14, 0.49], [0.06, 0.53], [0.001, 0.54]].map(([x, y]) => new THREE.Vector2(x, y)), low ? 9 : 20);
     k.add(torso, cloth, { s: [1.1 * w, 1, 0.76 * w], ao: 0.18 });
     if (o.over) { // chemise visible sous la veste
       const front = new THREE.LatheGeometry([[0.159, -0.06], [0.16, 0], [0.155, 0.12], [0.17, 0.28], [0.185, 0.4], [0.145, 0.49], [0.066, 0.53]].map(([x, y]) => new THREE.Vector2(x, y)), 5, -0.24, 0.48);
@@ -117,11 +119,11 @@ export class Human {
 
     this.arms = [-1, 1].map((s) => {
       const arm = this.joint(spine, s * 0.2 * w, 0.42, 0);
-      k.add(new THREE.CapsuleGeometry(0.05 * w, 0.2, 4, 10), cloth, { p: [0, -0.12, 0] });
+      k.add(caps(0.05 * w, 0.2), cloth, { p: [0, -0.12, 0] });
       this.put(k, arm);
       const fore = this.joint(arm, 0, -0.26, 0);
       const sleeve = o.over || o.longSleeves;
-      k.add(new THREE.CapsuleGeometry(0.039 * w, 0.17, 4, 10), sleeve ? cloth : skin, { p: [0, -0.1, 0] });
+      k.add(caps(0.039 * w, 0.17), sleeve ? cloth : skin, { p: [0, -0.1, 0] });
       k.add(...ball(0.045, skin, 0, -0.245, 0.006, [0.8, 1.2, 0.62]));
       this.put(k, fore);
       return { arm, fore };
@@ -129,16 +131,16 @@ export class Human {
     this.legs = [-1, 1].map((s) => {
       const leg = this.joint(hips, s * 0.088 * w, -0.05, 0);
       const bare = o.shorts;
-      k.add(new THREE.CapsuleGeometry(0.073 * w, 0.27, 4, 10), o.dress ? skin : o.bottom, { p: [0, -0.19, 0] });
+      k.add(caps(0.073 * w, 0.27), o.dress ? skin : o.bottom, { p: [0, -0.19, 0] });
       this.put(k, leg);
       const shin = this.joint(leg, 0, -0.4, 0);
-      k.add(new THREE.CapsuleGeometry(0.052 * w, 0.27, 4, 10), o.dress || bare ? skin : o.bottom, { p: [0, -0.18, 0] });
+      k.add(caps(0.052 * w, 0.27), o.dress || bare ? skin : o.bottom, { p: [0, -0.18, 0] });
       k.add(...ball(0.066, o.shoes, 0, -0.405, 0.045, [0.78, 0.62, 1.75]));
       this.put(k, shin);
       return { leg, shin };
     });
     if (o.dress) { // jupe
-      const skirt = new THREE.LatheGeometry([[0.15, 0.06], [0.19, -0.1], [0.235, -0.4], [0.25, -0.56]].map(([x, y]) => new THREE.Vector2(x, y)).reverse(), 20);
+      const skirt = new THREE.LatheGeometry([[0.15, 0.06], [0.19, -0.1], [0.235, -0.4], [0.25, -0.56]].map(([x, y]) => new THREE.Vector2(x, y)).reverse(), low ? 9 : 20);
       k.add(skirt, o.bottom, { s: [1.02 * w, 1, 0.85 * w], ao: 0.22 });
       const m = this.put(k, hips);
       m.material = MAT.leaf.clone();
@@ -151,10 +153,10 @@ export class Human {
   hairdo(k, o) {
     const c = o.hairColor;
     const r = rng(7);
-    if (o.hair !== 'chauve') k.add(new THREE.SphereGeometry(0.126, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), c, { p: [0, 0.145, -0.012], r: [-0.34, 0, 0], s: [0.94, 1.06, 1.02] });
+    if (o.hair !== 'chauve') k.add(new THREE.SphereGeometry(o.low ? 0.134 : 0.126, o.low ? 9 : 18, o.low ? 5 : 12, 0, Math.PI * 2, 0, Math.PI * 0.52), c, { p: [0, 0.145, -0.012], r: [-0.34, 0, 0], s: [0.94, 1.06, 1.02] });
     if (o.hair === 'court' || o.hair === 'boucles') {
       const big = o.hair === 'boucles';
-      for (let i = 0; i < (big ? 74 : 46); i++) {
+      for (let i = 0; i < (o.low ? (big ? 22 : 0) : big ? 74 : 46); i++) {
         const a = r() * Math.PI * 2;
         const e = Math.acos(1 - r() * 0.92);
         const R = big ? 0.142 : 0.122;
@@ -162,7 +164,7 @@ export class Human {
         const y = Math.cos(e) * R;
         const z = Math.sin(e) * Math.sin(a) * R;
         if (z > 0.045 && y < 0.082) continue;
-        k.add(new THREE.IcosahedronGeometry(big ? 0.034 : 0.024, 0), c, { p: [x * 0.95, 0.147 + y, z - 0.012], r: [r() * 3, r() * 3, 0] });
+        k.add(new THREE.IcosahedronGeometry(o.low ? 0.05 : big ? 0.034 : 0.024, 0), c, { p: [x * 0.95, 0.147 + y, z - 0.012], r: [r() * 3, r() * 3, 0] });
       }
     }
     if (o.hair === 'chignon') k.ball(0.066, c, 0, 0.17, -0.145);

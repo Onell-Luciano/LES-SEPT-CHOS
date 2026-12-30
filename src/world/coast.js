@@ -27,8 +27,8 @@ export function sign(text, { w = 2.4, h = 0.6, bg = '#f4e6c4', fg = '#a63d2a', f
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map, transparent: !bg }));
 }
 
-/** Maison de la côte : enduit coloré, galerie, tôle. Façade vers +z. */
-export function coastHouse(k, r, { w = 7, d = 7, floors = r() < 0.55 ? 2 : 1, shop = r() < 0.6 } = {}) {
+/** Maison de la côte : enduit coloré, galerie, tôle. Façade vers +z. `fine` reçoit les petits détails, masqués de loin. */
+export function coastHouse(k, r, { fine = k, w = 7, d = 7, floors = r() < 0.55 ? 2 : 1, shop = r() < 0.6 } = {}) {
   const h = 3;
   const H = floors * h;
   const wall = r.pick(PAINT);
@@ -43,11 +43,11 @@ export function coastHouse(k, r, { w = 7, d = 7, floors = r() < 0.55 ? 2 : 1, sh
     if (f === 0 && (shop || i === 0)) { // devanture ou porte
       const q = shop ? 1.7 : 1;
       k.box(q + 0.16, 2.4, 0.08, trim, x, y, z).box(q, 2.28, 0.08, shop ? '#2b2c2c' : wood, x, y, z + 0.03);
-      if (shop) for (const s of [-1, 1]) k.box(0.5, 2.2, 0.06, wood, x + s * (q / 2 + 0.2), y, z + 0.1, { r: [0, s * -0.3, 0] });
+      if (shop) for (const s of [-1, 1]) fine.box(0.5, 2.2, 0.06, wood, x + s * (q / 2 + 0.2), y, z + 0.1, { r: [0, s * -0.3, 0] });
       continue;
     }
     k.box(1.06, 1.6, 0.08, trim, x, y + 0.75, z).box(0.86, 1.4, 0.08, '#2c3a40', x, y + 0.85, z + 0.03);
-    for (const s of [-1, 1]) k.box(0.45, 1.42, 0.05, wood, x + s * 0.7, y + 0.84, z + 0.08, { r: [0, s * -0.22, 0] });
+    for (const s of [-1, 1]) fine.box(0.45, 1.42, 0.05, wood, x + s * 0.7, y + 0.84, z + 0.08, { r: [0, s * -0.22, 0] });
   }
   for (const s of [-1, 1]) for (let f = 0; f < floors; f++) for (const z of [-d / 4, d / 4]) k.box(0.08, 1.2, 0.8, '#39484c', s * (w / 2 + 0.01), 1.1 + f * h, z);
   const tin = r.pick(TIN);
@@ -56,13 +56,13 @@ export function coastHouse(k, r, { w = 7, d = 7, floors = r() < 0.55 ? 2 : 1, sh
   if (floors > 1) {
     k.box(w + 0.1, 0.12, 1.9, '#9a7355', 0, h + 0.06, gz);
     for (let i = 0; i <= n; i++) k.box(0.1, h - 0.3, 0.1, trim, -w / 2 + 0.08 + ((w - 0.16) / n) * i, h + 0.18, gz + 0.72);
-    k.box(w, 0.07, 0.08, wood, 0, h + 1.05, gz + 0.72);
-    for (let x = -w / 2 + 0.2; x < w / 2; x += 0.34) k.box(0.05, 0.86, 0.05, wood, x, h + 0.18, gz + 0.72);
+    fine.box(w, 0.07, 0.08, wood, 0, h + 1.05, gz + 0.72);
+    for (let x = -w / 2 + 0.2; x < w / 2; x += 0.34) fine.box(0.05, 0.86, 0.05, wood, x, h + 0.18, gz + 0.72);
   }
   k.box(w + 0.35, 0.07, 2.25, tin, 0, H + 0.02, gz + 0.02, { r: [0.13, 0, 0] });
   const rh = d * 0.32;
   k.add(roofGeometry(w + 0.5, rh, d + 0.5), tin, { p: [0, H + 0.16, 0], ao: 0.2 });
-  for (let x = -w / 2; x <= w / 2; x += 0.55) for (const s of [-1, 1]) k.box(0.05, 0.03, Math.hypot(rh, d / 2 + 0.2), '#6f7674', x, H + 0.17 + rh / 2, s * (d / 4 + 0.05), { r: [s * Math.atan2(rh, d / 2 + 0.2), 0, 0] });
+  for (let x = -w / 2; x <= w / 2; x += 0.55) for (const s of [-1, 1]) fine.box(0.05, 0.03, Math.hypot(rh, d / 2 + 0.2), '#6f7674', x, H + 0.17 + rh / 2, s * (d / 4 + 0.05), { r: [s * Math.atan2(rh, d / 2 + 0.2), 0, 0] });
   return H + rh;
 }
 
@@ -71,7 +71,7 @@ export function palms(root, list, r, { cast = true } = {}) {
   const k = new Kit();
   let x = 0;
   for (let i = 0; i < 7; i++) { const lean = 0.03 + i * 0.022; k.cyl(0.13 - i * 0.008, 0.16 - i * 0.008, 1.12, i % 2 ? '#9b8a72' : '#8d7c65', x + lean * 0.5, i * 1.06, 0, { r: [0, 0, -lean], seg: 7 }); x += lean * 1.06; }
-  for (let i = 0; i < 7; i++) k.ball(0.13, i % 3 ? '#7d9a3c' : '#b98a3e', x + Math.cos(i * 0.9) * 0.24, 7.15, Math.sin(i * 0.9) * 0.24, { seg: 7, seg2: 5 });
+  for (let i = 0; i < 7; i++) k.ball(0.13, i % 3 ? '#7d9a3c' : '#b98a3e', x + Math.cos(i * 0.9) * 0.24, 7.15, Math.sin(i * 0.9) * 0.24, { seg: 5, seg2: 3 });
   root.add(instances(k.geometry(), MAT.solid, list, { cast }));
   const crown = mergeGeometries([
     fernGeometry(r, { n: 9, len: 2.9, width: 0.62, droop: 0.62, segs: 11, dark: '#2c6a35', light: '#9ecb58' }),
@@ -145,7 +145,7 @@ export function cyclo({ seat = '#b5452c' } = {}) {
 
 /** Fige un personnage en une seule forme : des passants pour presque rien. */
 export function statue(o, want = 'stand', { x = 0, y = 0, z = 0, ry = 0 } = {}) {
-  const h = new Human(o);
+  const h = new Human({ ...o, low: true });
   h.want = want;
   for (let i = 0; i < 8; i++) h.update(0.5);
   h.root.position.set(x, y, z);
