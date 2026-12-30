@@ -132,3 +132,8 @@ export async function matchKnots(ui) {
   ui.audio.fx('good');
   close();
 }
+
+// ------------------------------------------------------------ chapitre 4 : la mer, les crabes, le chenal
+export const measureCrab = () => {};
+export const drawChannel = () => {};
+export const tideClock = () => {};

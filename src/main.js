@@ -20,8 +20,9 @@ import { arrive, downpour } from './places/toamasina.js';
 import { quay, night, tendays } from './places/port.js';
 import { grove } from './places/vanilleraie.js';
 import { yard, trace, lamps, moons } from './places/cour.js';
+import { ebb, mud, flood, palaver, spring } from './places/mangrove.js';
 
-const PLACES = { home, street, road, forest, later, dusk, arrive, quay, downpour, night, tendays, grove, yard, trace, lamps, moons };
+const PLACES = { home, street, road, forest, later, dusk, arrive, quay, downpour, night, tendays, grove, yard, trace, lamps, moons, ebb, mud, flood, palaver, spring };
 const query = new URLSearchParams(location.search);
 const opt = loadOptions();
 const audio = new Sound(opt);
@@ -58,7 +59,8 @@ async function main() {
     let scene = PLACES[G.state.scene] ? G.state.scene : 'home';
     if (G.state.scene === 'end') scene = 'arrive'; // le chapitre 1 est fini : la suite
     if (G.state.scene === 'end2') scene = 'grove'; // et le chapitre 2 aussi
-    if (G.state.scene === 'end3') scene = 'moons';
+    if (G.state.scene === 'end3') scene = 'ebb';
+    if (G.state.scene === 'end4') scene = 'spring';
     while (scene) scene = await G.play(PLACES[scene], scene);
     G.unlock();
   }

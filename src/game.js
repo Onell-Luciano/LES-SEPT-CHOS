@@ -122,7 +122,7 @@ export class Game {
       if (this.ui.panelKey) { this.ui.panelKey(e); return; }
       if (this.ui.panelDone) { if (['Escape', this.opt.keys.book].includes(e.code)) this.ui.closePanel('resume'); return; }
       if (typing) return;
-      if (this.ride && !this.busy && e.code === 'Space') { this.ride.auto = !this.ride.auto; this.ui.toast(this.ride.auto ? 'Conduite facile' : 'À toi le guidon', this.ride.auto ? 'Le bajaj suit la rue tout seul. Regarde la ville.' : ''); return; }
+      if (this.ride && !this.busy && e.code === 'Space') { this.ride.auto = !this.ride.auto; const w = this.ride.words ?? [['Conduite facile', 'Le bajaj suit la rue tout seul. Regarde la ville.'], ['À toi le guidon', '']]; this.ui.toast(...w[this.ride.auto ? 0 : 1]); return; }
       if (this.onSkip && ['Space', 'Enter'].includes(e.code)) { this.onSkip(); return; }
       if (this.ui.picker) { this.ui.picker.key(e); return; }
       if (e.code === 'Escape') { this.pause(); return; }
@@ -799,7 +799,7 @@ export class Game {
       }
       const m = this.place.mics;
       const K = this.busy ? [] : [...(this.debug || document.pointerLockElement ? [] : [['Clic', 'regarder autour']]), ['book', 'carnet'], ['hint', 'indice'], ...(m ? [['record', this.recording ? 'ranger l’enregistreur' : 'enregistreur'], ['crouch', this.nell.crouch ? 'se relever' : 's’accroupir']] : []), ...(this.place.camera !== false ? [['photo', 'photo']] : [])];
-      this.ui.keys(this.ride && !this.busy ? [['forward', 'avancer'], ['left', ''], ['right', 'tourner'], ['use', 'klaxon'], ['Espace', this.ride.auto ? 'reprendre le guidon' : 'conduite facile'], ['hint', 'indice']] : K);
+      this.ui.keys(this.ride && !this.busy ? this.ride.keysHud?.() ?? [['forward', 'avancer'], ['left', ''], ['right', 'tourner'], ['use', 'klaxon'], ['Espace', this.ride.auto ? 'reprendre le guidon' : 'conduite facile'], ['hint', 'indice']] : K);
     }
     this.sky.update(dt, this.shot_ && this.place.shadowOnShot !== false ? v1.copy(this.shot_.look).setY(this.nell?.position.y ?? 0) : this.nell?.position ?? this.look);
     this.audio.listen(this.camera.position, this.camera.getWorldDirection(v1));

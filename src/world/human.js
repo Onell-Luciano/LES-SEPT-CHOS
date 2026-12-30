@@ -13,6 +13,8 @@ export const POSES = {
   sit: { y: -0.44, legLx: -1.5, legRx: -1.5, shinL: 1.5, shinR: 1.5, armLx: -0.5, armRx: -0.5, foreL: -0.7, foreR: -0.7 },
   sort: { y: -0.44, spine: 0.16, neck: 0.3, legLx: -1.5, legRx: -1.5, shinL: 1.5, shinR: 1.5, armLx: -0.72, armRx: -0.8, armLz: -0.08, armRz: 0.08, foreL: -0.95, foreR: -0.85 },
   drive: { y: -0.44, legLx: -1.42, legRx: -1.42, shinL: 1.25, shinR: 1.25, armLx: -1.05, armRx: -1.05, armLz: 0.12, armRz: -0.12, foreL: -0.5, foreR: -0.5 },
+  paddle: { y: -0.44, spine: 0.12, legLx: -1.42, legRx: -1.42, shinL: 1.25, shinR: 1.25, armLx: -0.95, armRx: -0.95, foreL: -0.75, foreR: -0.75 },
+  hook: { spine: 0.75, neck: -0.25, armRx: -1.15, foreR: -0.35, armLx: -0.7, foreL: -0.9, legLx: -0.5, shinL: 0.75, legRx: -0.1, y: -0.12 },
   lie: { armLz: 0.2, armRz: -0.2, foreL: -0.1, foreR: -0.1 },
   stretch: { armLx: -2.7, armRx: -2.9, armLz: 0.25, armRz: -0.25, foreL: -0.35, foreR: -0.25, neck: -0.3, spine: -0.12 },
   rub: { armRx: -1.3, armRz: 0.3, foreR: -2.05, armLz: 0.08, neck: 0.22 },
@@ -258,6 +260,14 @@ export class Human {
     L.arm.rotation.set(p.armRx - s * armSwing + ges, 0, p.armRz - breath);
     R.fore.rotation.x = p.foreL - (v > 3.4 ? 0.9 : 0.25 * amp) * (free ? 1 : 0);
     L.fore.rotation.x = p.foreR - (v > 3.4 ? 0.9 : 0.25 * amp) * (free ? 1 : 0) + ges;
+    if (this.want === 'paddle' && this.stroke) { // un coup de pagaie : le buste tourne, les bras suivent
+      const k2 = this.stroke;
+      const o = this.strokeSide ?? 1;
+      this.spine.rotation.x += 0.16 * -k2;
+      this.spine.rotation.y += o * 0.28 * k2;
+      R.arm.rotation.x += k2 * (o > 0 ? 0.5 : 0.25); L.arm.rotation.x += k2 * (o > 0 ? 0.25 : 0.5);
+      R.arm.rotation.z += o * 0.3; L.arm.rotation.z += o * 0.3;
+    }
     const [a, b] = this.legs;
     a.leg.rotation.x = p.legLx + s * amp;
     b.leg.rotation.x = p.legRx - s * amp;
