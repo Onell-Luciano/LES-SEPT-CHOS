@@ -14,6 +14,8 @@ export const POSES = {
   sort: { y: -0.44, spine: 0.16, neck: 0.3, legLx: -1.5, legRx: -1.5, shinL: 1.5, shinR: 1.5, armLx: -0.72, armRx: -0.8, armLz: -0.08, armRz: 0.08, foreL: -0.95, foreR: -0.85 },
   drive: { y: -0.44, legLx: -1.42, legRx: -1.42, shinL: 1.25, shinR: 1.25, armLx: -1.05, armRx: -1.05, armLz: 0.12, armRz: -0.12, foreL: -0.5, foreR: -0.5 },
   paddle: { y: -0.44, spine: 0.12, legLx: -1.42, legRx: -1.42, shinL: 1.25, shinR: 1.25, armLx: -0.95, armRx: -0.95, foreL: -0.75, foreR: -0.75 },
+  sitrecord: { y: -0.44, legLx: -1.42, legRx: -1.42, shinL: 1.25, shinR: 1.25, armRx: -1.15, armRz: 0.12, foreR: -0.55, armLx: -0.5, armLz: 0.1, foreL: -1 },
+  sitphone: { y: -0.44, legLx: -1.42, legRx: -1.42, shinL: 1.25, shinR: 1.25, armRx: -0.75, armRz: -0.35, foreR: -2.25, armLx: -0.4, foreL: -0.7 },
   hook: { spine: 0.75, neck: -0.25, armRx: -1.15, foreR: -0.35, armLx: -0.7, foreL: -0.9, legLx: -0.5, shinL: 0.75, legRx: -0.1, y: -0.12 },
   lie: { armLz: 0.2, armRz: -0.2, foreL: -0.1, foreR: -0.1 },
   stretch: { armLx: -2.7, armRx: -2.9, armLz: 0.25, armRz: -0.25, foreL: -0.35, foreR: -0.25, neck: -0.3, spine: -0.12 },
@@ -196,6 +198,8 @@ export class Human {
     if (name === 'recorder') k.box(0.06, 0.13, 0.034, '#c8472f', 0, -0.1, 0.02).cyl(0.026, 0.026, 0.06, '#26262c', 0, -0.17, 0.02).ball(0.036, '#3c3c46', 0, -0.19, 0.02);
     if (name === 'camera') k.box(0.12, 0.078, 0.05, '#24242a', -0.05, -0.05, 0.03).cyl(0.028, 0.03, 0.05, '#3a3a44', -0.05, -0.035, 0.07, { r: [Math.PI / 2, 0, 0] });
     if (name === 'book') k.box(0.2, 0.016, 0.26, '#7b4a2a', -0.1, -0.03, 0.09).box(0.18, 0.018, 0.24, '#efe2c2', -0.1, -0.024, 0.09);
+    if (name === 'hook') k.cyl(0.011, 0.013, 1.5, '#b08a5c', 0, -0.85, 0.05, { seg: 6 }).add(new THREE.TorusGeometry(0.05, 0.008, 5, 10, 3.6), '#7d8488', { p: [0.05, -0.86, 0.05] });
+    if (name === 'shell') k.add(new THREE.ConeGeometry(0.075, 0.2, 9), '#f0c9a0', { p: [0, -0.06, 0.06], r: [1.2, 0, 0.4], tint: '#fbe9d2' }).ball(0.07, '#e8a37c', 0, -0.06, 0.0, { s: [1, 0.9, 1] });
     if (name === 'cup') k.cyl(0.034, 0.028, 0.075, '#f3efe6', 0, -0.05, 0.05);
     this.prop.add(k.build());
   }

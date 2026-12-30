@@ -836,8 +836,9 @@ export const moons = {
     ui.card(`<h2>Ce que l’île a retenu</h2><ul>${lines}</ul><p>Dans huit mois, une gousse. D’autres choix auraient laissé d’autres traces.</p>`, 'end');
     G.unlock();
     await G.wait(1);
-    const i = await G.ask(ui.choose([{ text: 'Relire mon carnet' }, { text: 'Revenir au menu' }]));
-    if (i === 0) { ui.card(''); await G.ask(ui.notebook(state, 'choix')); }
+    const i = await G.ask(ui.choose([{ text: 'Partir pour la mangrove (chapitre 4)' }, { text: 'Relire mon carnet' }, { text: 'Revenir au menu' }]));
+    if (i === 0) { await G.fade(1, 1.4); return 'ebb'; }
+    if (i === 1) { ui.card(''); await G.ask(ui.notebook(state, 'choix')); }
     await G.fade(1, 1.4);
     return null;
   },

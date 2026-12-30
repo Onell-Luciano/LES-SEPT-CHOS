@@ -1,5 +1,6 @@
-// Les gestes du chapitre 3 : trier, lire entre les lignes, reconnaître un nœud. Aucun chronomètre, aucun échec définitif.
+// Les gestes des chapitres 3 et 4 : trier, lire entre les lignes, reconnaître un nœud, lire l'eau. Aucun chronomètre, aucun échec définitif.
 import { BINS, BUNDLES, CLAUSES, FAMILIES, PODS } from './content/chapitre3.js';
+import { NOTCH, ROUTE, TIDE, levelAt, passable } from './content/chapitre4.js';
 
 const digit = (e) => Number(/^(Digit|Numpad)([1-9])$/.exec(e.code)?.[2] ?? 0);
 const later = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -133,7 +134,161 @@ export async function matchKnots(ui) {
   close();
 }
 
-// ------------------------------------------------------------ chapitre 4 : la mer, les crabes, le chenal
-export const measureCrab = () => {};
-export const drawChannel = () => {};
-export const tideClock = () => {};
+// ------------------------------------------------------------ chapitre 4 : l'heure, le crabe, le chenal
+export const clock = (h) => `${Math.floor(h)} h ${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
+
+/** Le tableau de Fara : à quelle heure l'eau passe la marche sans cogner la branche ? Renvoie l'heure choisie. */
+export async function tideClock(ui) {
+  const { p, close } = open(ui, 'tide');
+  const Y = (m) => 178 - m * 66;
+  let h = TIDE.start;
+  let said = '';
+  const help = ui.opt.puzzle;
+  p.innerHTML = `<div class="board"><header><h2>Le tableau de Fara</h2><b></b></header>
+    <svg viewBox="0 0 760 372"><defs><clipPath id="tk"><rect width="760" height="372" rx="8"/></clipPath></defs><g clip-path="url(#tk)">
+      <rect width="760" height="372" fill="#f3dfb4"/>
+      <g class="boat"><path d="M286 -8Q380 58 474 -8Z" fill="#2f7f86"/><path d="M286 -8H474" stroke="#f1e3c4" stroke-width="7" stroke-linecap="round"/><g fill="#5a3322"><path d="M326 -8q2 -46 18 -46t18 46z" fill="#3f6b73"/><circle cx="344" cy="-68" r="14"/><path d="M398 -8q2 -46 18 -46t18 46z" fill="#c8472f"/><circle cx="416" cy="-68" r="14"/></g></g>
+      <rect class="sea" width="760" height="400" fill="#2f7f86" opacity=".42"/><path class="line" d="M0 0H760" stroke="#fff6e0" stroke-width="3"/>
+      <path d="M0 372V330C120 344 190 340 262 ${Y(TIDE.sill) + 18}Q380 ${Y(TIDE.sill) - 16} 498 ${Y(TIDE.sill) + 18}C570 340 650 344 760 330V372Z" fill="#7d6a55"/><text x="380" y="${Y(TIDE.sill) + 26}">la marche</text>
+      <path d="M40 40C190 40 250 ${Y(TIDE.branch) - 8} 380 ${Y(TIDE.branch) - 8}S640 60 760 30" fill="none" stroke="#5a4a3b" stroke-width="15" stroke-linecap="round"/><g fill="#5f8a44">${[150, 210, 520, 580, 640].map((x, i) => `<ellipse cx="${x}" cy="${[36, 58, 92, 66, 44][i] + 26}" rx="26" ry="11" transform="rotate(${i * 23 - 30} ${x} 90)"/>`).join('')}</g><text x="380" y="${Y(TIDE.branch) - 24}">la branche</text>
+    </g></svg>
+    <div class="dial4"><button data-d="-1" aria-label="Plus tôt"><kbd>←</kbd></button><input type="range" min="${TIDE.from * 12}" max="${TIDE.to * 12}" step="1" aria-label="Heure"><button data-d="1" aria-label="Plus tard"><kbd>→</kbd></button></div>
+    <p class="says"></p><button class="done">C’est l’heure <kbd>Entrée</kbd></button></div>`;
+  const $ = (q) => p.querySelector(q);
+  const draw = () => {
+    const y = Y(levelAt(h));
+    const ok = passable(h);
+    $('header b').textContent = clock(h);
+    $('.boat').setAttribute('transform', `translate(0 ${Math.min(y, Y(TIDE.sill) - 26).toFixed(1)})`);
+    $('.sea').setAttribute('y', y); $('.line').setAttribute('transform', `translate(0 ${y})`);
+    $('input').value = Math.round(h * 12);
+    $('.board').dataset.ok = help ? ok : '';
+    $('.says').textContent = said || (help ? { touch: 'Trop tôt : la coque touche la marche.', bump: 'Trop tard : les têtes cognent la branche.', ok: 'Là, elle passe. Dessous, et dessus.' }[ok] : 'Fais avancer l’heure. Il faut assez d’eau, mais pas trop.');
+  };
+  await new Promise((resolve) => {
+    const move = (d) => { h = Math.min(TIDE.to, Math.max(TIDE.from, Math.round(h * 12 + d) / 12)); said = ''; ui.audio.fx('tick'); draw(); };
+    const go = () => {
+      const ok = passable(h);
+      if (ok === 'ok') { resolve(); return; }
+      ui.audio.fx('bad');
+      said = ok === 'touch' ? `À ${clock(h)}, on racle. Fara : « Elle n’est pas encore rentrée. »` : `À ${clock(h)}, on se cogne. Fara : « Tu veux y laisser ta tête ? »`;
+      draw();
+    };
+    p.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => move(Number(b.dataset.d)); });
+    $('input').oninput = (e) => { h = Number(e.target.value) / 12; said = ''; draw(); };
+    $('.done').onclick = go;
+    ui.panelKey = (e) => {
+      if (['ArrowLeft', 'KeyA'].includes(e.code)) { e.preventDefault(); move(e.shiftKey ? -6 : -1); } else if (['ArrowRight', 'KeyD'].includes(e.code)) { e.preventDefault(); move(e.shiftKey ? 6 : 1); } else if (['Enter', 'Space'].includes(e.code)) { e.preventDefault(); go(); }
+    };
+    draw();
+  });
+  ui.panelKey = () => {};
+  ui.audio.fx('good');
+  await later(700);
+  close();
+  return h;
+}
+
+/** Un crabe sur la planche de Zaïna, dessus ou dessous. */
+export function crabSVG({ cm, eggs, soft }, belly, pressed) {
+  const S = 33;
+  const w = cm * S;
+  const x0 = 76;
+  const cx = x0 + w / 2;
+  const cy = 128;
+  const [a, b, c] = belly ? ['#e6dcc0', '#f4ecd6', '#c9bb98'] : soft ? ['#7f8a66', '#a3ad86', '#5d6a48'] : ['#4f5f3c', '#74814a', '#33402a'];
+  const legs = [-1, 1].map((s) => [0, 1, 2, 3].map((i) => `<path d="M${cx + s * w * 0.4} ${cy + 8 + i * 11}q${s * w * 0.13} ${-8 + i * 9} ${s * w * 0.17} ${20 + i * 10}" stroke="${c}" stroke-width="9" fill="none" stroke-linecap="round"/>`).join('')).join('');
+  const claws = [-1, 1].map((s) => `<g transform="translate(${cx + s * w * 0.33} ${cy - w * 0.2}) scale(${s * (w / 420)} ${w / 420})"><path d="M0 30C34 22 44 -6 34 -28" stroke="${a}" stroke-width="26" fill="none" stroke-linecap="round"/><path d="M14 -24C-6 -58 22 -92 40 -96C36 -78 38 -66 48 -54C54 -70 66 -82 76 -84C82 -52 62 -16 40 -14Z" fill="${belly ? '#efe2c4' : '#9a6a38'}" stroke="${c}" stroke-width="3"/></g>`).join('');
+  const shell = `<path d="M${x0} ${cy}C${x0 + w * 0.06} ${cy - w * 0.2} ${cx - w * 0.2} ${cy - w * 0.27} ${cx} ${cy - w * 0.27}S${x0 + w * 0.94} ${cy - w * 0.2} ${x0 + w} ${cy}C${x0 + w * 0.9} ${cy + w * 0.17} ${cx + w * 0.2} ${cy + w * 0.27} ${cx} ${cy + w * 0.27}S${x0 + w * 0.1} ${cy + w * 0.17} ${x0} ${cy}Z" fill="${a}" stroke="${c}" stroke-width="4"/>`;
+  let top = `<path d="M${cx - w * 0.3} ${cy - w * 0.12}Q${cx} ${cy - w * 0.24} ${cx + w * 0.3} ${cy - w * 0.12}" stroke="${b}" stroke-width="9" fill="none" stroke-linecap="round" opacity=".8"/><path d="M${cx - w * 0.12} ${cy}q${w * 0.05} ${w * 0.09} ${w * 0.12} ${w * 0.02}q${w * 0.07} ${w * 0.07} ${w * 0.12} ${-w * 0.02}" stroke="${c}" stroke-width="4" fill="none"/>${[-1, 1].map((s) => `<circle cx="${cx + s * w * 0.1}" cy="${cy - w * 0.28}" r="7" fill="#1b1b16"/>`).join('')}`;
+  if (belly) {
+    const fw = eggs ? 0.19 : 0.09;
+    top = `${[0, 1, 2].map((i) => `<path d="M${cx - w * (0.36 - i * 0.05)} ${cy - w * 0.1 + i * w * 0.08}H${cx + w * (0.36 - i * 0.05)}" stroke="${c}" stroke-width="3" opacity=".7"/>`).join('')}<path d="M${cx - w * fw} ${cy + w * 0.24}Q${cx - w * fw} ${cy - w * 0.02} ${cx} ${cy - w * 0.08}Q${cx + w * fw} ${cy - w * 0.02} ${cx + w * fw} ${cy + w * 0.24}Z" fill="${b}" stroke="${c}" stroke-width="4"/>`;
+    if (eggs) for (let i = 0; i < 90; i++) { const q = i * 2.4; const R = Math.sqrt(i / 90) * w * 0.21; top += `<circle cx="${(cx + Math.cos(q) * R).toFixed(1)}" cy="${(cy + w * 0.14 + Math.sin(q) * R * 0.62).toFixed(1)}" r="6.4" fill="${i % 3 ? '#ef9a3c' : '#f9bd5f'}" stroke="#c9702a" stroke-width="1"/>`; }
+  }
+  if (pressed) top += soft ? `<ellipse cx="${cx + w * 0.2}" cy="${cy + 4}" rx="34" ry="22" fill="${c}" opacity=".45"/><path d="M${cx + w * 0.2 - 30} ${cy - 14}q30 -13 60 0" stroke="${c}" stroke-width="4" fill="none"/><text x="${cx + w * 0.2}" y="${cy + 58}" class="press">ça plie</text>` : `<path d="M${cx + w * 0.2 - 16} ${cy - 22}l-9 -15M${cx + w * 0.2} ${cy - 27}v-18M${cx + w * 0.2 + 16} ${cy - 22}l9 -15" stroke="#f8ecce" stroke-width="5" stroke-linecap="round"/><text x="${cx + w * 0.2}" y="${cy + 58}" class="press">toc, toc</text>`;
+  let rule = '';
+  for (let i = 0; i <= 17; i++) rule += `<path d="M${x0 + i * S} 236v${i % 5 ? 12 : 20}" stroke="#5a3a20" stroke-width="2.5"/>${i % 5 ? '' : `<text x="${x0 + i * S}" y="276">${i}</text>`}`;
+  const nx = x0 + NOTCH * S;
+  return `<svg viewBox="0 0 690 286"><g>${legs}${claws}${shell}${top}</g><path d="M${x0} 60V236M${x0 + w} 60V236" stroke="#7a2e22" stroke-width="2" stroke-dasharray="5 6" opacity=".75"/><rect x="58" y="236" width="600" height="46" rx="5" fill="#d9b377"/><g class="rule">${rule}</g><path d="M${nx - 13} 232h26l-13 22z" fill="#c8472f"/><text x="${nx}" y="277" class="notch">${NOTCH} cm</text></svg>`;
+}
+
+/** Mesurer, retourner, appuyer, puis décider. Renvoie le nombre d'erreurs (0 ou 1). */
+export async function measureCrab(ui, crab, n = 0, total = 4) {
+  const { p, close } = open(ui, 'crab');
+  let miss = 0;
+  let belly = false;
+  let pressed = false;
+  let turned = false;
+  let felt = false;
+  let bad = 0;
+  let tip = n ? 'Et celui-là, qu’est-ce qu’on en fait ?' : 'La carapace doit dépasser l’encoche rouge. Et n’oublie pas de le retourner.';
+  for (;;) {
+    p.innerHTML = `<div class="board"><header><h2>La planche de Zaïna</h2><b>Crabe ${n + 1} / ${total}</b></header>
+      <div class="cloth ${bad ? 'no' : ''}">${crabSVG(crab, belly, pressed)}</div><p class="says">${tip}</p>
+      <div class="bins">${[[belly ? 'Remettre à l’endroit' : 'Retourner', turned ? 'vu' : 'regarder le ventre'], ['Appuyer', felt ? 'fait' : 'tâter la carapace'], ['Garder', 'pour la marmite'], ['Relâcher', 'dans son trou']].map(([t, s], i) => `<button data-n="${i + 1}" class="${bad === i + 1 ? 'bad' : ''} ${i > 1 ? 'end' : ''}"><kbd>${i + 1}</kbd><b>${t}</b><small>${s}</small></button>`).join('')}</div></div>`;
+    const pick = await new Promise((r) => { ui.panelKey = (e) => { const d = digit(e); if (d >= 1 && d <= 4) r(d); }; p.querySelectorAll('[data-n]').forEach((b) => { b.onclick = () => r(Number(b.dataset.n)); }); });
+    ui.panelKey = () => {};
+    bad = 0;
+    if (pick === 1) { belly = !belly; turned = true; pressed = false; ui.audio.fx('cloth'); tip = belly ? (crab.eggs ? 'Tout ce orange, ce sont des œufs. Des milliers.' : 'Un ventre lisse. Pas d’œufs.') : 'Il remue les pinces. Il n’a pas aimé.'; continue; }
+    if (pick === 2) { pressed = true; felt = true; belly = false; ui.audio.fx(crab.soft ? 'cloth' : 'wood'); tip = crab.soft ? 'Elle s’enfonce sous le doigt. C’est une carapace toute neuve.' : 'Dure comme une assiette.'; continue; }
+    if ((pick === 3) !== crab.keep) {
+      miss = 1;
+      bad = pick;
+      ui.audio.fx('bad');
+      tip = pick === 4 ? 'Zaïna : « Grand, dur, et sans œufs. Si tu le relâches, on mange la brochure ? »' : crab.eggs ? 'Zaïna retient ta main : « Et son ventre, tu l’as regardé ? »' : crab.soft ? 'Zaïna retient ta main : « Appuie d’abord. Il vient de changer de peau. »' : 'Zaïna retient ta main : « Regarde l’encoche. Il est devant, ou derrière ? »';
+      continue;
+    }
+    ui.audio.fx('good');
+    p.querySelector('.says').textContent = crab.note;
+    p.querySelector('.cloth').className = 'cloth out';
+    p.querySelector(`[data-n="${pick}"]`).classList.add('ok');
+    await later(2100);
+    close();
+    return miss;
+  }
+}
+
+/** Dessiner le passage au charbon : trois endroits, et quelqu'un du village qui connaît chacun. */
+export async function drawChannel(ui) {
+  const { p, close } = open(ui, 'route');
+  // les morceaux de route : [mauvais, bon] pour chaque endroit
+  const LEG = [
+    ['M330 34C330 74 330 100 330 142', 'M330 34C372 60 398 92 330 142'],
+    ['M330 142C300 190 226 196 232 250', 'M330 142C300 190 226 196 232 250'],
+    ['M232 250C250 300 226 330 236 390', 'M232 250C290 292 362 322 372 390'],
+  ];
+  const good = [];
+  let n = 0;
+  let bad = '';
+  let tip = '';
+  const map = () => `<svg viewBox="0 0 620 410"><rect width="620" height="410" rx="10" fill="#efdcae"/>
+    <path d="M330 0C326 70 384 90 330 142S214 186 232 250S352 316 318 410" fill="none" stroke="#a9c6b8" stroke-width="88" opacity=".85"/><path d="M190 410C210 330 250 330 310 330S420 340 440 410Z" fill="#a9c6b8" opacity=".85"/>
+    <g stroke="#4a6b3c" stroke-width="3" fill="none" stroke-linecap="round">${Array.from({ length: 60 }, (_, i) => { const x = (i * 97) % 600; const y = 20 + ((i * 61) % 370); const cx = y < 142 ? 335 : y < 250 ? 270 : 310; return Math.abs(x - cx) < 105 || y > 330 ? '' : `<path d="M${x} ${y}v-12M${x} ${y - 4}q-8 2 -9 10M${x} ${y - 4}q8 2 9 10"/>`; }).join('')}</g>
+    <g class="${n === 0 ? 'now' : ''}"><circle cx="330" cy="88" r="34" fill="#4a6b3c" opacity=".3"/>${[0, 1, 2, 3, 4].map((i) => `<path d="M${312 + i * 9} ${78 + (i % 2) * 16}q5 -5 10 0q-5 5 -10 0l-4 -3v6z" fill="#2f5a50"/>`).join('')}<text x="330" y="136">les petits poissons</text></g>
+    <g class="${n === 1 ? 'now' : ''}">${[0, 1, 2, 3].map((i) => `<path d="M${150 + i * 15} ${206 + (i % 2) * 12}q6 -13 13 -3q-3 11 -13 3zm12 -4l3 -13" fill="#fffdf4" stroke="#5a4632" stroke-width="2"/>`).join('')}<text x="172" y="248">le dortoir</text></g>
+    <g class="${n === 2 ? 'now' : ''}">${[0, 1, 2, 3].map((i) => `<circle cx="${206 + (i % 2) * 18}" cy="${320 + i * 17}" r="6" fill="#4a3626"/>`).join('')}<text x="164" y="366">les trous</text><path d="M346 338h62v40h-62zM346 351h62M346 364h62M362 338v40M378 338v40M394 338v40" stroke="#7a5a3a" stroke-width="2" fill="none"/><text x="446" y="366">les filets</text></g>
+    <text x="330" y="22" class="big">le village</text><text x="312" y="404" class="big">la mer</text>
+    ${good.map((d) => `<path d="${d}" class="coal"/>`).join('')}${bad ? `<path d="${bad}" class="coal no"/>` : ''}</svg>`;
+  while (n < ROUTE.length) {
+    const q = ROUTE[n];
+    p.innerHTML = `<div class="board two"><header><h2>Le dessin, le vrai</h2><b>${n + 1} / ${ROUTE.length}</b></header><div class="wide">${map()}<div><h3>${q.name}</h3><p class="says">${tip || 'Par où on passe ?'}</p><div class="bins">${q.options.map((o, i) => `<button data-n="${i + 1}"><kbd>${i + 1}</kbd><b>${o}</b></button>`).join('')}</div></div></div></div>`;
+    const pick = await new Promise((r) => { ui.panelKey = (e) => { const d = digit(e); if (d === 1 || d === 2) r(d); }; p.querySelectorAll('[data-n]').forEach((b) => { b.onclick = () => r(Number(b.dataset.n)); }); });
+    ui.panelKey = () => {};
+    const right = pick - 1 === q.ok;
+    const d = LEG[n][right ? 1 : 0];
+    if (!right) { bad = d; tip = q.no; ui.audio.fx('bad'); continue; }
+    bad = '';
+    tip = '';
+    good.push(d);
+    ui.audio.fx('pod');
+    p.querySelector('.wide svg').outerHTML = map();
+    p.querySelector('.says').textContent = q.yes;
+    p.querySelector(`[data-n="${pick}"]`).classList.add('ok');
+    await later(2300);
+    n++;
+  }
+  ui.audio.fx('good');
+  await later(500);
+  close();
+}

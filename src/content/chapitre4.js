@@ -133,7 +133,7 @@ export const TALKS4 = {
     hour: { who: 'Fara', text: 'C’est bien lui. Il aurait pu écrire une heure. Regarde mon tableau, et trouve-la.' },
   },
   hourOk: {
-    start: { who: 'Fara', text: 'Dix-neuf heures vingt. Tu as compris la marche, et la branche. On a juste le temps de manger ton crabe.' },
+    start: { who: 'Fara', text: (s) => `${did(s, 'hour4') ?? 'Dix-neuf heures vingt'}. Tu as compris la marche, et la branche. On a juste le temps de manger ton crabe.` },
   },
   oldMouth: {
     start: { who: 'Fara', text: 'À partir d’ici, je ne guide plus. Je n’y vais plus depuis des années, et les branches ont bougé.', go: 'leaves' },

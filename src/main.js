@@ -29,7 +29,7 @@ const audio = new Sound(opt);
 const ui = new UI(opt, audio);
 ui.onTape = (id) => {
   audio.start();
-  ({ signal: () => { for (let i = 0; i < 7; i++) setTimeout(() => audio.echo(i), i * 900); }, drop: () => { for (let i = 0; i < 3; i++) setTimeout(() => audio.drop(null), i * 800); }, bamboo: () => { for (let i = 0; i < 9; i++) setTimeout(() => audio.bamboo(null), i * 260); }, indri: () => audio.indri(null, 0.9), voice: () => { for (let i = 0; i < 12; i++) setTimeout(() => audio.murmur('Voix enregistrée'), i * 130); }, quay: () => { for (let i = 0; i < 3; i++) audio.heave(audio.bus?.nature, i, { t: i * 2.4 }); }, hands: () => audio.hands(null, 6) })[id]?.();
+  ({ slack: () => audio.slack(), signal: () => { for (let i = 0; i < 7; i++) setTimeout(() => audio.echo(i), i * 900); }, drop: () => { for (let i = 0; i < 3; i++) setTimeout(() => audio.drop(null), i * 800); }, bamboo: () => { for (let i = 0; i < 9; i++) setTimeout(() => audio.bamboo(null), i * 260); }, indri: () => audio.indri(null, 0.9), voice: () => { for (let i = 0; i < 12; i++) setTimeout(() => audio.murmur('Voix enregistrée'), i * 130); }, quay: () => { for (let i = 0; i < 3; i++) audio.heave(audio.bus?.nature, i, { t: i * 2.4 }); }, hands: () => audio.hands(null, 6) })[id]?.();
 };
 const tape = ui.onTape;
 

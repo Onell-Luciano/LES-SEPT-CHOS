@@ -7,7 +7,7 @@ import { Human } from '../world/human.js';
 import { stiltHouse } from '../world/vanilla.js';
 import { Canoe, DEAD, Egrets, HIGH, LOW, MAIN, OLD, Shore, along, fallenMast, fiddlers, fireflies, fishEagle, floaters, groundMesh, laka, mangroves, mudCrab, nets, pencils, plant, relay, skippers, sparks, sunkBox, tidePole, tideWater } from '../world/mangrove.js';
 import { CRABS, closed4, levelAt } from '../content/chapitre4.js';
-import { drawChannel, measureCrab, tideClock } from '../gestes.js';
+import { clock, drawChannel, measureCrab, tideClock } from '../gestes.js';
 import { Take } from '../core/recorder.js';
 import { waveMark } from '../ui.js';
 import { V } from '../game.js';
@@ -18,6 +18,8 @@ const STATION = [79, -5.6];
 const MAST = [-12.6, -57.4];
 const BOX = [-11.3, -55];
 const ROOST = [-9.5, -62];
+const CIRCLE = [-6.4, 35.4];
+const SEATS = Object.fromEntries(Object.entries({ fara: 3.1, zaina: 2.42, nirina: 3.85, tovo: 1.2, lanto: 0.15, nell: 5.05 }).map(([n, a]) => [n, [CIRCLE[0] + Math.cos(a) * 2.7, CIRCLE[1] + Math.sin(a) * 2.7]]));
 const HOLES = [[-23.2, -139.8], [-19.3, -142.8], [-22.6, -143], [-18.9, -139.4]];
 const HOUSES = [[8.6, 38.5, 3.3], [-3.4, 45, 3.05], [15.5, 42, 3.5], [-19, 41.5, 2.8], [5.4, 49, 3.2], [-13, 49.5, 2.95], [20.5, 50, 3.6], [-25, 50, 2.7]];
 
@@ -123,13 +125,14 @@ function build(G, mode) {
       solids.push({ x, z, w: 5.4, d: 4.8, ry, h: 5 });
     });
     k.at();
-    nets(root, k, -4.6, ground(-4.6, 36.8), 36.8, 0.25);
+    const [nx, nz] = mode === 'palaver' ? [-17.5, 35.4] : [-4.6, 36.8];
+    nets(root, k, nx, ground(nx, nz), nz, 0.25);
     nets(root, k, 13.4, ground(13.4, 35.4), 35.4, -0.5, 3.6);
-    solids.push({ x: -4.6, z: 36.8, w: 4.8, d: 0.4, ry: 0.25 }, { x: 13.4, z: 35.4, w: 3.8, d: 0.4, ry: -0.5 });
+    solids.push({ x: nx, z: nz, w: 4.8, d: 0.4, ry: 0.25 }, { x: 13.4, z: 35.4, w: 3.8, d: 0.4, ry: -0.5 });
     tamarind(root, TREE[0], ground(...TREE) - 0.05, TREE[1], r);
     solids.push({ x: TREE[0], z: TREE[1], r: 1.15, h: 5 });
     palms(root, [[11, 46, 1], [-8, 53, 1.1], [1, 53, 0.95], [24, 44, 1.05], [-24, 45, 1.1], [17, 54, 1.2], [-17, 55, 1.05], [9, 56, 1.1]].map(([x, z, s]) => ({ p: [x, ground(x, z) - 0.1, z], ry: r() * 6, s })), r);
-    [['#c8472f', '#f1e3c4', 5.6, 32.6, 0.5], ['#e8b84a', '#2f7f86', -5.6, 32.2, -0.35], ['#4f7f52', '#f1e3c4', 9.4, 32.4, 0.3]].forEach(([a, b, x, z, ry]) => { const b1 = laka(a, b); b1.position.set(x, ground(x, z) - 0.05, z); b1.rotation.set(0.1, ry + Math.PI, 0.03); root.add(b1); solids.push({ x, z, w: 1.2, d: 5.4, ry, h: 0.8 }); });
+    [['#c8472f', '#f1e3c4', 5.6, 32.6, 0.5], ['#e8b84a', '#2f7f86', mode === 'palaver' ? -15.4 : -5.6, 32.2, -0.35], ['#4f7f52', '#f1e3c4', 9.4, 32.4, 0.3]].forEach(([a, b, x, z, ry]) => { const b1 = laka(a, b); b1.position.set(x, ground(x, z) - 0.05, z); b1.rotation.set(0.1, ry + Math.PI, 0.03); root.add(b1); solids.push({ x, z, w: 1.2, d: 5.4, ry, h: 0.8 }); });
     tidePole(k, POLE[0], -2.05, POLE[1]);
     post(...POLE, 0.12);
     // paniers, foyers, linge
@@ -231,13 +234,14 @@ function build(G, mode) {
   // --- sous le tamarinier : tout le village, assis
   if (mode === 'palaver') {
     const ring = [];
-    for (let i = 0; i < 11; i++) { const a = -0.35 + i * 0.36; const x = TREE[0] + Math.cos(a) * 6.1; const z = TREE[1] + 1.6 + Math.sin(a) * 4.6; ring.push(statue({ ...LOOKS[i % 6], height: i % 5 === 2 ? 0.72 : 0.97 }, 'sit', { x, y: ground(x, z) - 0.02, z, ry: Math.atan2(TREE[0] - x, TREE[1] - 1 - z) })); k.cyl(0.2, 0.22, 0.4, '#8a6a4c', x, ground(x, z), z, { seg: 7, ao: 0.3 }); }
+    for (let i = 0; i < 10; i++) { const a = 0.32 + i * 0.27; const R = 4.7 + (i % 2) * 0.9; const x = CIRCLE[0] + Math.cos(a) * R; const z = CIRCLE[1] + Math.sin(a) * R; ring.push(statue({ ...LOOKS[i % 6], height: i % 5 === 2 ? 0.72 : 0.97 }, 'sit', { x, y: ground(x, z) - 0.02, z, ry: Math.atan2(CIRCLE[0] - x, CIRCLE[1] - z) })); k.cyl(0.2, 0.22, 0.4, '#8a6a4c', x, ground(x, z), z, { seg: 7, ao: 0.3 }); }
+    for (const [x, z] of Object.values(SEATS)) k.cyl(0.21, 0.23, 0.42, '#7d5f42', x, ground(x, z), z, { seg: 8, ao: 0.3 });
     for (const g of ring) { const m = new THREE.Mesh(g, MAT.solid); m.castShadow = true; root.add(m); }
     const b = sign('CHENAL ET BIEN-ÊTRE\n22 m  ·  10 emplois  ·  1 bar', { w: 1.9, h: 1.1, bg: '#dff0f2', fg: '#1f6a7c', font: '700 40px "Alegreya Sans"' });
-    b.position.set(-4.2, ground(-4.2, 38) + 1.35, 34.4);
-    b.rotation.y = 0.35;
+    b.position.set(-1.9, ground(-1.9, 34.2) + 1.45, 34.2);
+    b.rotation.y = -1.25;
     root.add(b);
-    for (const s of [-0.8, 0.8]) k.cyl(0.03, 0.03, 2, '#8d6a48', -4.2 + s * Math.cos(0.35), ground(-4.2, 34.4) - 0.05, 34.4 - s * Math.sin(0.35), { seg: 5 });
+    for (const s of [-0.8, 0.8]) k.cyl(0.03, 0.03, 2, '#8d6a48', -1.86 + s * Math.cos(-1.25), ground(-1.9, 34.2) - 0.05, 34.2 - s * Math.sin(-1.25), { seg: 5 });
   }
 
   // --- un mois plus tard
@@ -347,10 +351,711 @@ function build(G, mode) {
   return place;
 }
 
-export const parts = { build, relief, CRABS, DEAD, HIGH, OLD, Take, closed4, drawChannel, measureCrab, tideClock, waveMark };
-const stub = (mode) => ({ build: (G) => build(G, mode), async script(G) { G.audio.ambience('grove'); G.ui.fade(0, 0.5); await G.wait(9999); } });
-export const ebb = stub('ebb');
-export const mud = stub('mud');
-export const flood = stub('flood');
-export const palaver = stub('palaver');
-export const spring = stub('spring');
+
+// ------------------------------------------------------------ outils communs
+const tools = (G, P) => ({
+  above: (h, y = 1.35) => h.position.clone().add(V(0, h.want === 'sit' ? y - 0.35 : y * h.o.height, 0)),
+  gone: (id) => { P.spots = P.spots.filter((s) => s.id !== id); },
+  spot: (id, pos, label, run, o = {}) => P.spots.push({ id, pos, label, run, ...o }),
+  look(id, pos, label, r = 2.6) { P.spots.push({ id, pos, label, r, run: async () => { G.nell.face(pos); G.nell.lookAt = pos; await G.wait(0.2); G.think(id); P.spots = P.spots.filter((s) => s.id !== id); await G.wait(0.5); G.nell.lookAt = null; } }); },
+  once(id, pos, label, r = 3) { return G.ask(new Promise((x) => { P.spots.push({ id, pos, label, r, run: async () => { P.spots = P.spots.filter((s) => s.id !== id); x(); } }); })); },
+  place(h, x, z, yaw, want = 'stand') { h.position.set(x, P.home(x, z), z); h.yaw = h.root.rotation.y = yaw; h.want = want; h.root.visible = true; },
+  /** Parler dans la pirogue : Fara se retourne, puis reprend sa place. */
+  async aboard(id, o = {}) { P.canoe.hold = true; P.fara.turnBack = Math.PI; await G.say(id, { stay: true, ...o }); P.fara.turnBack = 0; P.canoe.hold = false; G.yaw = P.canoe.yaw + Math.PI; },
+  tide(to, rate) { P.seaTo = to; P.seaRate = rate; },
+});
+const card = async (G, title, text, sec = 6) => { G.ui.card(`<h2>${title}</h2><p>${text}</p>`, 'place'); await G.wait(sec); G.ui.card(''); };
+const panel = async (G, run) => { G.cine(true); G.unlock(); const v = await G.ask(run(G.ui)); G.lock(); G.cine(false); return v; };
+const start = (G, P, amb) => { G.withBag = true; G.dress(); G.audio.ambience(amb); Object.assign(G.actors, { Fara: P.fara, 'Zaïna': P.zaina, Tovo: P.tovo, Lanto: P.lanto, Nirina: P.nirina }); };
+/** Un appui franc sur la touche d'action. */
+const tap = (G) => { let held = G.act('use') || G.keys.has('Space'); return () => { const now = G.act('use') || G.keys.has('Space'); const hit = now && !held; held = now; return hit; }; };
+const step = (line, c) => { const a = along(line, c.x, c.z); return a.i + a.u; };
+
+// ------------------------------------------------------------ quatre heures : lire l'eau, puis descendre avec elle
+async function readLeaf(G, P) {
+  const { ui, audio, state } = G;
+  G.cine(true);
+  const m = new THREE.Mesh(new THREE.CircleGeometry(0.17, 7).rotateX(-Math.PI / 2).scale(1.7, 1, 0.75), new THREE.MeshLambertMaterial({ color: '#f0c04a', emissive: '#5a4210', side: THREE.DoubleSide }));
+  m.renderOrder = 4;
+  P.root.add(m);
+  let z = 25.2;
+  let t = 0;
+  let done = null;
+  const at = tap(G);
+  const speed = () => Math.cos(Math.min(1, t / 21) * Math.PI) * 0.34; // elle monte, hésite, repart
+  G.nell.face(V(0.4, 0, 26)); P.fara.face(V(0.4, 0, 26));
+  G.shot(V(2.5, 1.75, 30.6), V(0.5, 0.62, 26.6), { to: V(2.2, 1.6, 30), lookTo: V(0.5, 0.62, 27), time: 20, fov: 44 });
+  ui.caption('L’eau pousse vers le village');
+  await G.until((dt) => {
+    t += dt;
+    const v = speed();
+    z += v * dt;
+    P.flow = P.flowTo = -v * 1.6;
+    m.position.set(0.5 + Math.sin(t * 0.6) * 0.1, P.sea.value + 0.03, z);
+    m.rotation.y = t * 0.25;
+    const k = 1 - Math.abs(v) / 0.34;
+    const zone = k > 0.8;
+    ui.ring({ v: k * 1.02, lo: 0.8, hi: 1.02, state: zone ? 'go' : '', text: zone ? 'Elle hésite !' : v > 0 ? 'Elle monte encore' : 'Elle repart' });
+    if (at()) {
+      if (zone) done = 'sharp';
+      else if (v > 0) { audio.fx('bad'); ui.caption('Pas encore : elle avance toujours'); } else done = 'late';
+    }
+    if (v < -0.26) done = 'late';
+    return done;
+  });
+  ui.ring({ v: 1, state: 'done', text: done === 'sharp' ? 'L’étale' : 'Elle est partie' });
+  audio.fx(done === 'sharp' ? 'good' : 'tick');
+  state.flags.slack4 = done;
+  P.flowTo = 0.35;
+  await G.wait(1.3);
+  ui.ring(null);
+  m.removeFromParent();
+  G.cine(false);
+}
+
+export const ebb = {
+  build: (G) => build(G, 'ebb'),
+  async script(G, P) {
+    const { ui, audio, state, nell } = G;
+    const f = state.flags;
+    const { canoe, birds } = P;
+    const { above, once, look, aboard, gone, tide } = tools(G, P);
+    start(G, P, 'mangrove');
+    audio.crackle(0.25);
+    P.flow = P.flowTo = -0.5;
+    look('pole', V(POLE[0], 1.2, POLE[1]), 'Regarder le pieu', 2.6);
+    look('netsT', V(-4.6, 2.3, 36.8), 'Regarder les filets', 2.4);
+    look('houses', V(8.6, 2.6, 36), 'Regarder les maisons', 3.2);
+
+    G.cine(true);
+    G.shot(V(-0.5, 1.5, 2), V(1, 2, 30), { to: V(0.5, 2.4, 13), lookTo: V(0.6, 2, 34), time: 10, fov: 48 });
+    ui.fade(0, 2.4);
+    audio.music('wonder', [4, 16]);
+    await card(G, 'Quelque part dans l’ouest', 'Un village dont Fara préfère taire le nom. Quatre heures du matin.', 7);
+    G.cine(false);
+    G.goal('Rejoindre la femme au bord de l’eau', 'Elle est devant toi, à côté d’un pieu sculpté.', above(P.fara, 2.1));
+    await once('fara', above(P.fara), 'Dire bonjour, tout bas');
+    await G.say('faraMeet');
+    gone('pole');
+    ui.toast('Lire la mer', `Appuie sur ${ui.key('use')} quand la feuille ne monte plus, et ne descend pas encore.`);
+    await readLeaf(G, P);
+    await G.say('tideRead', { stay: true });
+    G.save();
+    G.goal('Monter dans la pirogue', 'Elle est posée au bord de l’eau, juste devant.', V(0.1, 1.7, 28.6));
+    await once('boat', V(0.2, 1, 29), 'Prendre la pagaie', 3.4);
+    G.goal('');
+    P.spots = [];
+    G.cine(true);
+    await G.fade(1, 0.6);
+    canoe.place(0.3, 25.4, Math.PI - 0.1);
+    canoe.start([[1, 22], [2.6, 14], [-1, 4], [-8, -7], [-6.5, -14], [1, -26], [5, -34], [-1, -43], [-10, -53], [-13.4, -59], [-10, -69], [-4, -84], [2, -94], [9, -105], [9.4, -113], [8.6, -119]]);
+    P.flowTo = 0.9;
+    let line = 0;
+    G.until(() => { if (canoe.on) { line = step(MAIN, canoe); tide(0.62 - smooth(1.4, 7, line) * 2.25, 0.09); } return line > 7.2; }).catch(() => {});
+    await G.fade(0, 0.8);
+    G.cine(false);
+    G.sky.blend('ebb', 75);
+
+    // --- la pépinière
+    ui.toast('Pagayer', `${ui.key('forward')} pour avancer, la souris ou ${ui.key('left')} ${ui.key('right')} pour tourner. Le courant t’aide. Espace : pagaie facile.`);
+    G.goal('Descendre avec la mer', 'Suis le chenal. Le courant va dans ton sens, donne juste quelques coups de pagaie.', V(-7, 1.4, -8));
+    await G.until(() => line > 2.35);
+    G.goal('Planter la pagaie, près des racines', `Appuie sur ${ui.key('use')} : la pirogue s’arrête.`, null);
+    await G.until(() => (canoe.brake > 0 || canoe.auto ? line > 2.55 : line > 3.05));
+    canoe.hold = true;
+    P.fryAt = [canoe.x + Math.cos(canoe.yaw) * -2.2 + Math.sin(canoe.yaw) * 0.6, canoe.z + Math.sin(canoe.yaw) * 2.2 + Math.cos(canoe.yaw) * 0.6];
+    await G.wait(1);
+    G.cine(true);
+    const [fx, fz] = P.fryAt;
+    G.shot(V(fx + (canoe.x - fx) * 0.9, P.sea.value + 1.9, fz + (canoe.z - fz) * 0.9 + 0.8), V(fx, P.sea.value, fz), { time: 6, fov: 40 });
+    ui.caption('Des dizaines de petits dos, sous la surface');
+    await G.wait(3.4);
+    G.cine(false);
+    await aboard('nursery');
+
+    // --- le dortoir : glisser sans pagayer
+    G.goal('Continuer avec le courant', 'Le chenal tourne à droite, puis à gauche.', V(5, 1.4, -33));
+    await G.until(() => line > 3.72);
+    await aboard('roostBefore');
+    if (canoe.v < 2.2) canoe.v = 2.2;
+    P.flowTo = 1.35;
+    canoe.quiet = true;
+    G.goal('Glisser devant le dortoir, sans pagayer', `Ne touche plus à ${ui.key('forward')}. Tu peux encore tourner : c’est silencieux.`, null);
+    let fear = 0;
+    let zone = false;
+    await G.until((dt) => {
+      if (line > 4.15 && !zone) { zone = true; ui.caption('Elles dorment, juste au-dessus'); }
+      if (zone) {
+        fear = Math.min(1, Math.max(0, fear + dt * (canoe.noise > 0.35 ? canoe.noise * 0.4 : -0.12)));
+        ui.ring({ v: fear, state: fear > 0.55 ? 'bad' : 'go', text: fear > 0.55 ? 'Elles lèvent la tête…' : fear > 0.15 ? 'Doucement' : 'Elles dorment' });
+      }
+      return fear >= 1 || line > 5.3;
+    });
+    ui.ring(null);
+    canoe.quiet = false;
+    f.birds = fear >= 1 ? 'fled' : 'calm';
+    P.flowTo = 0.9;
+    if (f.birds === 'fled') { birds.scare(); audio.fx('flock'); ui.caption('Tout le dortoir s’envole'); canoe.hold = true; G.cine(true); const e = [canoe.x, canoe.z]; G.shot(V(e[0] + 2, P.sea.value + 1.3, e[1] + 5), V(ROOST[0], 7, ROOST[1]), { lookTo: V(ROOST[0] - 9, 15, ROOST[1] - 4), time: 5, fov: 56 }); await G.wait(4.2); G.cine(false); }
+    await aboard('roostAfter');
+    G.save();
+
+    // --- les piquets
+    G.goal('Suivre le chenal jusqu’à la baie', 'Le chenal s’élargit. La mer est au bout.', V(9, 1, -110));
+    await G.until(() => line > 5.95);
+    await aboard('stakes');
+    await G.until(() => line > 7.12 || canoe.done);
+    canoe.hold = true;
+    P.flowTo = 0;
+    G.goal('');
+    await aboard('aground');
+    canoe.hold = true;
+    G.cine(true);
+    tide(LOW, 0.4);
+    G.shot(V(canoe.x - 3.6, 1.6, canoe.z + 5.4), V(canoe.x, -1.6, canoe.z - 1), { to: V(canoe.x - 5, 5, canoe.z + 7), lookTo: V(canoe.x - 2, -2, canoe.z - 16), time: 7, fov: 52 });
+    ui.caption('La mer se retire');
+    await G.wait(4.4);
+    await G.fade(1, 1.2);
+    canoe.stop();
+    return 'mud';
+  },
+};
+
+// ------------------------------------------------------------ basse mer : marcher là où l'on pagayait
+/** Le crochet : attendre que le crabe tire, et pas seulement qu'il tremble. */
+async function hookCrab(G, P, i) {
+  const { ui, audio, nell, state } = G;
+  const [x, z] = HOLES[i];
+  const y = P.home(x, z);
+  G.cine(true);
+  const d = V(nell.position.x - x, 0, nell.position.z - z).normalize();
+  nell.position.set(x + d.x * 0.85, 0, z + d.z * 0.85);
+  nell.position.y = P.home(nell.position.x, nell.position.z);
+  nell.face(V(x, 0, z), true);
+  nell.want = 'hook'; nell.hold('hook');
+  P.zaina.lookAt = V(x, y, z);
+  G.shot(V(x + d.z * 1.9 + d.x * 0.5, y + 1.15, z - d.x * 1.9 + d.z * 0.5), V(x + d.x * 0.3, y + 0.35, z + d.z * 0.3), { time: 9, fov: 42 });
+  await G.wait(0.7);
+  const win = G.opt.wide ? 1.8 : 1.2;
+  for (;;) {
+    const at = tap(G);
+    const tug = 2.2 + Math.random() * 2.4;
+    const shy = tug * (0.35 + Math.random() * 0.25);
+    let t = 0;
+    let res = null;
+    await G.until((dt) => {
+      t += dt;
+      const pulling = t > tug && t < tug + win;
+      const bump = Math.exp(-(((t - shy) / 0.35) ** 2));
+      if (pulling && t - dt <= tug) audio.fx('tug');
+      if (bump > 0.9 && !P.shy) { P.shy = true; audio.fx('snap'); } else if (bump < 0.5) P.shy = false;
+      ui.ring({ v: pulling ? 1.06 : 0.1 + bump * 0.5 + Math.random() * 0.03, lo: 0.88, hi: 1.14, state: pulling ? 'go' : '', text: pulling ? 'Il tire !' : bump > 0.35 ? 'Il tremble…' : 'Attends' });
+      nell.arms[0].arm.rotation.z += pulling ? (Math.random() - 0.5) * 0.2 : 0;
+      if (at()) res = pulling ? 'ok' : 'early';
+      else if (t > tug + win) res = 'late';
+      return res;
+    });
+    if (res === 'ok') break;
+    audio.fx('bad');
+    ui.ring({ v: 0.1, state: 'bad', text: res === 'early' ? 'Trop tôt : il se vexe. On recommence.' : 'Il a lâché. Il va revenir.' });
+    await G.wait(1.3);
+  }
+  ui.ring(null);
+  audio.fx('splash');
+  const c = P.crabs[i];
+  c.visible = true;
+  c.scale.setScalar(CRABS[i].cm / 58);
+  c.position.set(x, y + 0.16, z);
+  await G.wait(1);
+  const miss = await panel(G, (u) => measureCrab(u, CRABS[i], i, CRABS.length));
+  state.flags.crabMiss = (state.flags.crabMiss ?? 0) + miss;
+  let t = 0;
+  if (!CRABS[i].keep) await G.until((dt) => { t += dt; c.position.y = y + 0.16 - t * 0.3; return t > 0.9; });
+  c.visible = false;
+  nell.want = 'stand'; nell.hold(null);
+  P.zaina.lookAt = null;
+  G.cine(false);
+}
+
+export const mud = {
+  build: (G) => build(G, 'mud'),
+  async script(G, P) {
+    const { ui, audio, state, nell } = G;
+    const f = state.flags;
+    const { canoe } = P;
+    const { above, once, look, spot, gone, place, tide } = tools(G, P);
+    start(G, P, 'mud');
+    f.crabMiss = 0;
+    place(P.nirina, 5, -151.4, 0, 'stand');
+    P.zaina.want = 'hook'; P.zaina.hold('hook');
+    P.lanto.want = 'read'; P.lanto.hold('book');
+    look('fiddlers', V(-3, -1.3, -127.5), 'Regarder les petits crabes', 3.4);
+    look('wreck', V(-2.4, -1.1, -138.6), 'Regarder la vieille coque', 3.2);
+    look('roots', V(-1, 0.3, -113.5), 'Regarder les racines', 5.5);
+
+    G.cine(true);
+    G.shot(V(-3, 0.6, -118), V(3, -0.9, -134), { to: V(-6, 6.5, -112), lookTo: V(4, -2, -140), time: 10, fov: 54 });
+    ui.fade(0, 1.8);
+    audio.music('bright', [6, 20]);
+    await card(G, 'Le fond de la mer', 'Pour cinq heures, à peu près', 6.4);
+    G.cine(false);
+    await G.say('mudRule', { stay: true });
+    G.goal('Rejoindre Zaïna, par la vase claire', 'Marche sur la vase claire et ridée. La vase sombre et lisse avale les pieds.', above(P.zaina, 2.1));
+
+    // la vase et la sandale
+    let deep = 0;
+    let told = false;
+    G.until((dt) => {
+      if (G.busy) return false;
+      if ((P.sunk ?? 0) > 0.6 && nell.speed > 0.2) deep += dt;
+      if (deep > 1.6 && !f.sandal) { f.sandal = true; audio.fx('mud'); G.think('sandal'); } else if (deep > 5 && !told) { told = true; G.think('sink'); return true; }
+      return false;
+    }).catch(() => {});
+
+    await once('zaina', above(P.zaina), 'Parler à Zaïna', 3.2);
+    P.zaina.want = 'stand'; P.zaina.hold(null);
+    await G.say('zaina');
+    P.zaina.want = 'stand';
+    ui.toast('Le crochet', `Mets-toi devant un trou. Quand le crabe tire pour de bon, appuie sur ${ui.key('use')}.`);
+    let n = 0;
+    const left = [0, 1, 2, 3];
+    const near = () => { const o = left.map((i) => HOLES[i]).sort((a, b) => Math.hypot(a[0] - nell.position.x, a[1] - nell.position.z) - Math.hypot(b[0] - nell.position.x, b[1] - nell.position.z))[0]; return o ? V(o[0], P.home(...o) + 0.9, o[1]) : null; };
+    const text = () => `Prendre les crabes au crochet (${n} sur 4)`;
+    G.goal(text(), 'Les trous sont tout autour de Zaïna. Attends que le crabe tire : trembler, ce n’est pas tirer.', near);
+    await G.ask(new Promise((done) => {
+      HOLES.forEach(([x, z], i) => spot(`hole${i}`, V(x, P.home(x, z) + 0.25, z), 'Glisser le crochet dans le trou', async () => {
+        gone(`hole${i}`);
+        await hookCrab(G, P, n); // l'ordre des crabes ne dépend pas du trou choisi
+        left.splice(left.indexOf(i), 1);
+        n++;
+        if (G.goal_) { G.goal_.text = text(); ui.goal(text()); }
+        if (n >= 4) done();
+      }, { r: 2 }));
+    }));
+    await G.say('crabsDone');
+    G.save();
+
+    // les autres, tant que c'est sec
+    const folk = [['tovo', P.tovo, 'Parler au pêcheur'], ['lanto', P.lanto, 'Parler à l’homme aux bottes'], ['nirina', P.nirina, 'Parler à la petite']];
+    const todo = new Set(folk.map(([k]) => k));
+    const ask = () => `Écouter les autres (${3 - todo.size} sur 3)`;
+    const next = () => { const [, h] = folk.filter(([k]) => todo.has(k)).sort((a, b) => a[1].position.distanceTo(nell.position) - b[1].position.distanceTo(nell.position))[0] ?? []; return h ? above(h, 2.1) : null; };
+    G.goal(ask(), 'Tovo a une caisse à glace. Lanto porte des bottes jaunes, tout à droite. Nirina aligne des sandales, au fond.', next);
+    await G.ask(new Promise((done) => {
+      for (const [k, h, label] of folk) spot(k, above(h), label, async () => {
+        gone(k);
+        h.hold(null); h.want = 'stand';
+        await G.say(k);
+        todo.delete(k);
+        G.goal_.text = ask(); ui.goal(ask());
+        if (!todo.size) done();
+      }, { r: 3 });
+    }));
+    G.save();
+
+    // --- elle revient, et pas par devant
+    G.goal('');
+    await G.wait(1.2);
+    G.cine(true);
+    await G.fade(1, 0.5);
+    const p = nell.position;
+    place(P.fara, p.x + 1.5, p.z + 1, 0); P.fara.face(p, true);
+    await G.fade(0, 0.6);
+    G.cine(false);
+    audio.crackle(0.5);
+    await G.say('turning', { stay: true });
+    tide(-1.35, 0.021);
+    P.flowTo = -0.6;
+    audio.music('grave', [3, 14]);
+    ui.caption('L’eau arrive derrière vous');
+    G.goal('Revenir à la pirogue', 'Elle est restée au bord du chenal, à l’entrée des arbres. Suis les rides claires.', V(8.6, 0.2, -119));
+    G.walk(P.fara, [[4, -127], [6.4, -121.6]], { speed: 2.4 }).then(() => { P.fara.face(P.nell_ ?? nell.position); }).catch(() => {});
+    P.fara.solid = false;
+    await once('back', V(8.4, -1, -119.4), 'Remonter dans la pirogue', 4.6);
+    G.goal('');
+    G.cine(true);
+    await G.fade(1, 0.7);
+    canoe.place(8.6, -116.5, 0.1);
+    canoe.start([]);
+    canoe.hold = true;
+    P.sea.value = -1.2; tide(0, 0.05);
+    G.shot(V(6, 1.6, -124), V(8.6, 0, -115), { to: V(4, 5, -128), lookTo: V(8, 0.4, -106), time: 9, fov: 50 });
+    await G.fade(0, 0.8);
+    ui.caption('Derrière la pirogue, le fond de la mer n’existe plus');
+    G.think('Il y a une heure, j’étais debout là-dessous. J’y ai laissé des amis, un crochet, et une opinion.');
+    await G.wait(6);
+    await G.fade(1, 1.4);
+    canoe.stop();
+    return 'flood';
+  },
+};
+
+// ------------------------------------------------------------ la nuit : remonter avec le flot, et suivre les feuilles
+export const flood = {
+  build: (G) => build(G, 'flood'),
+  async script(G, P) {
+    const { ui, audio, state, nell } = G;
+    const f = state.flags;
+    const { canoe } = P;
+    const { above, once, aboard, tide } = tools(G, P);
+    start(G, P, 'tidenight');
+    audio.crackle(0.35);
+    G.sky.lift = 0.72;
+    P.leaves.glow(0.42);
+    G.cine(true);
+    G.shot(V(-2, 2.4, 20), V(2, 1.8, 33), { to: V(0.4, 2.2, 23), lookTo: V(3, 2, 34), time: 9, fov: 48 });
+    ui.fade(0, 2);
+    audio.music('wonder', [5, 18]);
+    await card(G, 'Le soir même', 'La mer remonte. Fara a quelque chose pour toi.', 6);
+    G.cine(false);
+    G.goal('Retrouver Fara au bord de l’eau', 'Elle est près du pieu sculpté.', above(P.fara, 2.1));
+    await once('fara', above(P.fara), 'Parler à Fara');
+    await G.say('page4');
+    f.hour4 = clock(await panel(G, (u) => tideClock(u)));
+    await G.say('hourOk', { stay: true });
+    G.save();
+    G.cine(true);
+    await G.fade(1, 0.9);
+    ui.card(`<h2>${f.hour4}</h2>`);
+    await G.wait(2);
+    ui.card('');
+    canoe.place(4.4, -31.5, 2.0);
+    canoe.start([[9, -34], [17, -38], [24, -40.6], [32, -35.6], [40, -30.2], [49, -34.4], [58, -37.8], [66, -31], [72.4, -24], [75.6, -16.5], [77.4, -11.6]]);
+    P.flow = P.flowTo = -0.85;
+    let line = 0;
+    G.until(() => { line = step(OLD, canoe); tide(levelAt(19.33) + smooth(0.25, 4.4, line) * (HIGH - levelAt(19.33)), 0.07); return P.docked; }).catch(() => {});
+    await G.fade(0, 1);
+    G.cine(false);
+    await aboard('oldMouth');
+    const hint = 'À chaque fourche, arrête-toi et regarde : les feuilles filent vers le chenal ouvert, et tournent en rond dans l’impasse.';
+    G.goal('Suivre les feuilles jusqu’à la station', hint, () => (P.lost > 1 && !P.docked ? V(...[[24, 1, -41], [40, 1, -30], [58, 1, -38], [72, 1, -24], [78, 1.6, -9]][Math.min(4, Math.floor(line + 0.3))]) : null));
+    let stuck = null;
+    P.lost = 0;
+    await G.until(() => {
+      if (line > 1.5 && !P.lit) return true;
+      const c = DEAD.map((d) => along(d, canoe.x, canoe.z)).findIndex((a) => a.i + a.u > 0.5 && a.d < 4);
+      const lost = c >= 0 && along(OLD, canoe.x, canoe.z).d > 6.5;
+      if (lost && stuck !== c) { stuck = c; P.lost++; G.think(P.lost % 2 ? 'dead0' : 'dead1'); G.hinted = 12; ui.goal(G.goal_.text, 'C’est une impasse. Fais demi-tour, puis suis les feuilles.'); }
+      if (!lost && along(OLD, canoe.x, canoe.z).d < 3) stuck = null;
+      return false;
+    });
+    P.lit = true;
+    P.glowTo = 1;
+    ui.caption('Chaque coup de pagaie allume l’eau');
+    await G.wait(2.2);
+    await aboard('glow');
+    await G.until(() => {
+      const c = DEAD.map((d) => along(d, canoe.x, canoe.z)).findIndex((a) => a.i + a.u > 0.5 && a.d < 4);
+      const lost = c >= 0 && along(OLD, canoe.x, canoe.z).d > 6.5;
+      if (lost && stuck !== c) { stuck = c; P.lost++; G.think(P.lost % 2 ? 'dead0' : 'dead1'); G.hinted = 12; ui.goal(G.goal_.text, 'C’est une impasse. Fais demi-tour, puis suis les feuilles.'); }
+      if (!lost && along(OLD, canoe.x, canoe.z).d < 3) stuck = null;
+      return line > 4.72;
+    });
+
+    // --- la quatrième station
+    P.docked = true;
+    canoe.hold = true;
+    tide(HIGH, 0.12);
+    G.goal('');
+    G.cine(true);
+    G.shot(V(canoe.x - 3.4, 2.2, canoe.z - 4.6), V(STATION[0], 2.7, STATION[1]), { to: V(76, 2.5, -11.6), lookTo: V(STATION[0], 2.9, STATION[1]), time: 7, fov: 44 });
+    audio.music('wonder', [3, 40]);
+    await G.wait(4.6);
+    audio.fx('crackle');
+    G.cine(false);
+    P.voiceShot = [V(76.4, 2.4, -10.6), V(STATION[0], 2.95, STATION[1]), { to: V(77, 2.5, -9.9), time: 12, fov: 34 }];
+    canoe.hold = true;
+    P.fara.turnBack = Math.PI;
+    await G.say('station4', { stay: true });
+    P.fara.turnBack = 0;
+    P.voiceShot = null;
+    G.save();
+
+    // --- enregistrer un arrêt
+    audio.music(null);
+    P.flowTo = -0.3;
+    const mic = { id: 'slack', name: 'L’étale', pos: V(canoe.x, 0, canoe.z), take: new Take({ near: 8, far: 20, wide: G.opt.wide }), sounding: false, loud: true, len: 6.5 };
+    P.mics = [mic];
+    canoe.keysHud = () => [['record', G.recording ? 'ranger l’enregistreur' : 'enregistreur'], ['hint', 'indice']];
+    G.goal('Enregistrer l’étale', `Sors l’enregistreur avec ${ui.key('record')}, puis ne bouge plus, pas même la tête. Attends que tout se taise.`);
+    ui.toast('Un arrêt, pas un bruit', `${ui.key('record')} : enregistreur. Les crevettes claquent, puis l’eau s’arrête. C’est ça qu’on garde.`);
+    let c = 0;
+    await G.until((dt) => {
+      const was = c;
+      c = (c + dt) % 15;
+      const v = c < 5 ? 1 : c < 7 ? 1 - (c - 5) / 2 : c < 14 ? 0 : c - 14;
+      audio.crackle(v);
+      mic.sounding = c > 7 && c < 13.8;
+      P.flowTo = mic.sounding ? 0 : -0.3;
+      P.glowTo = mic.sounding ? 0.35 : 1;
+      if (was < 1 && c >= 1) ui.caption('Des milliers de crevettes claquent');
+      if (was < 7 && c >= 7) ui.caption('Plus rien. L’eau ne va nulle part');
+      if (state.sounds.slack !== undefined) return true;
+      return false;
+    });
+    P.mics = null;
+    G.goal('');
+    nell.want = 'paddle';
+    P.glowTo = 1;
+    audio.crackle(0.6);
+    await G.wait(0.8);
+    P.fara.turnBack = Math.PI;
+    await G.say('slackDone', { stay: true });
+    audio.fx('buzz');
+    ui.caption('Le téléphone vibre');
+    await G.wait(0.8);
+    await G.say('coords', { phone: true, stay: true });
+    P.fara.turnBack = 0;
+    G.save();
+    G.cine(true);
+    P.flowTo = 0.8;
+    G.shot(V(73, 1.5, -18), V(78, 1.4, -8), { to: V(70, 5.4, -25), lookTo: V(79, 1.6, -6), time: 9, fov: 48 });
+    audio.music('wonder', [1, 30]);
+    G.think({ exact: 'Un point sur une carte, au mètre près. Ça m’a pris une seconde.', vague: '« Quelque part. » C’est la réponse la plus honnête que j’aie, et elle ne répare rien.', asked: 'Le quartier, pas la porte. Je vais garder cette phrase pour les autres stations.' }[f.place4]);
+    await G.wait(6.6);
+    await G.fade(1, 1.6);
+    canoe.stop();
+    return 'palaver';
+  },
+};
+
+// ------------------------------------------------------------ sous le tamarinier : trois tours de parole, quatre personnes
+export const palaver = {
+  build: (G) => build(G, 'palaver'),
+  async script(G, P) {
+    const { ui, audio, state, nell } = G;
+    const f = state.flags;
+    const { above, once, look, place, tide } = tools(G, P);
+    start(G, P, 'tree');
+    for (const k of SEATED) delete f[`h_${k}`];
+    const seat = (h, k) => { const [x, z] = SEATS[k]; place(h, x, z, Math.atan2(CIRCLE[0] - x, CIRCLE[1] - z), 'sit'); h.solid = false; };
+    for (const k of ['fara', ...SEATED]) seat(P[k], k);
+    P.flow = P.flowTo = -0.35;
+    look('tamarind', V(TREE[0], 2.6, TREE[1] - 1), 'Regarder le tamarinier', 3.4);
+    look('model', V(-1.9, 2.4, 34.2), 'Regarder le dessin du projet', 2.8);
+    look('houses', V(8.6, 2.6, 36), 'Regarder les maisons', 3.2);
+
+    G.cine(true);
+    G.shot(V(-3, 1.9, 24.5), V(-9, 2.6, 35), { to: V(-6, 3.2, 27.4), lookTo: V(-8.4, 2.2, 35), time: 9, fov: 50 });
+    ui.fade(0, 2);
+    audio.fx('conch');
+    audio.music('calm', [5, 18]);
+    await card(G, 'Sous le tamarinier', 'Le lendemain, à la marée du soir', 6.4);
+    G.cine(false);
+    G.goal('Prendre place dans le cercle', 'Il reste un tabouret, du côté de l’eau.', V(SEATS.nell[0], 3, SEATS.nell[1]));
+    await once('sit', V(SEATS.nell[0], 2, SEATS.nell[1]), 'S’asseoir avec les autres', 2.6);
+    G.goal('');
+    P.spots = [];
+    G.cine(true);
+    await G.fade(1, 0.5);
+    seat(nell, 'nell');
+    nell.scripted = true;
+    await G.fade(0, 0.6);
+    G.cine(false);
+
+    let turns = 0;
+    const root = async (sec) => {
+      ui.hush();
+      G.shot(V(-7.6, 1.95, 29.6), V(-9.7, 0.75, 31.6), { to: V(-7.9, 1.85, 29.9), time: 5, fov: 40 });
+      await G.wait(sec);
+    };
+    await G.say('palaver', {
+      stay: true,
+      async on(id) {
+        if (SEATED.includes(id)) { nell.hold(null); SEATED.forEach((k) => P[k].hold(k === id ? 'shell' : null)); nell.face(P[id].position); for (const k of ['fara', ...SEATED]) P[k].lookAt = k === id ? nell.head() : P[id].head(); turns++; return; }
+        if (id === 'shell') { SEATED.forEach((k) => P[k].hold(null)); nell.hold('shell'); if (turns) { tide(0.42 + turns * 0.17, 0.12); audio.fx('water'); ui.caption('L’eau gagne une main de sable'); await root(2.6); } }
+        if (id === 'water') { SEATED.forEach((k) => P[k].hold(null)); tide(0.98, 0.14); audio.fx('water'); ui.caption('L’eau touche la racine'); await root(3.4); }
+        if (['ask', 'a', 'b', 'c'].includes(id)) nell.face(P.fara.position);
+      },
+    });
+    for (const k of ['fara', ...SEATED]) P[k].lookAt = null;
+    G.save();
+    if (f.channel === 'study') { await panel(G, (u) => drawChannel(u)); await G.say('drawn', { stay: true }); }
+    G.cine(true);
+    audio.music(f.channel === 'study' ? 'wonder' : 'grave', [2, 12]);
+    G.shot(V(-3.4, 2.6, 29), V(-7.4, 1.8, 35), { to: V(0, 7.4, 21), lookTo: V(-7, 1.6, 35), time: 12, fov: 50 });
+    if (f.channel === 'open') G.walk(P.zaina, [[-12, 39.6], [-20, 38]], { speed: 0.9 }).catch(() => {});
+    if (f.channel === 'block') { P.tovo.want = 'stand'; G.walk(P.tovo, [[-3, 39], [3, 40], [8, 43]], { speed: 1.2 }).catch(() => {}); }
+    P[f.channel === 'open' ? 'zaina' : 'fara'].want = f.channel === 'open' ? 'stand' : 'sit';
+    G.think({ open: 'Lundi. Le mot est resté sous l’arbre, avec nous. Il prenait beaucoup de place.', block: 'Tout le monde s’est levé sans faire de bruit. J’avais raison, je crois. Personne n’est venu me le dire.', study: 'Le dessin est plein de doigts sales. C’est comme ça qu’on voit que tout le monde y a touché.' }[f.channel]);
+    await G.wait(7);
+    await G.fade(1, 1.8);
+    nell.scripted = false;
+    return 'spring';
+  },
+};
+const SEATED = ['tovo', 'zaina', 'lanto', 'nirina'];
+
+// ------------------------------------------------------------ vingt-neuf jours plus tard : la plus basse mer de l'année
+async function pullBox(G, P, crew) {
+  const { ui, audio, state, nell } = G;
+  const need = { 5: 4, 3: 6, 2: 7 }[crew.length + 1];
+  const B = V(BOX[0], P.box.position.y, BOX[1]);
+  const dir = V(0.72, 0, 0.7).normalize();
+  const men = [nell, ...crew];
+  men.forEach((h, i) => { const q = 1.9 + i * 0.95; const x = B.x + dir.x * q + dir.z * (i % 2 ? 0.2 : -0.2); const z = B.z + dir.z * q - dir.x * (i % 2 ? 0.2 : -0.2); h.position.set(x, P.home(x, z), z); h.yaw = h.root.rotation.y = Math.atan2(-dir.x, -dir.z); h.want = 'pull'; h.solid = false; });
+  const rope = new Kit().cyl(0.018, 0.018, 1, '#d8c08a', 0, -0.5, 0, { seg: 5 }).build();
+  P.root.add(rope);
+  const y0 = P.box.position.y;
+  let lift = 0;
+  let up = 0;
+  const tie = () => { const a = P.box.position.clone().add(V(0, 0.6, 0)); const b = men.at(-1).position.clone().add(V(0, 0.95, 0)); rope.position.lerpVectors(a, b, 0.5); rope.scale.y = a.distanceTo(b); rope.quaternion.setFromUnitVectors(V(0, 1, 0), b.sub(a).normalize()); };
+  G.shot(B.clone().add(V(-1.2, 1.7, 5.4)), B.clone().add(V(1.1, 0.6, 0.6)), { to: B.clone().add(V(-0.4, 1.8, 6)), time: 26, fov: 48 });
+  ui.toast('Tirer ensemble', `Appuie sur ${ui.key('use')} quand l’anneau se referme.`);
+  const wet = P.home(BOX[0], BOX[1]) + 0.42; // au-dessus, la boîte est noyée
+  P.seaTo = wet + 0.25;
+  P.seaRate = (wet + 0.12 - P.sea.value) / 26;
+  P.flowTo = -0.8;
+  await G.wait(1.2);
+  const win = G.opt.wide ? 0.46 : 0.3;
+  let hits = 0;
+  let late = false;
+  for (let n = 0; n < 30 && hits < need; n++) {
+    let t = 0;
+    let hit = null;
+    const at = tap(G);
+    await G.until((dt) => {
+      t += dt;
+      if (at() && hit === null) { hit = Math.abs(t - 1.5) < win; if (hit) { hits++; audio.fx('thud'); audio.fx('mud'); up = hits / need; } }
+      const effort = t > 1.35 && t < 1.85;
+      for (const h of men) h.spine.position.z = effort ? -0.12 : 0;
+      if (effort && t - dt <= 1.35) audio.fx('cloth');
+      lift += (up - lift) * Math.min(1, dt * 4);
+      P.box.position.set(BOX[0] + dir.x * lift * 0.7, y0 + lift * 0.52, BOX[1] + dir.z * lift * 0.7);
+      P.box.rotation.x = 0.15 + Math.sin(t * 9) * 0.03 * (effort ? 1 : 0);
+      tie();
+      if (P.sea.value > wet && !late) { late = true; ui.caption('L’eau entre dans la boîte'); audio.fx('water'); }
+      ui.pull(hit !== null || t > 1.9 ? (hit ? 1 : 2.4) : Math.max(1, 1 + (1.5 - t) * 1.2), hit ? 'Ensemble !' : hit === false ? 'Pas tous ensemble. Encore.' : 'Au signal', hit);
+      return t >= 2.1;
+    });
+  }
+  ui.pull(null);
+  state.flags.frag4 = late ? 'half' : 'whole';
+  audio.fx('good');
+  P.seaTo = P.sea.value;
+  ui.caption(late ? 'La boîte sort, pleine d’eau' : 'La boîte sort, à moitié sèche');
+  await G.wait(2);
+  rope.removeFromParent();
+  men.forEach((h) => { h.want = 'stand'; h.spine.position.z = 0; });
+}
+
+export const spring = {
+  build: (G) => build(G, 'spring'),
+  async script(G, P) {
+    const { ui, audio, state, nell } = G;
+    const f = state.flags;
+    f.channel ??= 'study';
+    const { above, once, look, place, tide } = tools(G, P);
+    start(G, P, 'mud');
+    audio.music(f.channel === 'study' ? 'bright' : 'grave', [16, 34]);
+    if (f.channel === 'open') { look('tours', V(5.2, 3, 33.6), 'Lire la pancarte', 3.6); place(P.fara, 1.6, 33.4, 0.2); } else place(P.fara, 1.4, 33, 0.1);
+    if (f.channel === 'block') look('sale', V(3.6, 2, 34.4), 'Lire la petite pancarte', 3);
+    if (f.channel === 'study') { look('perches', V(6.4, 0.4, 7), 'Regarder les perches', 5); look('quiet4', V(-3.8, 0.6, -45.4), 'Lire la pancarte', 5.4); }
+    look('bed', V(-3, -1, 0), 'Regarder les racines, d’en bas', 4.6);
+
+    G.cine(true);
+    if (f.channel === 'open') { G.shot(V(-1, 2.6, 26), V(4, 1.4, 34), { to: V(-3, 3.4, 22), lookTo: V(3, 1, 30), time: 9, fov: 52 }); } else if (f.channel === 'block') G.shot(V(1, 2.2, 29.6), V(4, 1.5, 35), { to: V(-1.4, 2.8, 27), lookTo: V(3.4, 1.5, 35), time: 9, fov: 50 }); else G.shot(V(-1, -0.6, 10), V(6, 0.6, 5), { to: V(1, 1.4, 17), lookTo: V(1, -1, 0), time: 9, fov: 50 });
+    ui.fade(0, 2);
+    await card(G, 'Vingt-neuf jours plus tard', 'La plus basse mer de l’année', 6.4);
+    G.cine(false);
+    G.goal('Retrouver Fara', 'Elle t’attend en haut du chenal, face à l’eau qui n’y est plus.', above(P.fara, 2.1));
+    await once('fara', above(P.fara), 'Parler à Fara');
+    await G.say('spring');
+    G.save();
+
+    // --- marcher au fond du chenal
+    P.fara.solid = false;
+    const way = [[0.4, 29], [1, 24], [2.4, 14], [-1, 3], [-7.6, -8], [-6, -16], [0.6, -26], [4.8, -34], [-1.4, -43], [-7.4, -50.6]];
+    G.goal('Suivre Fara au fond du chenal', 'Elle marche devant toi, et elle t’attend. Tu peux courir.', () => above(P.fara, 2.1));
+    (async () => { for (const q of way) { await G.until(() => nell.position.distanceTo(P.fara.position) < 7.5 || nell.position.z < q[1] - 1); await G.walk(P.fara, [q], { speed: 2.3, stop: 0.4 }); } P.fara.face(nell.position); })().catch(() => {});
+    const crew = f.channel === 'study' ? [P.zaina, P.tovo, P.lanto, P.nirina] : f.repaired4 ? [P[f.channel === 'open' ? 'zaina' : 'tovo'], P.fara] : [P.nirina];
+    [[-9.4, -54.6, 2.6], [-10.6, -52.8, 2.9], [-8.2, -56, 2], [-12.4, -52.9, 3]].forEach(([x, z, yaw], i) => { const h = crew.filter((q) => q !== P.fara)[i]; if (h) place(h, x, z, yaw); });
+    if (crew.includes(P.nirina) && f.channel === 'study') P.lanto.wear({ shoes: '#6d5a45' });
+    await G.until(() => Math.hypot(nell.position.x - BOX[0], nell.position.z - BOX[1]) < 9);
+    G.goal('Dégager la boîte de Dera', 'Elle est prise dans la vase, sous le mât couché.', V(BOX[0], P.box.position.y + 1.3, BOX[1]));
+    await once('box', P.box.position.clone().add(V(0, 0.5, 0)), 'Attacher la corde', 3);
+    G.goal('');
+    P.spots = [];
+    G.cine(true);
+    await G.fade(1, 0.5);
+    if (!crew.includes(P.fara)) place(P.fara, -4.6, -50.4, -2.4);
+    nell.position.set(-9.8, 0, -53.4); nell.position.y = P.home(-9.8, -53.4); nell.face(crew[0].position, true);
+    await G.fade(0, 0.5);
+    G.cine(false);
+    P.sea.value = Math.max(P.sea.value, P.home(...BOX) - 0.12);
+    await G.say('crew', { stay: true });
+    G.cine(true);
+    await pullBox(G, P, crew);
+    G.save();
+
+    // --- ce que la boîte disait
+    await G.fade(1, 0.7);
+    const rest = crew.filter((h) => h !== P.fara);
+    rest.forEach((h, i) => place(h, -8.8 + i * 1.15, -55.9 + (i % 2) * 0.5, -0.5));
+    P.box.position.set(-10.6, P.home(-10.6, -54.2) + 0.32, -54.2);
+    P.box.rotation.set(0, 0.6, 0);
+    place(P.fara, -9.7, -52.9, -2.4); nell.position.set(-11.5, P.home(-11.5, -52.9), -52.9); nell.face(P.fara.position, true);
+    P.voiceShot = [V(-9.2, P.box.position.y + 1.15, -52.2), P.box.position.clone().add(V(0, 0.3, 0)), { to: V(-9.5, P.box.position.y + 1.05, -52.5), time: 10, fov: 36 }];
+    await G.fade(0, 0.8);
+    G.cine(false);
+    audio.fx('radio');
+    audio.music(null);
+    await G.say('tape4', { stay: true });
+    P.voiceShot = null;
+    G.save();
+    await G.say('bye4', { stay: true });
+
+    // --- de l'autre côté de l'eau
+    const shut = closed4(state);
+    G.cine(true);
+    nell.scripted = true;
+    const D = P.dera.position;
+    nell.face(D); P.fara.face(D);
+    audio.music('wonder', [0.5, 30]);
+    P.dera.face(nell.position, true);
+    P.dera.want = 'stand';
+    G.shot(V(-12.6, P.home(-11.5, -52.9) + 2.1, -50.2), V(-6, -0.2, -68), { to: V(-11.8, P.home(-11.5, -52.9) + 2, -51), lookTo: V(-4, 0.4, -72), time: 5, fov: 42 });
+    await G.wait(4);
+    ui.caption('Quelqu’un, de l’autre côté de l’eau');
+    G.shot(V(-6.4, 1.1, -69), D.clone().add(V(0, 1.15, 0)), { to: V(-5.4, 1.2, -70.4), time: 8, fov: 34 });
+    await G.wait(1.6);
+    if (shut) { G.walk(P.dera, [[2, -82], [8, -90]], { speed: 0.9 }).catch(() => {}); G.think('Il m’a regardé, longtemps. Puis il a tourné le dos. Je n’ai pas crié son nom. Je crois que je n’en avais pas le droit.'); } else { P.dera.want = 'wave'; G.think('Il a levé la main. Pas « viens ». Pas « adieu ». Quelque chose comme : « Continue, tu poses les bonnes questions. »'); }
+    await G.wait(7);
+    await G.fade(1, 1.2);
+
+    // --- le soir, au village
+    G.sky.set('after');
+    audio.ambience('mangrove');
+    P.sea.value = 0.2; tide(0.66, 0.02);
+    P.dera.root.visible = false;
+    nell.position.set(-0.6, P.home(-0.6, 34.4), 34.4); nell.yaw = nell.root.rotation.y = Math.PI;
+    place(P.fara, 1.3, 35.4, Math.PI - 0.5);
+    [P.nirina, ...(shut ? [] : [P.tovo, P.zaina])].forEach((h, i) => place(h, 2.6 + i * 1.1, 36 + (i % 2) * 0.6, Math.PI - 0.6, 'wave'));
+    G.shot(V(-3, 2, 29.4), V(0.4, 2.2, 35.4), { to: V(-1.6, 2.2, 28.6), time: 10, fov: 46 });
+    await G.fade(0, 1.4);
+    await G.wait(1.6);
+    ui.caption('Le téléphone vibre');
+    audio.fx('buzz');
+    await G.wait(0.8);
+    G.cine(false);
+    await G.say('ripple4', { phone: true, stay: true });
+    G.save();
+    G.cine(true);
+    nell.want = 'stand';
+    G.shot(V(-5, 3, 38.5), V(0, 1.6, 26), { to: V(-9, 8, 46), lookTo: V(1, 1, 14), time: 15, fov: 48 });
+    await G.wait(4.5);
+    audio.fx('title');
+    ui.card(`${waveMark()}<h1>À suivre</h1><h2>Chapitre 5, Menabe : les géants n’ont pas besoin de parler</h2>`);
+    await G.wait(7);
+    nell.scripted = false;
+    state.scene = 'end4';
+    G.save();
+    const lines = state.decisions.map((d) => `<li>${d.text}${d.after ? `<small>${d.after}</small>` : ''}</li>`).join('');
+    ui.card(`<h2>Ce que l’île a retenu</h2><ul>${lines}</ul><p>L’eau remonte. D’autres choix auraient laissé d’autres traces.</p>`, 'end');
+    G.unlock();
+    await G.wait(1);
+    const i = await G.ask(ui.choose([{ text: 'Relire mon carnet' }, { text: 'Revenir au menu' }]));
+    if (i === 0) { ui.card(''); await G.ask(ui.notebook(state, 'choix')); }
+    await G.fade(1, 1.4);
+    return null;
+  },
+};

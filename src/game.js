@@ -248,6 +248,7 @@ export class Game {
     this.vel.set(0, 0, 0);
     if (this.place) { this.nell?.root.removeFromParent(); disposeTree(this.place.root); this.place = null; }
     this.audio.loopRain(0);
+    this.audio.crackle(0);
     this.audio.motor(0);
     this.audio.stopSong();
   }
@@ -316,7 +317,8 @@ export class Game {
     const other = Object.values(graph).map((n) => (n.who === 'Nell' ? null : this.actors[n.who])).find(Boolean);
     this.cine(true);
     const { nell } = this;
-    if (phone) { nell.want = 'phone'; nell.hold('phone'); }
+    const sat = this.ride ? nell.want : null;
+    if (phone) { nell.want = sat ? 'sitphone' : 'phone'; nell.hold('phone'); }
     if (other) {
       if (!stay) this.stand(other);
       nell.face(other.position); other.face(nell.position);
@@ -345,7 +347,7 @@ export class Game {
       talk.next(i);
     }
     this.ui.hush();
-    if (phone) { nell.want = 'stand'; nell.hold(null); }
+    if (phone) { nell.want = sat ?? 'stand'; nell.hold(null); }
     if (other) { other.lookAt = null; nell.lookAt = null; }
     this.cine(false);
     if (other) this.yaw = nell.root.rotation.y + Math.PI + 0.25 * this.side;
@@ -450,12 +452,13 @@ export class Game {
     this.stopTools();
     this.busy++;
     this.unlock();
+    const was = this.ride ? this.nell.want : 'stand';
     this.nell.want = 'read';
     this.nell.hold('book');
     const token = this.token;
     await this.ui.notebook(this.state, tab);
     if (token !== this.token) return;
-    this.nell.want = 'stand';
+    this.nell.want = was;
     this.nell.hold(null);
     this.busy--;
     this.lock();
@@ -469,7 +472,7 @@ export class Game {
     if (on && this.shooting) this.photo(false);
     this.recording = on;
     this.audio.fx(on ? 'rec' : 'recoff');
-    this.nell.want = on ? 'record' : 'stand';
+    this.nell.want = this.ride ? (on ? 'sitrecord' : 'paddle') : on ? 'record' : 'stand';
     this.nell.hold(on ? 'recorder' : null);
     if (!on) { this.ui.recorder(null); this.place.mics?.forEach((m) => { m.take.reset(); m.kept = 0; }); }
   }
