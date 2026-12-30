@@ -1,1 +1,375 @@
+# REFONTE VISUELLE ET IMMERSIVE — MADAGASCAR : LES SEPT ÉCHOS
+
+## OBJECTIF GÉNÉRAL
+
+Je veux élever considérablement la qualité visuelle et le réalisme de l'ensemble du jeu.
+
+Je ne cherche pas simplement à ajouter des effets visuels, augmenter le nombre de polygones ou appliquer des textures plus détaillées. Je veux obtenir un véritable monde 3D cohérent, vivant, immersif et visuellement magistral.
+
+Le jeu doit donner l'impression que chaque élément possède une véritable existence physique dans son environnement.
+
+Je veux une direction artistique de qualité jeu vidéo premium, avec un rendu cinématographique naturel, sans dépendre de textures extrêmement complexes ou de fichiers gigantesques.
+
+**Le réalisme doit principalement provenir de cinq éléments :**
+1. La qualité des formes, des silhouettes et des volumes.
+2. La cohérence géométrique et physique entre les objets.
+3. La qualité des matériaux et leur interaction avec la lumière.
+4. Le réalisme et la fluidité des animations.
+5. La maîtrise de l'éclairage et de l'atmosphère de chaque environnement.
+
+Ne te contente pas de modifier quelques paramètres superficiels. Je veux une véritable montée en qualité artistique.
+
+---
+
+# 1. GÉOMÉTRIE : FORMES, SILHOUETTES ET VOLUMES NATURELS
+
+Je veux éliminer toute impression de formes primitives, artificielles ou excessivement géométriques.
+
+Travaille minutieusement les silhouettes, les proportions, les volumes et les détails structurels des éléments présents dans le monde.
+
+### Végétation
+
+- Les arbres doivent avoir des troncs, des branches, des ramifications et des couronnes naturelles.
+- Les baobabs doivent présenter des troncs massifs, irréguliers et monumentaux, avec des branches caractéristiques.
+- Les cocotiers doivent avoir des troncs légèrement courbés, des feuilles longues, fines et naturellement orientées.
+- La végétation tropicale doit avoir plusieurs couches de profondeur : grandes feuilles, fougères, arbustes, plantes basses, lianes et feuillages denses.
+- Les arbres ne doivent pas tous avoir la même silhouette.
+- Les plantes doivent présenter des différences de taille, de densité, d'orientation et de morphologie.
+
+### Relief et éléments naturels
+
+- Les rochers doivent présenter des formes irrégulières, des cassures, des aspérités et des variations de volume.
+- Les terrains doivent présenter des reliefs cohérents et des transitions naturelles.
+- Les plages doivent posséder des formes et des pentes crédibles.
+- Les routes et les chemins ne doivent pas ressembler à des surfaces parfaitement plates.
+- Les sols doivent présenter des irrégularités, des traces et des variations naturelles.
+- Les formations rocheuses des Tsingy doivent avoir une véritable complexité géologique.
+
+### Architecture et objets
+
+Les bâtiments doivent avoir une véritable architecture : toitures, fenêtres, encadrements, murs, portes, structures, détails de construction et irrégularités crédibles.
+
+Les meubles et les objets domestiques doivent posséder des proportions réalistes, une véritable épaisseur et des volumes correctement travaillés.
+
+Les véhicules, les bateaux et les yachts doivent avoir des silhouettes convaincantes et des détails structurels cohérents.
+
+Les animaux doivent avoir une anatomie reconnaissable et des proportions spécifiques à chaque espèce.
+
+Évite la répétition mécanique des mêmes modèles. Introduis des variations naturelles de proportions, de courbure, de taille, d'orientation et de disposition.
+
+**Je préfère un objet avec une géométrie bien travaillée et un matériau sobre plutôt qu'un objet très détaillé en apparence grâce à une texture, mais dont la forme reste artificielle.**
+
+# 2. COHÉRENCE GÉOMÉTRIQUE ET CONTACTS PHYSIQUES
+
+C'est une exigence particulièrement importante.
+
+Je veux que tous les objets respectent leur volume réel et leur position dans l'espace.
+
+**Deux objets solides indépendants ne doivent pas se traverser, s'interpénétrer ou fusionner visuellement lorsqu'ils ne sont pas physiquement connectés.**
+
+Je veux éliminer les défauts qui donnent l'impression que plusieurs modèles 3D ont simplement été superposés sans respecter les règles physiques du monde réel.
+
+### Exemples concrets
+
+- Une chaise ne doit jamais traverser une table.
+- Une table ne doit pas s'enfoncer dans le sol.
+- Les pieds des meubles doivent être correctement posés sur le sol.
+- Un verre posé sur une table doit réellement reposer sur sa surface.
+- Les portes doivent pivoter correctement sur leurs charnières sans traverser les murs ou les meubles.
+- Les fenêtres et leurs encadrements doivent être correctement assemblés.
+- Les murs, sols, plafonds et éléments architecturaux doivent se raccorder proprement.
+- Les arbres doivent être correctement ancrés dans le terrain.
+- Les rochers ne doivent pas flotter ou s'enfoncer excessivement dans le sol.
+- Les véhicules ne doivent pas traverser les bâtiments, les personnages ou les autres véhicules.
+- Les bateaux et les yachts doivent avoir une position cohérente par rapport à la surface de l'eau.
+- Les objets manipulés doivent rester correctement positionnés dans les mains des personnages.
+- Les personnages ne doivent pas traverser les meubles, les murs ou les autres personnages.
+- Les pieds de Nell doivent être correctement ancrés au sol.
+
+Élimine également :
+- Les objets flottant sans raison.
+- Les objets partiellement enfoncés dans des surfaces solides.
+- Les surfaces superposées qui provoquent des scintillements visuels.
+- Les géométries qui se croisent de façon anormale.
+- Les objets qui semblent fusionnés alors qu'ils devraient être distincts.
+- Les contacts qui donnent l'impression que deux objets ne possèdent aucune interaction physique.
+
+### Respecter les différences entre objets rigides et éléments naturels
+
+Je ne veux cependant pas interdire tous les chevauchements géométriques.
+
+Les feuilles, les branches, les lianes, les herbes et les différentes couches de végétation peuvent naturellement se chevaucher lorsqu'elles appartiennent à un même ensemble végétal.
+
+Ces interactions doivent rester organiques et crédibles.
+
+En revanche, les objets rigides doivent respecter leurs limites géométriques.
+
+Lorsqu'un objet est composé de plusieurs éléments physiquement assemblés, leurs raccords doivent être propres et cohérents. Il ne faut pas confondre une véritable jonction structurelle avec une interpénétration accidentelle.
+
+**Chaque élément doit avoir une véritable présence spatiale. Le joueur doit pouvoir comprendre comment deux objets sont positionnés, comment ils se touchent et comment ils occupent leur espace.**
+
+Applique cette exigence à tous les environnements, toutes les scènes, tous les personnages, les objets interactifs et les véhicules.
+
+# 3. MATÉRIAUX : RÉALISME SANS TEXTURES LOURDES
+
+Je ne veux pas que la qualité finale dépende principalement de textures haute résolution.
+
+Travaille sur la qualité des matériaux et leur interaction avec la lumière.
+
+Je veux notamment :
+- Des matériaux physiquement cohérents.
+- Des variations subtiles de rugosité.
+- Des différences de réflexion entre les surfaces.
+- Des variations naturelles de teintes.
+- Des matériaux légèrement irréguliers.
+- Une utilisation pertinente des vertex colors.
+- Des dégradés de couleurs naturels.
+- Des variations procédurales discrètes.
+- Des détails géométriques pour enrichir les objets importants.
+
+### Exemples attendus
+
+**Terre rouge :** nuances ocre, rouges, brunes et légèrement poussiéreuses.
+
+**Sable :** variations naturelles de couleur, différence entre sable sec et humide, interaction crédible avec la lumière.
+
+**Troncs :** variations de couleurs et de rugosité, écorces irrégulières.
+
+**Feuilles :** différentes nuances de vert, variations lumineuses et légère translucidité lorsque cela est pertinent.
+
+**Rochers :** variations de matière, de teinte et de rugosité.
+
+**Eau :** profondeur visuelle, reflets, transparence adaptée, ondulations et variations de surface.
+
+Je souhaite des matériaux simples, mais intelligemment conçus, capables de produire un résultat visuel riche.
+
+# 4. ÉCLAIRAGE : UNE PRIORITÉ ABSOLUE
+
+Je veux que l'éclairage transforme réellement l'apparence du jeu.
+
+Ne te contente pas d'ajouter une lumière directionnelle et une lumière ambiante. Construis une véritable identité lumineuse cohérente pour chaque environnement.
+
+Travaille particulièrement sur :
+
+- La lumière naturelle du soleil.
+- La lumière indirecte et le remplissage lumineux.
+- Les ombres douces et les ombres de contact.
+- L'occlusion ambiante.
+- Les variations d'intensité lumineuse.
+- Les réflexions sur l'eau et les matériaux.
+- La profondeur atmosphérique.
+- La brume légère lorsque cela est pertinent.
+- La gestion des hautes lumières et des zones sombres.
+- Le contraste entre les surfaces éclairées et celles dans l'ombre.
+- La température de couleur en fonction de l'heure et de l'environnement.
+
+Je veux éviter les scènes où tout est éclairé uniformément.
+
+Les objets doivent avoir une véritable présence dans leur environnement, avec des volumes perceptibles grâce aux ombres et aux interactions lumineuses.
+
+### Identité lumineuse par région
+
+**Antananarivo**
+
+Lumière chaude du matin, soleil légèrement diffus, ombres des bâtiments, lumière dorée sur les collines et les toitures en fin de journée.
+
+**Forêt tropicale de l'Est**
+
+Lumière filtrée par plusieurs couches de végétation, rayons du soleil traversant la canopée, ombres profondes, humidité atmosphérique et brumes légères.
+
+**Toamasina**
+
+Lumière tropicale intense, reflets sur les surfaces humides, soleil après la pluie, ombres des cocotiers et atmosphère chaude.
+
+**Menabe et Morondava**
+
+Lumière dorée et orangée, longues ombres, poussière atmosphérique et magnifiques couchers de soleil mettant en valeur les baobabs.
+
+**Mangroves**
+
+Reflets complexes sur l'eau, lumière filtrée par les feuilles, zones d'ombre, reflets des racines et variations selon la marée.
+
+**Nosy Be**
+
+Lumière tropicale spectaculaire, eau turquoise avec une véritable sensation de profondeur, reflets du soleil, sable lumineux, ombres des cocotiers et lumière dorée sur les yachts.
+
+**Sud de Madagascar**
+
+Lumière sèche, contrastes entre les rochers, la végétation épineuse et le sol aride. Couchers de soleil expressifs et ciel nocturne profond.
+
+Chaque environnement doit avoir sa propre identité lumineuse. Ne réutilise pas simplement le même éclairage avec une autre couleur.
+
+# 5. ANIMATIONS : DES MOUVEMENTS NATURELS ET FLUIDES
+
+Je veux supprimer les mouvements artificiels et les transitions brutales.
+
+Le personnage principal, Nell, doit donner l'impression d'être réellement vivant.
+
+Travaille sur :
+
+- Les transitions entre marche, course, arrêt et rotation.
+- L'accélération et la décélération.
+- Le mouvement naturel des bras et des jambes.
+- Le balancement du corps pendant la marche.
+- Le mouvement du bassin et des épaules.
+- Le placement correct des pieds au sol.
+- Les transitions entre les animations.
+- Les mouvements de tête et les réactions corporelles.
+- Les animations d'attente et la respiration.
+- Les gestes secondaires pendant les interactions.
+- Les mouvements de caméra accompagnant le personnage.
+
+Je ne veux absolument pas d'un personnage qui glisse sur le sol, tourne instantanément ou passe brutalement d'une animation à une autre.
+
+Les pieds doivent rester correctement ancrés au sol pendant les phases d'appui. Le corps doit avoir un poids perceptible.
+
+Utilise des animations correctement riggées, avec des transitions fluides et du blending. Lorsque cela est pertinent, utilise de l'IK pour améliorer les contacts avec le sol et les interactions avec les objets.
+
+### Animations spécifiques de Nell
+
+Nell doit notamment :
+- Se réveiller avec des mouvements progressifs.
+- S'étirer naturellement.
+- Marcher avec une posture crédible.
+- Courir avec une véritable variation de cadence.
+- Regarder les éléments autour de lui.
+- Tourner la tête indépendamment du corps.
+- Manipuler des objets avec des gestes cohérents.
+- Monter et descendre d'un véhicule.
+- Entrer et sortir de l'eau.
+- Nager avec des mouvements réalistes.
+- Interagir avec les personnages sans gestes rigides.
+
+Les interactions avec les objets doivent être cohérentes. Lorsqu'il attrape un objet, sa main doit atteindre celui-ci correctement. Lorsqu'il le dépose, l'objet doit entrer en contact avec la surface.
+
+# 6. UN ENVIRONNEMENT RÉELLEMENT VIVANT
+
+Le monde doit réagir au vent, à la lumière, à la météo et à la présence du joueur.
+
+Je veux notamment :
+
+- Les feuilles qui bougent avec différentes amplitudes.
+- Les branches qui réagissent au vent.
+- Les cocotiers dont les feuilles oscillent naturellement.
+- Les herbes qui réagissent aux rafales.
+- Les vêtements et éléments légers qui bougent subtilement.
+- Les vagues qui ont des mouvements continus et des variations.
+- Les petites ondulations autour des bateaux.
+- Les reflets de l'eau qui évoluent.
+- Les oiseaux qui se déplacent dans le ciel.
+- Les lémuriens qui présentent des comportements distincts.
+- Les particules de poussière dans certaines zones.
+- La pluie qui modifie l'apparence du sol.
+- Les flaques qui reflètent l'environnement.
+- Les fumées et les brumes qui évoluent lentement.
+
+Les animations doivent être coordonnées et naturelles.
+
+Évite les mouvements synchronisés ou répétitifs qui donnent l'impression que toute la végétation est animée par le même mécanisme.
+
+Les animaux ne doivent pas être de simples objets décoratifs. Ils doivent avoir des comportements crédibles : repos, déplacement, alimentation, vigilance, vocalisation et fuite lorsque le joueur les approche excessivement.
+
+# 7. CAMÉRA ET SENSATION CINÉMATOGRAPHIQUE
+
+La caméra doit contribuer directement à l'immersion.
+
+Je veux :
+- Des mouvements fluides.
+- Une inertie légère et naturelle.
+- Un suivi du personnage ni trop rigide ni trop flottant.
+- Une gestion intelligente des obstacles.
+- Des cadrages valorisant les paysages.
+- Une légère adaptation de la caméra selon les activités.
+- Des transitions cinématiques maîtrisées.
+- Des plans larges mettant en valeur les dimensions des environnements.
+
+Pendant les moments importants, la caméra doit savoir prendre du recul pour révéler un paysage spectaculaire.
+
+Un baobab monumental, une forêt dense, les Tsingy ou une plage de Nosy Be doivent pouvoir bénéficier d'un cadrage qui permet réellement au joueur d'en apprécier l'échelle.
+
+Les mouvements de caméra doivent accompagner les actions sans rendre le contrôle désagréable.
+
+# 8. POST-TRAITEMENT ET COHÉRENCE VISUELLE
+
+Travaille avec subtilité sur le rendu final :
+
+- Color grading adapté à chaque biome.
+- Tone mapping cohérent.
+- Bloom discret, uniquement sur les éléments lumineux pertinents.
+- Profondeur atmosphérique.
+- Contraste naturel.
+- Gestion des couleurs et des expositions.
+- Ombres crédibles.
+- Reflets maîtrisés.
+
+Je ne veux pas d'un rendu artificiellement saturé, d'un bloom excessif ou d'une esthétique cyberpunk.
+
+Je veux des couleurs riches, naturelles et cinématographiques.
+
+Le post-traitement doit améliorer la scène, pas masquer des problèmes de géométrie, de matériaux ou d'éclairage.
+
+# 9. QUALITÉ ET COHÉRENCE À L'ÉCHELLE DE TOUT LE JEU
+
+Tous ces principes doivent être appliqués à l'ensemble des environnements et pas uniquement à une scène isolée.
+
+Je veux une cohérence artistique globale.
+
+Les objets, les personnages, les véhicules, les bâtiments, les animaux, les matériaux et les environnements doivent sembler appartenir au même univers visuel.
+
+Il faut éviter qu'une scène soit très travaillée alors que la scène suivante retrouve des formes primitives, des objets qui se traversent ou des éclairages artificiels.
+
+Chaque nouvel environnement doit respecter le même niveau d'exigence.
+
+Ne remplace pas systématiquement les éléments existants : améliore-les lorsque leur base est exploitable.
+
+# 10. PRIORITÉS D'AMÉLIORATION
+
+Commence par examiner la qualité actuelle des modèles, des formes, des matériaux, des animations, des contacts physiques et de l'éclairage.
+
+Identifie les défauts qui dégradent le plus la perception du réalisme.
+
+Organise les améliorations selon leur impact visuel et leur importance.
+
+Priorités :
+
+1. Nell et ses animations.
+2. Cohérence géométrique et contacts physiques entre les objets.
+3. Maison, meubles et objets de la première scène.
+4. Arbres, plantes, sols et bâtiments.
+5. Matériaux et interactions avec la lumière.
+6. Qualité des éclairages et des ombres.
+7. Animations de l'environnement.
+8. Caméra et transitions cinématiques.
+9. Harmonisation de l'ensemble des environnements.
+
+Ne cherche pas à modifier superficiellement toutes les scènes en même temps.
+
+Ne sacrifie pas la fluidité du jeu pour des effets inutiles. Le réalisme doit venir d'une bonne géométrie, de matériaux intelligents, d'un éclairage maîtrisé, d'une cohérence spatiale et d'animations bien travaillées.
+
+# 11. RÉSULTAT VISUEL ATTENDU
+
+Je veux que lorsque le joueur regarde une scène, il ne pense pas immédiatement à des primitives 3D assemblées.
+
+Je veux qu'il puisse reconnaître :
+
+- La matière d'un tronc.
+- La profondeur d'une forêt.
+- La chaleur d'une terre rouge.
+- L'humidité d'un environnement tropical.
+- Le volume et la matière d'un rocher.
+- La profondeur de l'eau.
+- Le poids et l'inertie d'un personnage.
+- La différence entre deux matériaux.
+- La lumière chaude d'un coucher de soleil.
+- Les contacts physiques entre les objets.
+- Le mouvement naturel de la végétation.
+
+Je veux que les objets aient une véritable présence dans l'espace, que les personnages aient un poids crédible et que les environnements dégagent une atmosphère unique.
+
+**MON OBJECTIF FINAL : obtenir un jeu 3D immersif, vivant, fluide et visuellement magistral, dans lequel le réalisme provient d'abord de la qualité des formes, de la cohérence physique, des mouvements, de la lumière et de l'atmosphère, et non d'une accumulation de textures complexes.**
+
+Prends des initiatives artistiques pertinentes. Ne te limite pas à quelques ajustements de paramètres pour donner l'impression d'une amélioration.
+
+Je veux une véritable transformation qualitative du monde visuel, tout en conservant son identité artistique et son caractère malgache.
+
 continue avec le chapitre 8, le Sud
