@@ -268,7 +268,12 @@ function build(G, mode) {
     if (after === 'block') {
       const b = laka('#3f86a0', '#f1e3c4'); b.position.set(3.8, ground(3.8, 34) + 0.02, 34.6); b.rotation.set(0, 0.6, 0); root.add(b);
       solids.push({ x: 3.8, z: 34.6, w: 1.2, d: 5.4, ry: 0.6, h: 0.8 });
-      const s = sign('À VENDRE', { w: 0.8, h: 0.26, bg: '#f4ecd8', fg: '#3a332c' }); s.position.set(3.4, ground(3.8, 34) + 0.85, 34.2); s.rotation.y = 0.6; s.material.side = THREE.DoubleSide; root.add(s);
+      // deux faces dos à dos : la pancarte se lit des deux côtés
+      for (const back of [0, 1]) {
+        const s = sign('À VENDRE', { w: 0.8, h: 0.26, bg: '#f4ecd8', fg: '#3a332c' });
+        s.material.side = THREE.FrontSide; s.rotation.y = 0.6 + back * Math.PI;
+        s.position.set(3.4, ground(3.8, 34) + 0.85, 34.2); s.translateZ(0.01); root.add(s);
+      }
     }
     if (after === 'study') {
       const bun = [];

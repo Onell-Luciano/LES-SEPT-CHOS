@@ -211,8 +211,10 @@ export class UI {
     this.card(`<h2>Ce que l’île a retenu</h2><ul>${lines}</ul>${more}<p>${words} D’autres choix auraient laissé d’autres traces.</p>`, 'end');
   }
   card(html, cls = '') {
-    this.$.card.className = `${html ? 'on' : ''} ${cls}`;
-    if (html) this.$.card.innerHTML = html;
+    // en partant, le titre garde sa place : il s'efface sans glisser
+    if (!html) { this.$.card.classList.remove('on'); return; }
+    this.$.card.className = `on ${cls}`;
+    this.$.card.innerHTML = html;
   }
 
   echoWord(i, text) {
