@@ -79,7 +79,8 @@ export class Human {
     const torso = new THREE.LatheGeometry([[0.001, -0.1], [0.16, -0.09], [0.156, 0], [0.15, 0.12], [0.165, 0.28], [0.18, 0.4], [0.14, 0.49], [0.06, 0.53], [0.001, 0.54]].map(([x, y]) => new THREE.Vector2(x, y)), 20);
     k.add(torso, cloth, { s: [1.1 * w, 1, 0.76 * w], ao: 0.18 });
     if (o.over) { // chemise visible sous la veste
-      k.add(new THREE.SphereGeometry(0.13, 12, 10), o.top, { p: [0, 0.31, 0.05 * w], s: [0.4, 1.6, 0.7] });
+      const front = new THREE.LatheGeometry([[0.159, -0.06], [0.16, 0], [0.155, 0.12], [0.17, 0.28], [0.185, 0.4], [0.145, 0.49], [0.066, 0.53]].map(([x, y]) => new THREE.Vector2(x, y)), 5, -0.24, 0.48);
+      k.add(front, o.top, { s: [1.1 * w, 1, 0.76 * w] });
     }
     k.cyl(0.05, 0.058, 0.12, o.skin, 0, 0.48, 0.005);
     if (o.collar) k.add(new THREE.TorusGeometry(0.075, 0.022, 6, 16), o.collar, { p: [0, 0.5, 0.005], r: [Math.PI / 2, 0, 0] });

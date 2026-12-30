@@ -159,7 +159,7 @@ export class UI {
 
   echoWord(i, text) {
     const e = document.createElement('p');
-    const [x, y] = [[18, 24], [70, 19], [28, 66], [76, 60], [13, 46], [62, 76], [48, 13]][i];
+    const [x, y] = [[14, 27], [63, 25], [24, 68], [74, 60], [11, 48], [58, 77], [36, 13]][i];
     e.style.cssText = `left:${x}%;top:${y}%;--r:${((i * 37) % 9) - 4}deg`;
     e.textContent = text;
     this.$.echoes.append(e);

@@ -364,7 +364,7 @@ function build(G, later) {
       ring.material.opacity = Math.max(0, 1 - cyc.ring) * 0.8;
       // le vent et les bambous
       cyc.bamboo -= dt;
-      if (cyc.bamboo <= 0) { bamboo.sounding = !bamboo.sounding; cyc.bamboo = bamboo.sounding ? 5 : calm ? 4 : r.range(6, 9.5); if (bamboo.sounding && !later) G.ui.caption('Le vent se lève'); }
+      if (cyc.bamboo <= 0) { bamboo.sounding = !bamboo.sounding; cyc.bamboo = bamboo.sounding ? 5 : calm ? 4 : r.range(6, 9.5); if (bamboo.sounding && !later && !G.busy && (bamboo.reach > 0.05 || state.sounds.bamboo === undefined)) G.ui.caption('Le vent se lève'); }
       cyc.gust += ((bamboo.sounding ? 1 : 0) - cyc.gust) * Math.min(1, dt * 1.6);
       wind.uWind.value = 0.28 + cyc.gust * 0.95;
       G.audio.gust(cyc.gust);
@@ -518,9 +518,10 @@ export const forest = {
       G.lock();
       nell.want = 'stand';
       open();
-    }, { r: 2.2 });
+    }, { r: 2.9 });
     await G.ask(solved);
     P.live = true;
+    P.voiceShot = [V(sx + 0.5, sy + 1.72, sz + 0.75), V(sx, sy + 1.56, sz - 0.9), { to: V(sx - 0.2, sy + 1.66, sz + 0.5), time: 14, fov: 40 }];
     P.quiet = true;
     audio.music(null);
     G.cine(true);

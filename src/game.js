@@ -276,7 +276,11 @@ export class Game {
     this.audio.fx('paper');
   }
 
-  think(key) { return this.ask(this.ui.line({ who: 'Nell', text: THOUGHTS[key] ?? key, think: true })).then(() => { if (!this.ui.endLine) this.ui.hush(); }); }
+  think(key) {
+    const p = this.ask(this.ui.line({ who: 'Nell', text: THOUGHTS[key] ?? key, think: true })).then(() => { if (!this.ui.endLine) this.ui.hush(); });
+    p.catch(() => {}); // souvent lancée sans être attendue
+    return p;
+  }
 
   cine(on) {
     this.busy += on ? 1 : -1;
@@ -312,7 +316,8 @@ export class Game {
     const talk = new Talk(graph, this.state);
     const speak = async (who, text) => {
       const h = who === 'Nell' ? nell : this.actors[who];
-      this.frameTalk(h ?? nell, h === nell || !h ? other : nell);
+      const box = who.startsWith('Voix') && this.place.voiceShot;
+      if (box) this.shot(...box); else this.frameTalk(h ?? nell, h === nell || !h ? other : nell);
       if (h) { h.talking = 99; if (!phone && h.want === 'stand') h.want = 'talk'; }
       await this.ask(this.ui.line({ who, text }));
       if (h) { h.talking = 0.15; if (h.want === 'talk') h.want = 'stand'; }

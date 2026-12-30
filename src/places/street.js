@@ -32,7 +32,7 @@ function build(G) {
     const g = new THREE.PlaneGeometry(1, 1, 6, n).toNonIndexed();
     const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
-      const z = z0 + (0.5 - p.getY(i)) * (z1 - z0);
+      const z = z0 + (0.5 + p.getY(i)) * (z1 - z0);
       const w = half(z) + 1.4;
       p.setXYZ(i, mid(z) + p.getX(i) * 2 * w, slope(z), z);
     }

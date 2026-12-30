@@ -20,6 +20,7 @@ function build(G, dusk) {
   const root = new THREE.Group();
   const r = rng(21);
   G.sky.set(dusk ? 'dusk' : 'dawn');
+  if (dusk) G.sky.lift = 1.35;
   const city = cityBackdrop(root, { seed: 5, from: 34, to: 330, lights: dusk ? 0.12 : 0.16, base: -20 });
   const k = new Kit();
   // terrasse de pierre et muret
