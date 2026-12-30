@@ -30,7 +30,7 @@ export const PEOPLE = {
   toky: ['Toky', 'Guide dans les Tsingy. Il demande de bonnes chaussures, et pas trop de certitudes.'],
   mirana: ['Mirana', 'Apprentie guide, « presque prête » depuis trois ans. Elle connaît les câbles par leur prénom.'],
   vony: ['Vony', 'La mère de Toky. Elle a porté une station entière sur sa tête, en sifflant.'],
-  mamy: ['Mamy', 'Marin à Nosy Be. Il lit l’eau par la couleur, et il a changé onze piles avant de regarder dessous.'],
+  mamy: ['Mamy', 'Marin à Nosy Be. Il garde un micro sous l’eau, et il attend que le vent soit d’accord.'],
   zaliha: ['Zaliha', 'Préside l’association du récif. Trois ans de poissons comptés, un plan de quatre bouées, et pas assez de chaises.'],
   tiana: ['Tiana', 'Guide sous l’eau. Sur la plage, elle parle sans virgules. Dessous, elle est parfaitement claire.'],
   rado: ['Rado', 'A vendu des groupes électrogènes toute sa vie. Son voilier s’appelle « Silence ». C’est sa femme qui a choisi.'],

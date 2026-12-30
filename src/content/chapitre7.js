@@ -55,9 +55,10 @@ export const TALKS7 = {
     mute: { who: 'Tiana', text: 'Sous l’eau, on ne parle pas. J’adore. On n’a que quatre signes, et ça suffit pour tout. Regarde mes mains. Je ralentis, promis.' },
   },
   signsDone: {
-    start: { go: (s) => (did(s, 'thumb7') ? 'thumb' : 'neat') },
+    start: { go: (s) => (did(s, 'thumb7') ? 'thumb' : did(s, 'miss7') ? 'again' : 'neat') },
     thumb: { who: 'Tiana', text: 'Retiens-bien. Le rond : tout va bien. Le pouce : on remonte. Si tu lèves le pouce parce que tu es content, je te remonte. Content ou pas.', go: 'gear' },
-    neat: { who: 'Tiana', fx: { trust: { tiana: 1 } }, text: 'Quatre sur quatre ! D’habitude, ils lèvent le pouce parce qu’ils sont contents, et moi je les remonte. Ils sont moins contents.', go: 'gear' },
+    again: { who: 'Tiana', text: 'Tu t’es trompé ici, sur le sable. C’est fait pour ça, le sable.', go: 'gear' },
+    neat: { who: 'Tiana', fx: { trust: { tiana: 1 } }, text: 'Pas une erreur ! D’habitude, ils lèvent le pouce parce qu’ils sont contents, et moi je les remonte. Ils sont moins contents.', go: 'gear' },
     gear: { who: 'Tiana', fx: { flags: { signs7: true } }, text: 'Tiens-masque-tuba-palmes. Les-palmes-tu-les-mets-dans-l’eau-pas-ici. Pas-ici ! …Trop tard. Marche en arrière, c’est moins triste.' },
   },
   depart7: {
@@ -143,7 +144,7 @@ export const TALKS7 = {
     loud: { who: 'Rado', text: 'RADO ! NE FAITES PAS ATTENTION AU BRUIT, C’EST LE GROUPE ÉLECTROGÈNE ! J’EN VENDAIS ! J’AI GARDÉ LE MEILLEUR !', go: 'name' },
     name: { who: 'Nell', text: 'ET LE BATEAU S’APPELLE « SILENCE » ?', go: 'wife' },
     wife: { who: 'Rado', text: 'C’est ma femme qui a choisi. Elle est morte il y a quatre ans. Depuis, sans le moteur, je ne dors pas. Je l’entends trop, le nom du bateau.', go: 'chairs' },
-    chairs: { who: 'Zaliha', text: 'IL Y A DES CHAISES. C’EST DÉJÀ ÇA.', go: 'ask' },
+    chairs: { who: 'Zaliha', text: 'IL Y A DES BANQUETTES. C’EST PRESQUE DES CHAISES.', go: 'ask' },
     ask: {
       who: 'Nell', text: 'Quelque chose vibre sous mes pieds. Dessous, il y a des gens qui essaient de s’entendre. Enfin, des crevettes.',
       choices: [
@@ -184,7 +185,7 @@ export const TALKS7 = {
     b: { who: 'Rado', text: 'Donc je paie, et je fais la queue comme tout le monde.', go: 'b2' },
     b2: { who: 'Zaliha', text: 'Oui. Mais vous aurez une chaise.', go: 'night' },
     c: { who: 'Rado', text: 'Je comprends. …Non, je ne comprends pas. Mais je range mon stylo.', go: 'c2' },
-    c2: { who: 'Zaliha', text: 'Merci, Nell. Voilà une bonne chose de faite. Maintenant, il faut que je trouve de l’essence pour la barque.', go: 'night' },
+    c2: { who: 'Zaliha', text: 'Merci, Nell. Voilà une bonne chose de faite. Maintenant, il faut que je trouve un moteur pour la barque.', go: 'night' },
     night: { who: 'Mamy', text: 'En attendant, il y a un fil à recoudre, au fond. Et ça se fait la nuit. C’est la nuit que les petits rentrent.' },
   },
 
@@ -203,11 +204,13 @@ export const TALKS7 = {
     join: { who: 'Noro (appel)', text: 'Alors un bout sur l’oreille, un bout sur la bouche, et tu me rappelles. Et tu ne plonges pas avec le téléphone. Je le dis parce que je te connais.' },
   },
   plan7: {
-    start: { who: 'Nell', text: 'Attendez. Dans l’Est, des gens ont passé un chant sur leur téléphone, pour faire venir les indris. Les indris sont partis.', go: 'live' },
+    start: { go: (s) => (did(s, 'station') === 'public' || did(s, 'photo') === 'public' ? 'gone' : 'rule') },
+    gone: { who: 'Nell', text: 'Attendez. Dans l’Est, des gens ont passé un chant sur leur téléphone, pour faire venir les indris. Les indris sont partis.', go: 'live' },
+    rule: { who: 'Nell', text: 'Attendez. Dans l’Est, Tsiory n’avait qu’une règle : « Tu ne provoques rien. » Et là, on va passer un son à des poissons.', go: 'live' },
     live: { who: 'Zaliha', text: 'Tu fais bien de demander. Ici, ce n’est pas un enregistrement. C’est le récif d’à côté, en direct. Les petits poissons rentrent la nuit, et ils se guident beaucoup à l’oreille.', go: 'pass' },
     pass: { who: 'Zaliha', text: 'Au-dessus du rond, ils n’entendent rien. Alors ils passent. On leur met le son des voisins, c’est tout. Et le jour où le rond fait son propre bruit, on coupe.', go: 'vote' },
     vote: { who: 'Zaliha', text: 'L’association a voté. Neuf oui, un non. Le non, c’est mon oncle. Il vote non à tout, c’est sa façon d’être là.', go: 'ear' },
-    ear: { who: 'Tiana', text: 'L’oreille-côté-vivant. La-bouche-côté-vide. Toi, tu portes le fil. Moi, je tiens la bobine. Et tu nages lentement : les petits ont peur des gens pressés.' },
+    ear: { who: 'Tiana', text: 'Le-gros-fil-du-large-je-l’ai-recousu-cet-après-midi. Reste-le-tien. L’oreille-côté-vivant. La-bouche-côté-vide. Toi, tu portes le fil. Moi, je tiens la bobine. Et tu nages lentement : les petits ont peur des gens pressés.' },
   },
   live7: {
     start: { who: 'Nell', text: 'Le haut-parleur de Mamy est gros comme une boîte de sardines. Il crache, il siffle. Et puis quelqu’un respire.', go: 'six' },
@@ -254,7 +257,7 @@ export const TALKS7 = {
   // --- deux mois plus tard
   months7: {
     start: { go: (s) => ({ open: 'a', refuse: 'b', share: 'c' })[reef(s)] },
-    a: { who: 'Mamy', text: 'Quatorze mâts. Le bateau de surveillance est arrivé tout de suite, avec son moteur neuf. Il surveille très bien. Il surveille quatorze ancres.', go: 'a2' },
+    a: { who: 'Mamy', text: 'Quatorze bateaux. Le bateau de surveillance est arrivé tout de suite, avec son moteur neuf. Il surveille très bien. Il surveille quatorze ancres.', go: 'a2' },
     a2: { who: 'Mamy', text: 'Il y a un deuxième rond. Zaliha a rendu la clé du local. Elle a dit : « Je compte les poissons. Pas les bateaux. »', go: 'a3' },
     a3: {
       who: 'Mamy', text: 'Moi, je n’ai rien dit. J’aurais bien aimé que ce soit quelqu’un d’autre qui commence.',
@@ -263,21 +266,21 @@ export const TALKS7 = {
         { tone: 'Direct', text: 'On a quand même un bateau de surveillance.', fx: { flags: { repaired7: false }, trust: { zaliha: -1, mamy: -1 }, after: ['recif', 'Le bateau de surveillance fait sa ronde entre quatorze ancres. Il y a un deuxième rond. Zaliha a rendu la clé du local.'] }, go: 'a5' },
       ],
     },
-    a4: { who: 'Mamy', text: 'Rado a dit oui avant la fin de ma phrase. Il dort mieux, il dit. Zaliha a dit : « J’ai déjà les bouées. Je les ai commandées le lendemain, par principe. »' },
+    a4: { who: 'Mamy', text: 'Rado a dit oui avant la fin de ta phrase. Il dort mieux, il dit. Zaliha a dit : « J’ai déjà les bouées. Je les ai commandées le lendemain, par principe. »' },
     a5: { who: 'Mamy', text: 'Oui. Il est très beau. Il fait un bruit de bateau.' },
     b: { who: 'Zaliha', text: 'Regarde-moi cette baie. Personne. On dort bien. Les bateaux sont partis jeter l’ancre derrière l’îlot.', go: 'b2' },
-    b2: { who: 'Zaliha', text: 'Derrière l’îlot aussi, il y a du corail. Je le sais, je l’ai compté. Et ma barque est sur le sable : plus d’essence depuis trois semaines.', go: 'b3' },
+    b2: { who: 'Zaliha', text: 'Derrière l’îlot aussi, il y a du corail. Je le sais, je l’ai compté. Et ma barque est toujours sur le sable : pas de moteur, pas de ronde.', go: 'b3' },
     b3: {
-      who: 'Zaliha', text: 'J’ai dit merci trop vite, l’autre soir. Refuser, c’était bien. Mais après, il fallait un « et », et on n’en avait pas.',
+      who: 'Zaliha', text: 'J’ai dit merci trop vite, l’autre soir. Refuser, c’était bien. Mais après, il fallait un « et ». Il était dans mon cahier depuis trois ans, et ce soir-là, je ne l’ai pas rouvert.',
       choices: [
-        { tone: 'Sincère', text: 'Et si Rado payait les bouées, sans rien demander ? Je peux lui poser la question.', fx: { flags: { repaired7: true }, trust: { zaliha: 1, rado: 2 }, world: { autonomy: 1 }, after: ['recif', 'Les bateaux chassés d’ici avaient jeté l’ancre ailleurs. Rado a payé les bouées sans rien demander, sauf une chaise.'] }, go: 'b4' },
+        { tone: 'Sincère', text: 'On le rouvre ? Vos bouées, vos règles. Je viens avec vous le poser devant Rado.', fx: { flags: { repaired7: true }, trust: { zaliha: 1, rado: 2 }, world: { autonomy: 1 }, after: ['recif', 'Les bateaux chassés d’ici avaient jeté l’ancre ailleurs. Rado a payé les bouées sans rien demander, sauf une chaise.'] }, go: 'b4' },
         { tone: 'Ferme', text: 'Au moins, ici, c’est propre.', fx: { flags: { repaired7: false }, trust: { zaliha: -1 }, after: ['recif', 'La baie est vide, et la barque de Zaliha aussi. Les bateaux ont jeté l’ancre derrière l’îlot, sur un autre corail.'] }, go: 'b5' },
       ],
     },
-    b4: { who: 'Zaliha', text: '…Il a dit oui ? Sans condition ? …Avec une chaise ? Une chaise, je peux négocier.' },
+    b4: { who: 'Zaliha', text: 'Il a dit oui. Sans condition. …Si, une : il veut une chaise. Une chaise, je peux négocier.' },
     b5: { who: 'Zaliha', text: 'Oui. C’est propre. Comme une assiette, quand il n’y a rien dedans.' },
     c: { who: 'Zaliha', fx: { after: ['recif', 'Deux mois de papiers, et quatre bouées. Le « Silence » fait la queue comme tout le monde. Le mardi, il emmène l’infirmière et l’école, à la voile.'] }, text: 'Deux mois de papiers. Onze signatures, dont celle de mon oncle, il a signé « non ». Et quatre bouées, là, sur le sable. C’est pour ce matin.', go: 'c2' },
-    c2: { who: 'Mamy', text: 'J’ai perdu deux clients. Ceux qui jetaient l’ancre en téléphonant. Rado râle : il a payé, et il fait la queue. Mais il arrive en avance, pour la faire.', go: 'c3' },
+    c2: { who: 'Mamy', text: 'J’ai perdu deux clients. Ceux qui jetaient l’ancre en téléphonant. Rado râle déjà : il a payé, et il fera la queue. Il a demandé à quelle heure elle commence, pour arriver en avance.', go: 'c3' },
     c3: { who: 'Zaliha', text: 'Et le mardi, le « Silence » emmène l’infirmière et l’école. À la voile. Les enfants adorent. L’infirmière est malade.' },
   },
   buoys7: {
@@ -316,7 +319,7 @@ export const THOUGHTS7 = {
   dugout7: 'Une pirogue retournée. Dessous, un chat, et deux sandales qui ne se connaissent pas.',
   crackle7: 'Je connais ce bruit. À la mangrove, il s’arrêtait une minute. Ici, il ne s’arrête pas. C’est comme nager dans une poêle, mais en très joli.',
   parrot7: 'Un poisson-perroquet. Il croque le corail, il digère, et derrière lui il neige. C’est donc ça, le sable.',
-  clown7: 'Deux poissons-clowns me chargent. Ils font la taille de mon pouce. Je recule.',
+  clown7: 'Deux poissons-clowns me chargent. Ils font la taille de ma main. Je recule.',
   turtle7: 'Elle broute. Elle a des yeux de dame qui a élevé beaucoup d’enfants. Je reste loin, et je lui laisse le chemin de la surface.',
   breath7: 'Elle est montée, elle a pris une seule bouffée d’air, et elle est redescendue. Aucun mot de trop.',
   fade7: 'Les étincelles s’espacent. Le corail devient gris. Je baisse la voix, et je ne parlais pas.',
@@ -332,7 +335,7 @@ export const THOUGHTS7 = {
   closedRaised: 'La dernière fois, il avait levé la main, de l’autre côté de l’eau. Je ne savais pas quoi en faire. Je l’ai gardée.',
   closedTurned: 'La dernière fois, il m’avait tourné le dos, de l’autre côté de l’eau. Ce soir, il ne savait pas que c’était moi.',
   wall7: 'À six ans, je croyais que l’horizon était un mur. Ce matin, il s’est poussé.',
-  masts7: 'Quatorze mâts. De loin, on dirait une forêt. De près, on entend les moteurs des frigos.',
+  masts7: 'Quatorze bateaux. De loin, on dirait une forêt. De près, on entend les moteurs des frigos.',
   bare7: 'Pas un mât. La barque de l’association est tirée sur le sable. Il y a déjà une poule dedans.',
   buoys7t: 'Quatre bouées jaunes sur le sable. Quelqu’un a dessiné un sourire sur la plus petite.',
 };

@@ -509,7 +509,7 @@ export class Shoal {
   }
 
   /** `scare` : un point qui dérange, et à quelle distance. */
-  update(dt, t, { scare, range = 1.7, floor, tame = false } = {}) {
+  update(dt, t, { scare, range = 1.7, floor, tame = false, eye } = {}) {
     this.fear = Math.max(0, this.fear - dt * 0.5);
     const { c, R } = this;
     if (!this.m.visible) return;
@@ -529,7 +529,7 @@ export class Shoal {
       if (f.p.y > -0.25) f.p.y = -0.25;
       const h = Math.hypot(f.v.x, f.v.z);
       if (h > 0.04) f.yaw += wrap(Math.atan2(f.v.x, f.v.z) - f.yaw) * Math.min(1, dt * 7);
-      _m.compose(f.p, _q.setFromEuler(_e.set(-Math.atan2(f.v.y, h + 0.3) * 0.8, f.yaw, 0, 'YXZ')), _s.setScalar(i < this.n * this.shown ? f.s : 0));
+      _m.compose(f.p, _q.setFromEuler(_e.set(-Math.atan2(f.v.y, h + 0.3) * 0.8, f.yaw, 0, 'YXZ')), _s.setScalar(i < this.n * this.shown ? f.s * (eye ? smooth(0.5, 1.4, f.p.distanceTo(eye)) : 1) : 0)); // personne ne se colle à l'objectif
       this.m.setMatrixAt(i, _m);
     }
     this.m.instanceMatrix.needsUpdate = true;
@@ -538,7 +538,7 @@ export class Shoal {
 
 /** Les poissons-clowns, chacun chez soi : ils sortent voir, puis rentrent. */
 export function clowns(root, spots, seed = 4) {
-  const all = spots.map(([x, y, z], i) => new Shoal(root, 'clown', 3, { at: V(x, y + 0.42, z), R: 0.42, size: 0.2, speed: 0.75, flat: 0.35, seed: seed + i }));
+  const all = spots.map(([x, y, z], i) => new Shoal(root, 'clown', 2, { at: V(x, y + 0.42, z), R: 0.42, size: 0.11, speed: 0.75, flat: 0.35, seed: seed + i }));
   return { all, update(dt, t, o) { for (const s of all) { s.m.visible = !o?.near || Math.hypot(s.c.x - o.near.x, s.c.z - o.near.z) < 22; s.update(dt, t, { scare: o?.scare, range: 0.9 }); } } };
 }
 
@@ -634,9 +634,12 @@ export class Swim {
 
   keysHud() {
     const u = this.under;
-    return [['forward', 'nager'], ...(this.dive ? [['use', u ? 'descendre' : 'plonger'], ['Espace', 'remonter']] : []), ['Souris', 'regarder'], ['hint', 'indice'], ['photo', 'photo'], ...(this.extra ?? [])];
+    return [['forward', 'nager'], ...(this.dive ? [['use', u ? 'descendre' : 'plonger'], [this.rise === 'Space' ? 'Espace' : 'crouch', 'remonter']] : []), ['Souris', 'regarder'], ['hint', 'indice'], ['photo', 'photo'], ...(this.extra ?? [])];
   }
 
+  /** Remonter, c'est Espace. Si Espace sert déjà à autre chose, c'est la touche « s'accroupir ». */
+  get rise() { const k = this.G.opt.keys; return Object.entries(k).some(([a, c]) => c === 'Space' && a !== 'crouch') ? k.crouch : 'Space'; }
+  get riseName() { return this.rise === 'Space' ? 'Espace' : this.G.ui.key('crouch'); }
   get under() { return this.p.y < -0.55; }
   /** La caméra est dans l'eau, ou dehors. Jamais entre les deux. */
   cam(pos) { pos.y = this.under ? Math.min(pos.y, -0.32) : Math.max(pos.y, 0.36); }
@@ -652,11 +655,11 @@ export class Swim {
     if (!G.busy && !this.hold) {
       go = (G.act('forward') || K.has('ArrowUp') ? 1 : 0) - (G.act('back') || K.has('ArrowDown') ? 0.6 : 0);
       side = (G.act('right') || K.has('ArrowRight') ? 1 : 0) - (G.act('left') || K.has('ArrowLeft') ? 1 : 0);
-      if (this.dive) up = (K.has('Space') ? 1 : 0) - (G.act('use') && !G.spot ? 1 : 0);
+      if (this.dive) up = (K.has(this.rise) ? 1 : 0) - (G.act('use') && !G.spot ? 1 : 0);
       if (G.auto_) [go, side, up] = G.auto_();
       if (go || side || up) this.touched = true;
     }
-    const fast = G.act('run') && !this.slow ? 1.55 : 1;
+    const fast = (G.opt.run === 'toggle' ? G.running : G.act('run')) && !this.slow ? 1.55 : 1;
     const top = this.top * fast * (this.lag ?? 1);
     const cp = Math.cos(G.pitch);
     // en surface, on avance à plat ; dessous, on va vers où l'on regarde

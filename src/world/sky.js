@@ -92,13 +92,13 @@ export class Sky {
     this.dim = this.wantDim = this.lift = 1;
   }
 
-  /** Passe doucement d'un ciel à un autre. */
-  blend(name, sec = 6) {
+  /** Passe doucement d'un ciel à un autre. `from` : d'où part le soleil, pour qu'à l'aube il se lève. */
+  blend(name, sec = 6, from = null) {
     const a = this.t;
     const b = TIMES[name];
     const C = (k) => [new THREE.Color(a[k]), new THREE.Color(b[k])];
     this.mix = {
-      k: 0, sec, a, b, dir: [this.dir.clone(), new THREE.Vector3(...b.dir).normalize()],
+      k: 0, sec, a, b, dir: [from ? new THREE.Vector3(...from).normalize() : this.dir.clone(), new THREE.Vector3(...b.dir).normalize()],
       col: [[this.u.uTop.value, C('top')], [this.u.uMid.value, C('mid')], [this.u.uLow.value, C('low')], [this.u.uSunC.value, C('sun')], [this.sun.color, C('light')], [this.fogColor, C('fog')], [this.hemi.color, [new THREE.Color(a.hemi[0]), new THREE.Color(b.hemi[0])]], [this.hemi.groundColor, [new THREE.Color(a.hemi[1]), new THREE.Color(b.hemi[1])]]],
     };
     this.t = { ...a };

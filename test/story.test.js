@@ -42,7 +42,7 @@ const variants = [
   { fame: 'crowd', repaired5: true, contract: 'exclusive' }, { fame: 'crowd', repaired5: false, contract: 'collective' }, { fame: 'locked', repaired5: true }, { fame: 'locked', repaired5: false }, { fame: 'shared' },
   { slack4: 'late', birds: 'fled', crabMiss: 2, channel: 'open', place4: 'exact', unheard: 'tovo', frag4: 'half' }, { channel: 'block', place4: 'vague', unheard: 'zaina', repaired4: true, frag4: 'whole' }, { channel: 'study', place4: 'asked', unheard: 'lanto' }, { channel: 'open', repaired4: false, unheard: 'nirina' },
   { path: 'short', repaired6: true, heart: 'name' }, { path: 'short', repaired6: false, heart: 'kept' }, { path: 'long', heart: 'number' }, { path: 'bridge', heart: 'name' },
-  { thumb7: true, reef7: 'open', dera7: 'knock' }, { reef7: 'open', repaired7: true, gift3: true, dera7: 'reef' }, { reef7: 'refuse', dera7: 'quiet' }, { reef7: 'refuse', repaired7: true }, { reef7: 'share', place4: 'vague', channel: 'study' },
+  { miss7: true }, { thumb7: true, reef7: 'open', dera7: 'knock' }, { reef7: 'open', repaired7: true, gift3: true, dera7: 'reef' }, { reef7: 'refuse', dera7: 'quiet' }, { reef7: 'refuse', repaired7: true }, { reef7: 'share', place4: 'vague', channel: 'study' },
 ].map((flags) => ({ ...fresh(), flags }));
 
 test('tous les dialogues se terminent et toutes les répliques sont atteignables', () => {

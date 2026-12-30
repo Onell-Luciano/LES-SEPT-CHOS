@@ -69,10 +69,11 @@ function bay(G, { air, wet = 'under', box, step = 1.6, reef, night = false, hill
     /** On change de monde quand la caméra passe la surface. */
     eyes(cam) {
       const u = cam.position.y < -0.02;
-      if (this.sub !== u) {
+      const was = this.sub;
+      if (was !== u) {
         this.sub = u;
         const { fx } = this;
-        G.sky.set(u ? wet : this.air);
+        if (u || was !== undefined) G.sky.set(u ? wet : this.air); // au premier instant, le ciel est déjà posé
         water.uUnder.value = u ? 1 : 0;
         G.audio.dive(u ? 1 : 0);
         stars.visible = !u;
@@ -133,7 +134,7 @@ function life(S, G, P, { night = false } = {}) {
   P.fx = [P.dust.m, P.clicks.m];
   P.fx.forEach((m) => { m.visible = false; });
   P.live = (dt, t, at, o = {}) => {
-    for (const s of P.shoals) { s.m.visible = s.c.distanceTo(G.camera.position) < 40; s.update(dt, t, { scare: o.scare, floor }); }
+    for (const s of P.shoals) { s.m.visible = s.c.distanceTo(G.camera.position) < 40; s.update(dt, t, { scare: o.scare, floor, eye: G.camera.position }); }
     P.dust.update(dt, t, G.camera.position, o.stir);
     P.bubbles.update(dt, t);
     P.clicks.update(dt, at);
@@ -254,22 +255,26 @@ export const cove = {
 
     // --- Zaliha et Tiana, dans l'ordre qu'on veut
     let left = 2;
-    const next = () => { if (!f.zal7 && !f.signs7) return far(nell.position, -8.6, 93) < far(nell.position, 16, 90) ? zaliha : tiana; return f.zal7 ? tiana : zaliha; };
-    const tell = () => G.goal(f.zal7 ? 'Apprendre les signes avec Tiana' : f.signs7 ? 'Demander à Zaliha si tu peux plonger' : 'Voir Zaliha et Tiana', f.zal7 ? 'Elle est à droite, près des masques.' : f.signs7 ? 'Elle est à gauche, à la table aux poissons.' : 'Zaliha est à la table aux poissons, sous le toit. Tiana est près des masques. Dans l’ordre que tu veux.', () => above(next(), 2.1));
+    let zDone = false; // et pas les marques de la partie : on peut rejouer la plage
+    let tDone = false;
+    const next = () => { if (!zDone && !tDone) return far(nell.position, -8.6, 93) < far(nell.position, 16, 90) ? zaliha : tiana; return zDone ? tiana : zaliha; };
+    const tell = () => G.goal(zDone ? 'Apprendre les signes avec Tiana' : tDone ? 'Demander à Zaliha si tu peux plonger' : 'Voir Zaliha et Tiana', zDone ? 'Elle est à droite, près des masques.' : tDone ? 'Elle est à gauche, à la table aux poissons.' : 'Zaliha est à la table aux poissons, sous le toit. Tiana est près des masques. Dans l’ordre que tu veux.', () => above(next(), 2.1));
     tell();
-    const zal = once('zaliha', V(-8.6, 1.35, 92.4), 'Parler à Zaliha').then(async () => { await G.say('zalihaMeet'); G.save(); left--; tell(); });
+    const zal = once('zaliha', V(-8.6, 1.35, 92.4), 'Parler à Zaliha').then(async () => { await G.say('zalihaMeet'); G.save(); zDone = true; left--; if (left) tell(); });
     const tia = once('tiana', above(tiana), 'Parler à Tiana').then(async () => {
       await G.say('tianaMeet');
       G.cine(true);
       G.unlock();
       const first = await G.ask(learnSigns(ui));
       G.lock();
-      if (first === 'up') f.thumb7 = true;
+      f.thumb7 = first === 'up';
+      f.miss7 = Boolean(first);
       G.cine(false);
       await G.say('signsDone', { on: async (id) => { if (id !== 'gear') return; ui.hush(); G.withFins = true; G.dress(); audio.fx('cloth'); G.shot(nell.position.clone().add(V(2.1, 0.5, -2.4)), nell.position.clone().add(V(0, 0.8, 0)), { time: 6, fov: 46 }); await G.wait(1.3); } });
       G.save();
+      tDone = true;
       left--;
-      tell();
+      if (left) tell();
     });
     bg(zal); bg(tia);
     await G.until(() => left === 0 && !G.busy);
@@ -349,7 +354,7 @@ export const blues = {
     const steer = () => G.goal('Suivre l’eau bleue', `${ui.key('left')} et ${ui.key('right')} pour tourner, ${ui.key('forward')} pour aller plus vite. Le bleu, on passe. Le brun, on contourne. Espace : Mamy tient le cap à ta place.`, next);
     steer();
     G.hint();
-    await G.until(() => helm.i >= 1);
+    await G.until(() => helm.i >= 2);
     await G.say('readCoral', { stay: true });
     G.goal('Trouver la passe dans le corail', 'Un trou bleu dans la barre brune, un peu à gauche.', next);
     await G.until(() => helm.i >= 3);
@@ -360,7 +365,7 @@ export const blues = {
     steer();
     await G.until(() => helm.i >= 7);
     await G.say('yachts7', { stay: true });
-    G.goal('Suivre le bleu jusqu’au récif', 'Encore deux passes, et on s’arrête là où il n’y a rien.', next);
+    G.goal('Suivre le bleu jusqu’au récif', 'Encore une passe, et on s’arrête là où il n’y a rien.', next);
     await G.until(() => helm.done);
     G.goal('');
     await G.until(() => helm.v < 0.5);
@@ -425,7 +430,7 @@ async function lifted(G, P) {
   await G.wait(1);
   swim.hold = false;
 }
-const air = (G, P) => { const { swim } = P; if (!swim.under || G.busy) { if (P.lung) { P.lung = false; G.ui.ring(null); } return; } P.lung = true; const v = swim.air; G.ui.ring({ v, lung: true, state: v < 0.3 ? 'stop' : '', text: v <= 0.02 ? 'Tes poumons te remontent' : v < 0.3 ? `Remonte respirer : Espace` : 'Ton souffle' }); };
+const air = (G, P) => { const { swim } = P; if (!swim.under || G.busy) { if (P.lung) { P.lung = false; G.ui.ring(null); } return; } P.lung = true; const v = swim.air; G.ui.ring({ v, lung: true, state: v < 0.3 ? 'stop' : '', text: v <= 0.02 ? 'Tes poumons te remontent' : v < 0.3 ? `Remonte respirer : ${swim.riseName}` : 'Ton souffle' }); };
 
 function reefPlace(G, { air: sky, wet, night }) {
   const S = bay(G, { air: sky, wet, night, box: { x0: -26, x1: 100, z0: -112, z1: -30 }, step: 1.4, reef: { x0: -14, x1: 94, z0: -102, z1: -44, density: G.levelName === 'low' ? 0.8 : 1 } });
@@ -508,11 +513,11 @@ export const reef = {
     let bite = 3;
     let v = 0;
     P.subjects = [
-      { id: 'tortue', text: 'Une tortue verte. Elle n’a pas demandé la photo, elle a continué à manger', pos: () => (P.sub ? P.turtle.position : null), range: 13, fx: { species: 'tortue' } },
-      { id: 'clowns', text: 'Deux poissons-clowns de Madagascar, très en colère', pos: () => (P.sub ? P.anem : null), range: 9, fx: { species: 'clown' } },
-      { id: 'perroquets', text: 'Des poissons-perroquets, en train de faire du sable', pos: () => (P.sub ? P.parrots.c : null), range: 13, fx: { species: 'perroquet' } },
-      { id: 'recif', text: 'Le récif. Je ne note pas où', pos: () => (P.sub ? V(31, -3, -68) : null), range: 26 },
-      { id: 'rond', text: 'Le rond', pos: () => (P.sub ? V(SCAR.x, -5.5, SCAR.z) : null), range: 22 },
+      { id: 'tortue', text: 'Une tortue verte. Elle n’a pas demandé la photo, elle a continué à manger', pos: () => (G.place?.sub ? P.turtle.position : null), range: 13, fx: { species: 'tortue' } },
+      { id: 'clowns', text: 'Deux poissons-clowns de Madagascar, très en colère', pos: () => (G.place?.sub ? P.anem : null), range: 9, fx: { species: 'clown' } },
+      { id: 'perroquets', text: 'Des poissons-perroquets, en train de faire du sable', pos: () => (G.place?.sub ? P.parrots.c : null), range: 13, fx: { species: 'perroquet' } },
+      { id: 'recif', text: 'Le récif. Je ne note pas où', pos: () => (G.place?.sub ? V(31, -3, -68) : null), range: 26 },
+      { id: 'rond', text: 'Le rond', pos: () => (G.place?.sub ? V(SCAR.x, -5.5, SCAR.z) : null), range: 22 },
     ];
     P.lineShot = (id, n) => {
       const top = [V(SCAR.x - 6, 26, SCAR.z + 27), V(SCAR.x, -4, SCAR.z + 1), { to: V(SCAR.x - 3, 27, SCAR.z + 25), time: 12, fov: 50 }];
@@ -521,7 +526,8 @@ export const reef = {
       if (id === 'brief7' && n === 'glad') return [P.boat.local(-2.6, 1.5, 3.4), P.mamy.head(), { time: 8, fov: 38 }];
       return null;
     };
-    P.update = (dt, t) => {
+    P.update = function update(dt, t) {
+      const P = this; // la copie que le moteur donne au script : c'est elle qui change
       const at = P.swim.on ? P.swim.p : G.camera.position;
       P.tick(dt, t);
       const rush = P.swim.on && P.swim.speed > 1.2 ? 2.2 : 1.3;
@@ -568,7 +574,7 @@ export const reef = {
     audio.fx('plunge');
     ui.fade(0, 0.9);
     G.cine(false);
-    G.goal('Plonger', `Maintiens ${say} pour descendre. ${ui.key('forward')} pour nager vers où tu regardes. Espace pour remonter.`);
+    G.goal('Plonger', `Maintiens ${say} pour descendre. ${ui.key('forward')} pour nager vers où tu regardes. ${swim.riseName} pour remonter.`);
     G.hint();
     let deep = 0;
     await G.until((dt) => { deep = swim.p.y < -1.2 ? deep + dt : 0; return deep > 0.7; });
@@ -577,7 +583,7 @@ export const reef = {
     bg(G.think('crackle7'));
     G.goal('Regarder autour de toi', 'La souris, pour regarder. Chaque étincelle, c’est une crevette qui claque.');
     await G.wait(6.5);
-    G.goal('Remonter prendre de l’air', 'Maintiens Espace. L’anneau, en bas à gauche, c’est ton souffle : on remonte avant qu’il soit vide.');
+    G.goal('Remonter prendre de l’air', `Maintiens ${swim.riseName}. L’anneau, en bas à gauche, c’est ton souffle : on remonte avant qu’il soit vide.`);
     await G.until(() => !swim.under);
     await G.wait(0.8);
     // Loin de la coque : entre deux bordés, on ne voit pas les mains.
@@ -586,7 +592,14 @@ export const reef = {
       L.go(V(16, -0.35, -58).add(V(8.4 - 16, 0, -73.6 + 58).setLength(11)));
       G.goal('Rejoindre Tiana', `Elle t’attend à la surface, un peu plus loin. ${ui.key('forward')} pour nager.`, () => D.p.clone().add(V(0, 0.9, 0)));
       await L.lead(L.to, 3);
-    } else { L.go(V(swim.p.x + 1.6, -0.35, swim.p.z - 1.6)); await G.until(() => L.near); }
+    } else { // trop loin pour l'attendre : c'est elle qui vient
+      L.gap = Infinity;
+      L.go(V(swim.p.x + 1.6, -0.35, swim.p.z - 1.6));
+      G.goal('Rejoindre Tiana', 'Elle vient vers toi, à la surface.', () => D.p.clone().add(V(0, 0.9, 0)));
+      await L.lead(L.to, 3.4);
+      L.gap = 6.5;
+    }
+    G.goal('');
     await L.sign('ok', 1.6);
     const id0 = await answer(G, P, 'Tiana te demande si ça va. Tout va bien : dis-le.');
     G.cine(false);
@@ -594,7 +607,7 @@ export const reef = {
 
     // --- la tortue
     L.go(V(8.4, -2.7, -73.6));
-    G.goal('Suivre Tiana', `Elle t’attend quand tu es loin. ${say} pour plonger, Espace pour respirer. Prends ton temps.`, () => D.p.clone().add(V(0, 0.7, 0)));
+    G.goal('Suivre Tiana', `Elle t’attend quand tu es loin. ${say} pour plonger, ${swim.riseName} pour respirer. Prends ton temps.`, () => D.p.clone().add(V(0, 0.7, 0)));
     await L.lead(L.to, 4.4);
     L.eye = turtle.position;
     await L.sign('look', 2);
@@ -719,7 +732,7 @@ export const reef = {
     L.go(V(m.x - 1.6, -3, m.z + 1.8));
     await G.until(() => L.near);
     await L.sign('up', 2);
-    G.goal('Remonter avec Tiana', 'Maintiens Espace. Le pouce : on remonte. Cette fois, c’est le bon.');
+    G.goal('Remonter avec Tiana', `Maintiens ${swim.riseName}. Le pouce : on remonte. Cette fois, c’est le bon.`);
     L.go(V(m.x + 1, -0.3, m.z + 2));
     await G.until(() => !swim.under);
     await G.wait(1.4);
@@ -799,7 +812,8 @@ export const silence = {
       return null;
     };
     let puff = 0;
-    P.update = (dt, t) => {
+    P.update = function update(dt, t) {
+      const P = this; // la copie que le moteur donne au script : c'est elle qui change
       S.tick(P, dt, t);
       const c = G.camera.position;
       P.clicks.life = P.sub ? alive(c.x, c.z) : 0;
@@ -965,7 +979,8 @@ export const nightsea = {
     const hand = V(0, 0, 0);
     P.hand = hand;
     let v = 0;
-    P.update = (dt, t) => {
+    P.update = function update(dt, t) {
+      const P = this; // la copie que le moteur donne au script : c'est elle qui change
       P.tick(dt, t);
       const { swim } = P;
       const at = swim.on ? swim.p : G.camera.position;
@@ -987,7 +1002,7 @@ export const nightsea = {
       G.audio.crackle(P.hush ? 0 : (P.sub ? 0.9 : 0.1) * v);
       P.live(dt, t, at, { stir: P.stir });
       P.small.m.visible = P.small.shown > 0.02 && Boolean(P.sub);
-      P.small.update(dt, t, { floor: P.floor });
+      P.small.update(dt, t, { floor: P.floor, eye: G.camera.position });
       P.cable.update(P.carry ? hand : null, G.camera.position, 0.026);
       P.radio.material.opacity = P.on ? 0.5 + 0.5 * Math.random() : 0;
     };
@@ -1028,7 +1043,7 @@ export const nightsea = {
     const E = P.ear;
     L.eye = E;
     L.go(E.clone().add(V(-1.5, 0.5, 1.5)));
-    G.goal('Descendre avec Tiana jusqu’à l’oreille', `Une boule de cuivre, posée sur le récif vivant. ${key} pour plonger, Espace pour respirer.`, E.clone().add(V(0, 0.7, 0)));
+    G.goal('Descendre avec Tiana jusqu’à l’oreille', `Une boule de cuivre, posée sur le récif vivant. ${key} pour plonger, ${swim.riseName} pour respirer.`, E.clone().add(V(0, 0.7, 0)));
     await G.until(() => swim.p.y < -1.1);
     audio.music('wonder', [1.5, 50]);
     bg(G.think('glow7'));
@@ -1056,7 +1071,7 @@ export const nightsea = {
     L.eye = H;
     L.gap = 7;
     L.go(H.clone().add(V(-1.6, 0.8, 1.6)));
-    G.goal('Porter le fil jusqu’à la bouche, au milieu du rond', 'Nage lentement : si tu lâches Maj et que tu ne te presses pas, les petits te suivent.', H.clone().add(V(0, 0.8, 0)));
+    G.goal('Porter le fil jusqu’à la bouche, au milieu du rond', 'Nage lentement, sans courir : si tu ne te presses pas, les petits te suivent.', H.clone().add(V(0, 0.8, 0)));
     let trust = 0;
     let told = false;
     let ran = -20;
@@ -1106,7 +1121,7 @@ export const nightsea = {
     swim.air = Math.max(0.6, swim.air);
     await L.sign('up', 1.8);
     L.go(V(H.x - 2, -0.35, H.z + 3));
-    G.goal('Remonter', 'Maintiens Espace. Doucement : il y a du monde, maintenant.');
+    G.goal('Remonter', `Maintiens ${swim.riseName}. Doucement : il y a du monde, maintenant.`);
     await G.until(() => !swim.under);
     await G.wait(1.2);
     G.goal('');
@@ -1191,7 +1206,8 @@ export const sails = {
     P.blow = (q, n, w, h) => { for (let i = 0; i < n; i++) { const j = di++ % 90; drops[j].t = 0; drops[j].v.set(rand(-w, w), rand(h * 0.5, h), rand(-w, w)); sp.setXYZ(j, q.x + rand(-0.2, 0.2), q.y, q.z + rand(-0.2, 0.2)); } };
     P.subjects = [{ id: 'baleine', text: 'Un grand dos, à l’aube', pos: () => (P.whale.root.visible ? P.whale.root.position.clone().setY(0.6) : null), range: 60, fx: { species: 'baleine' } }, { id: 'aube', text: 'L’horizon, qui s’est poussé', pos: () => P.at(6, 3, 60), range: 90 }];
     P.way = 0;
-    P.update = (dt, t) => {
+    P.update = function update(dt, t) {
+      const P = this; // la copie que le moteur donne au script : c'est elle qui change
       S.tick(P, dt, t);
       const s = S.water.uMove.value;
       s.y += dt * P.way; // la mer défile : c'est nous qui avançons
@@ -1220,7 +1236,7 @@ export const sails = {
       rado.want = 'drive'; rado.want = 'reach';
     }
     G.cine(true);
-    G.sky.blend('milk', 26);
+    G.sky.blend('milk', 26, [0.42, -0.05, 0.88]);
     P.air = 'milk';
     bg(ease(G, 24, (u) => { uDay.value = 0.35 + 0.65 * u; P.S.stars.material.opacity = 0.85 * (1 - u) ** 2; }));
     G.shot(at(low ? 9 : 24, low ? 3 : 4, low ? 9 : 20), at(0, low ? 1.2 : 4, 0), { to: at(low ? 7 : 19, low ? 2.4 : 3, low ? 8 : 17), time: 9, fov: 50 });
@@ -1242,17 +1258,18 @@ export const sails = {
     for (let n = 0; goal < 0.99 && n < 14; n++) {
       let t = 0;
       let hit = null;
+      let late = false;
       nell.want = low ? 'sit' : 'pull';
       await G.until((dt) => {
         t += dt;
         const now = G.act('use') || G.keys.has('Space');
-        if (now && !held && hit === null && t > 0.5) { hit = Math.abs(t - 1.5) < 0.42; if (hit) { audio.fx('haul'); goal = Math.min(1, goal + 0.17); nell.want = low ? 'pull' : 'hoist'; } }
+        if (now && !held && hit === null && t > 0.5) { late = t > 1.5; hit = Math.abs(t - 1.5) < 0.42; if (hit) { audio.fx('haul'); goal = Math.min(1, goal + 0.17); nell.want = low ? 'pull' : 'hoist'; } }
         held = now;
         if (t > 1.2 && t - dt <= 1.2) { ui.caption('Mamy : « Tire ! »'); mamy.talking = 0.4; if (!low) mamy.want = 'hoist'; }
         if (t > 1.95 && t - dt <= 1.95) { mamy.want = low ? 'sit' : 'pull'; if (hit === null) goal = Math.min(1, goal + 0.06); }
         up += (goal - up) * Math.min(1, dt * 3.2);
         P.hoist(up);
-        ui.pull(hit !== null || t > 2 ? (hit ? 1 : 2.4) : Math.max(1, 1 + (1.5 - t) * 1.3), hit ? 'Elle monte !' : hit === false ? 'Trop tôt : attends que le cercle se ferme' : 'Attends… et tire', hit);
+        ui.pull(hit !== null || t > 2 ? (hit ? 1 : 2.4) : Math.max(1, 1 + (1.5 - t) * 1.3), hit ? 'Elle monte !' : hit === false ? (late ? 'Un peu tard : tire dès que le cercle se ferme' : 'Trop tôt : attends que le cercle se ferme') : 'Attends… et tire', hit);
         return t >= 2.3;
       });
     }
@@ -1270,7 +1287,7 @@ export const sails = {
     guided(G, false);
 
     // --- et on se tait
-    if (low) { perch(G, { eye: 1.5, dist: 4.8 }); G.yaw = Math.PI - 0.5; G.pitch = -0.08; } else { person(P, nell, 2.15, DECK, 4.6, 0.3); G.yaw = Math.PI + 0.35; }
+    if (low) { perch(G, { eye: 1.5, dist: 4.8 }); G.yaw = Math.PI + 0.3; G.pitch = -0.08; } else { person(P, nell, 2.15, DECK, 4.6, 0.3); G.yaw = Math.PI + 0.35; }
     G.goal('Écouter le vent', low ? 'Il n’y a rien à faire. Regarde où tu veux.' : 'Il n’y a rien à faire. Marche sur le pont, regarde où tu veux.');
     await G.wait(6);
     const w = whale.root;
@@ -1361,7 +1378,7 @@ export const moorings = {
     G.cine(false);
     G.goal(`Retrouver ${name}`, 'Au bord de l’eau, devant la pirogue.', () => above(who, 2.1));
     await once('months', above(who), `Parler à ${name}`);
-    await G.say('months7', { on: async (id) => { if (id === 'c2') { who.lookAt = null; } } });
+    await G.say('months7', { on: async (id) => { if (id === 'c2') who.lookAt = null; if (id !== 'a4' && id !== 'b4') return; ui.hush(); await G.fade(1, 0.8); ui.card('<h2>Le lendemain</h2>', 'place'); await G.wait(1.6); ui.card(''); await G.fade(0, 0.8); } });
     G.save();
     gone('masts7', 'bare7', 'buoys7t');
 
@@ -1517,6 +1534,16 @@ async function lay(G, P) {
   guided(G, false);
   rings.forEach((q) => { q.visible = false; });
   kept.forEach((b) => b.scale.setScalar(0.55));
-  [0, 2, 4].forEach((i) => { const o = P.fleet[P.fleet.length > 3 ? i : i / 2]; if (o) o.b.visible = true; });
+  // et chacun s'attache par le nez : le reste tourne
+  [0, 2, 4].forEach((i, n) => {
+    const o = P.fleet[P.fleet.length > 3 ? i : i / 2];
+    if (!o) return;
+    const a = 3.6;
+    const reach = NEIGH[i][4].L / 2 + 1;
+    const q = kept[n].position;
+    o.b.position.set(q.x - Math.sin(a) * reach, 0, q.z - Math.cos(a) * reach);
+    o.b.rotation.y = a;
+    o.b.visible = true;
+  });
   ui.fade(0, 1);
 }

@@ -146,7 +146,7 @@ export function silenceYacht({ lit = false, gen = true } = {}) {
   // mât, bôme, haubans
   k.cyl(0.085, 0.13, 19, '#c99c68', 0, DECK, 3.4, { seg: 10 }).cyl(0.06, 0.07, 7.6, '#c99c68', 0, DECK + 2.35, -0.4, { r: [Math.PI / 2, 0, 0], p: [0, DECK + 2.35, -0.45], seg: 8 });
   for (const [x, z] of [[2.55, 3], [-2.55, 3], [0, 10.2], [0, -10.2]]) { const a = V(x, DECK + 0.3, z); const b = V(0, DECK + 18.6, 3.4); const c = b.clone().sub(a); k.add(new THREE.CylinderGeometry(0.012, 0.012, c.length(), 4), '#aeb6b6', { p: a.clone().add(b).multiplyScalar(0.5).toArray(), r: new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), c.normalize())).toArray().slice(0, 3) }); }
-  // cockpit : banquettes, table, chaises (Zaliha les a comptées), barre
+  // cockpit : banquettes, table, barre
   for (const s of [-1, 1]) k.box(0.62, 0.42, 3.4, '#efe6cf', s * 1.78, DECK, -4.2, { ao: 0.15 }).box(0.62, 0.1, 3.3, '#d9604a', s * 1.78, DECK + 0.42, -4.2);
   k.box(1.15, 0.06, 1.5, '#a5744a', 0, DECK + 0.68, -4.3).box(0.16, 0.68, 0.5, '#8a5c38', 0, DECK, -4.3);
   k.cyl(0.05, 0.07, 0.95, '#dfe4e4', 0, DECK, -6.9, { seg: 8 }).add(new THREE.TorusGeometry(0.5, 0.028, 6, 26), '#a5744a', { p: [0, DECK + 1.02, -6.78] });
