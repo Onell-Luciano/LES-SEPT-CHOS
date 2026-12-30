@@ -1,11 +1,13 @@
 import { PEOPLE, CLUES, SOUNDS, SPECIES, COAST, PLACES } from './content/notebook.js';
 import { STATIONS, RELAYS } from './content/stations.js';
+import { SIGNS } from './content/chapitre7.js';
+import { handSVG } from './signs.js';
 import { bond, load, erase, SLOTS } from './core/state.js';
 import { describe } from './core/recorder.js';
 import { GROUPS, ACTIONS, keyName, saveOptions } from './options.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const SCENES = { home: 'Tana, à la maison', street: 'Tana, dans la rue', road: 'Sur la route de l’Est', forest: 'Forêt de l’Est', later: 'Trois semaines plus tard', dusk: 'Tana, le soir', end: 'Chapitre 2, Toamasina', arrive: 'Arrivée à Toamasina', quay: 'Sur le quai de Toamasina', downpour: 'L’averse à Toamasina', night: 'La nuit au port', tendays: 'Dix jours plus tard', end2: 'Chapitre 3, SAVA', grove: 'La vanilleraie, à l’aube', yard: 'La cour, le temps long', trace: 'Une odeur dans le carnet', lamps: 'Le contrat, à la lampe', moons: 'Cinq semaines plus tard', end3: 'Chapitre 4, la mangrove', ebb: 'La mangrove, quatre heures du matin', mud: 'Le fond de la mer', flood: 'Le vieux chenal, la nuit', palaver: 'Sous le tamarinier', spring: 'La plus basse mer de l’année', end4: 'Chapitre 5, Menabe', dust: 'Menabe, la piste rouge', giants: 'Trois géants', hollow: 'Le géant creux', sheet: 'La veillée chez Ravo', shoots: 'Les premières pluies', end5: 'Chapitre 6, les Tsingy', gate: 'Au pied des Tsingy', maze: 'Le labyrinthe de pierre', crack: 'La fente', heights: 'Tout en haut des lames', chamber: 'La chambre de pierre', reply: 'Trois semaines plus tard, chez Vony', end6: 'Chapitre 6 terminé' };
+const SCENES = { home: 'Tana, à la maison', street: 'Tana, dans la rue', road: 'Sur la route de l’Est', forest: 'Forêt de l’Est', later: 'Trois semaines plus tard', dusk: 'Tana, le soir', end: 'Chapitre 2, Toamasina', arrive: 'Arrivée à Toamasina', quay: 'Sur le quai de Toamasina', downpour: 'L’averse à Toamasina', night: 'La nuit au port', tendays: 'Dix jours plus tard', end2: 'Chapitre 3, SAVA', grove: 'La vanilleraie, à l’aube', yard: 'La cour, le temps long', trace: 'Une odeur dans le carnet', lamps: 'Le contrat, à la lampe', moons: 'Cinq semaines plus tard', end3: 'Chapitre 4, la mangrove', ebb: 'La mangrove, quatre heures du matin', mud: 'Le fond de la mer', flood: 'Le vieux chenal, la nuit', palaver: 'Sous le tamarinier', spring: 'La plus basse mer de l’année', end4: 'Chapitre 5, Menabe', dust: 'Menabe, la piste rouge', giants: 'Trois géants', hollow: 'Le géant creux', sheet: 'La veillée chez Ravo', shoots: 'Les premières pluies', end5: 'Chapitre 6, les Tsingy', gate: 'Au pied des Tsingy', maze: 'Le labyrinthe de pierre', crack: 'La fente', heights: 'Tout en haut des lames', chamber: 'La chambre de pierre', reply: 'Trois semaines plus tard, chez Vony', end6: 'Chapitre 7, Nosy Be', cove: 'Nosy Be, sur la plage', blues: 'La route bleue', reef: 'Sous l’eau, au récif', silence: 'À bord du « Silence »', nightsea: 'Le récif, la nuit', sails: 'L’aube, à la voile', moorings: 'Deux mois plus tard, la baie', end7: 'Chapitre 7 terminé' };
 
 /** Les sept barres du jeu : une onde, une par écho. */
 export const waveMark = (cls = '') => `<svg class="mark ${cls}" viewBox="0 0 140 48" aria-hidden="true">${[10, 22, 38, 16, 46, 26, 12].map((h, i) => `<rect x="${i * 20 + 7}" y="${24 - h / 2}" width="5" height="${h}" rx="2.5" style="--i:${i}"/>`).join('')}</svg>`;
@@ -41,6 +43,7 @@ export class UI {
       <div id="choices"></div>
       <div id="pull"><i></i><b></b><kbd></kbd><p></p></div>
       <div id="ring"><i></i><kbd></kbd><p></p></div>
+      <div id="sign"><b></b><div></div><p></p></div>
       <div id="thermo"><div class="tube"><u></u><i></i></div><b></b><p></p><div class="time"><em></em></div></div>
       <div id="old"><figure><img alt="La vieille photo de Haja"><i></i></figure><p></p><small></small></div>
       <div id="flash"></div>
@@ -187,6 +190,44 @@ export class UI {
   }
 
   /** La cuve : température, zone utile, temps passé dans la bonne eau. */
+  /** Un signe de plongée, en grand, avec son sous-titre. */
+  sign(id, who = '') {
+    this.on('sign', Boolean(id));
+    if (!id) return;
+    this.html('sign', 'b', esc(who));
+    this.html('sign', 'div', handSVG(id));
+    this.html('sign', 'p', `[ ${esc(SIGNS[id].is.toLowerCase())} ]`);
+  }
+
+  /** Répondre avec les mains : quatre signes, une touche chacun. */
+  hands(title) {
+    const ids = Object.keys(SIGNS);
+    const box = this.$.choices;
+    box.innerHTML = `<h3>${esc(title)}</h3><div class="hands">${ids.map((id, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd>${handSVG(id)}<span>${esc(SIGNS[id].is)}</span></button>`).join('')}</div>`;
+    box.className = 'on wide';
+    const btn = [...box.querySelectorAll('button')];
+    let sel = -1;
+    let acc = 0;
+    const mark = (i) => { sel = Math.min(ids.length - 1, Math.max(0, i)); btn.forEach((b, k) => b.classList.toggle('sel', k === sel)); this.audio.fx('tick'); };
+    return new Promise((resolve) => {
+      const born = performance.now();
+      const end = (i) => { if (performance.now() - born < 250) return; this.picker = null; box.className = ''; this.audio.fx('ok'); resolve(ids[i]); };
+      this.picker = {
+        key: (e) => {
+          const n = /^(Digit|Numpad)([1-4])$/.exec(e.code)?.[2];
+          if (n) end(n - 1);
+          else if (['ArrowLeft', 'KeyA', this.opt.keys.left].includes(e.code)) mark(sel - 1);
+          else if (['ArrowRight', 'KeyD', this.opt.keys.right].includes(e.code)) mark(sel + 1);
+          else if (['Enter', 'Space', this.opt.keys.use].includes(e.code) && sel >= 0) end(sel);
+        },
+        move: (_, dx = 0) => { acc += dx; if (Math.abs(acc) > 60) { mark(sel < 0 ? (acc > 0 ? 0 : 3) : sel + Math.sign(acc)); acc = 0; } },
+        click: () => sel >= 0 && end(sel),
+        abort: () => { this.picker = null; box.className = ''; resolve(null); },
+      };
+      btn.forEach((b, i) => { b.onmouseenter = () => mark(i); b.onclick = (e) => { e.stopPropagation(); end(i); }; });
+    });
+  }
+
   thermo(o) {
     this.on('thermo', Boolean(o));
     if (!o) return;
@@ -352,7 +393,7 @@ export class UI {
     const TABS = { carte: 'Carte', gens: 'Rencontres', sons: 'Sons', photos: 'Photos', indices: 'Indices', choix: 'Choix', vivant: 'Atlas vivant' };
     const page = {
       carte: () => this.map(state),
-      gens: () => (state.met.length ? state.met.map((k) => `<article><h4>${esc(PEOPLE[k][0])}</h4><p>${esc(PEOPLE[k][1])}</p>${['noro', 'tsiory', 'aina', 'ranaivo', 'bako', 'solo', 'vola', 'randria', 'hery', 'perline', 'rivo', 'fara', 'tovo', 'zaina', 'lanto', 'nirina', 'saholy', 'ravo', 'joela', 'fano', 'toky', 'mirana', 'vony'].includes(k) ? `<em>${esc(bond(state, k))}</em>` : ''}</article>`).join('') : '<p class="empty">Encore personne ce matin.</p>'),
+      gens: () => (state.met.length ? state.met.map((k) => `<article><h4>${esc(PEOPLE[k][0])}</h4><p>${esc(PEOPLE[k][1])}</p>${['noro', 'tsiory', 'aina', 'ranaivo', 'bako', 'solo', 'vola', 'randria', 'hery', 'perline', 'rivo', 'fara', 'tovo', 'zaina', 'lanto', 'nirina', 'saholy', 'ravo', 'joela', 'fano', 'toky', 'mirana', 'vony', 'mamy', 'zaliha', 'tiana', 'rado'].includes(k) ? `<em>${esc(bond(state, k))}</em>` : ''}</article>`).join('') : '<p class="empty">Encore personne ce matin.</p>'),
       sons: () => (Object.keys(state.sounds).length ? Object.entries(state.sounds).map(([k, q]) => `<article class="tape"><button data-play="${k}" aria-label="Écouter">▶</button><div><h4>${esc(SOUNDS[k][0])}</h4><p>${esc(SOUNDS[k][1])}${q ? `, prise ${describe(q)}` : ''}</p></div></article>`).join('') : '<p class="empty">Le silence, pour l’instant.</p>'),
       photos: () => (state.photos.length ? `<div class="pics">${state.photos.map((f, i) => `<figure style="--r:${((i * 53) % 7) - 3}deg"><img src="${f.src}" alt="${esc(f.text)}"><figcaption>${esc(f.text)}</figcaption></figure>`).join('')}</div>` : '<p class="empty">Aucune photo. Rien ne presse.</p>'),
       indices: () => (state.clues.length ? state.clues.map((k) => `<article><p>${esc(CLUES[k])}</p></article>`).join('') : '<p class="empty">Rien d’étrange. Encore.</p>'),
@@ -375,7 +416,8 @@ export class UI {
     const pts = COAST.map(([a, b]) => [X(a), Y(b)]);
     const d = pts.map(([x, y], i) => { const n = pts[(i + 1) % pts.length]; return `${i ? '' : `M${((x + pts.at(-1)[0]) / 2).toFixed(1)} ${((y + pts.at(-1)[1]) / 2).toFixed(1)}`}Q${x.toFixed(1)} ${y.toFixed(1)} ${((x + n[0]) / 2).toFixed(1)} ${((y + n[1]) / 2).toFixed(1)}`; }).join('');
     const gone = state.flags.carnet;
-    const six = ['gate', 'maze', 'crack', 'heights', 'chamber', 'reply', 'end6'].includes(state.scene);
+    const seven = ['cove', 'blues', 'reef', 'silence', 'nightsea', 'sails', 'moorings', 'end7'].includes(state.scene);
+    const six = seven || ['gate', 'maze', 'crack', 'heights', 'chamber', 'reply', 'end6'].includes(state.scene);
     const five = six || ['dust', 'giants', 'hollow', 'sheet', 'shoots', 'end5'].includes(state.scene);
     const four = five || ['ebb', 'mud', 'flood', 'palaver', 'spring', 'end4'].includes(state.scene);
     const three = four || ['grove', 'yard', 'trace', 'lamps', 'moons', 'end3'].includes(state.scene);
@@ -406,7 +448,8 @@ export class UI {
       ${five || state.clues.includes('giants') ? `<circle cx="${ma}" cy="${mb}" r="6" class="${five ? 'been' : 'next'}"/><text x="${ma + 11}" y="${mb + 5}">Menabe${five ? '' : ' ?'}</text>` : ''}
       ${six ? `<path d="M${ma} ${mb} Q${ma + 34} ${(mb + kb) / 2} ${ka} ${kb}" class="trail"/>` : ''}
       ${six || state.clues.includes('tsingy') ? `<circle cx="${ka}" cy="${kb}" r="6" class="${six ? 'been' : 'next'}"/><text x="${ka + 11}" y="${kb + 5}">Tsingy${six ? '' : ' ?'}</text>` : ''}
-      ${state.clues.includes('nosy') ? `<circle cx="${na}" cy="${nb}" r="6" class="next"/><text x="${na - 10}" y="${nb - 6}" text-anchor="end">Nosy Be ?</text>` : ''}
+      ${seven ? `<path d="M${ka} ${kb} Q${ka + 40} ${(kb + nb) / 2 + 10} ${na} ${nb}" class="trail"/>` : ''}
+      ${seven || state.clues.includes('nosy') ? `<circle cx="${na}" cy="${nb}" r="6" class="${seven ? 'been' : 'next'}"/><text x="${na - 10}" y="${nb - 6}" text-anchor="end">Nosy Be${seven ? '' : ' ?'}</text>` : ''}
       </svg><div class="notes">${gone ? '<p>VATO, dessiné à la main : sept stations, pas une de plus.</p><p class="big">« Le huitième n’a jamais été installé. »</p>' + this.stations(state) : '<p>Trois punaises. Il y a de la place pour d’autres.</p>'}<p>${Object.keys(state.sounds).length ? `Sons gardés : ${Object.keys(state.sounds).length}` : ''}</p></div></div>`;
   }
 

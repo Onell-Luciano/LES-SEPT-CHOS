@@ -123,7 +123,7 @@ export class Game {
       if (this.ui.panelKey) { this.ui.panelKey(e); return; }
       if (this.ui.panelDone) { if (['Escape', this.opt.keys.book].includes(e.code)) this.ui.closePanel('resume'); return; }
       if (typing) return;
-      if (this.ride && !this.busy && e.code === 'Space') { this.ride.auto = !this.ride.auto; const w = this.ride.words ?? [['Conduite facile', 'Le bajaj suit la rue tout seul. Regarde la ville.'], ['À toi le guidon', '']]; this.ui.toast(...w[this.ride.auto ? 0 : 1]); return; }
+      if (this.ride && !this.ride.free && !this.busy && e.code === 'Space') { this.ride.auto = !this.ride.auto; const w = this.ride.words ?? [['Conduite facile', 'Le bajaj suit la rue tout seul. Regarde la ville.'], ['À toi le guidon', '']]; this.ui.toast(...w[this.ride.auto ? 0 : 1]); return; }
       if (this.onSkip && ['Space', 'Enter'].includes(e.code)) { this.onSkip(); return; }
       if (this.ui.picker) { this.ui.picker.key(e); return; }
       if (e.code === 'Escape') { this.pause(); return; }
@@ -132,14 +132,14 @@ export class Game {
       if (this.busy || !this.place?.play) return;
       const k = this.opt.keys;
       if (e.code === k.use && this.spot) this.useSpot(this.spot);
-      else if (e.code === k.use && this.ride) this.ride.honk();
+      else if (e.code === k.use && this.ride && !this.ride.free) this.ride.honk();
       else if (e.code === k.use) this.place.onUse?.();
       else if (e.code === k.book) this.notebook();
       else if (e.code === k.hint) this.hint();
-      else if (e.code === k.crouch) this.nell.crouch = !this.nell.crouch;
+      else if (e.code === k.crouch) { if (!this.ride?.free) this.nell.crouch = !this.nell.crouch; }
       else if (e.code === k.run && this.opt.run === 'toggle') this.running = !this.running;
       else if (e.code === k.record && this.place.mics) this.record();
-      else if (e.code === k.photo && this.place.camera !== false && !this.ride) this.photo();
+      else if (e.code === k.photo && this.place.camera !== false && (!this.ride || this.ride.camera)) this.photo();
     });
     addEventListener('keyup', (e) => this.keys.delete(e.code));
     addEventListener('blur', () => this.keys.clear());
@@ -193,6 +193,10 @@ export class Game {
     const o = { ...OUTFITS[outfit], hair, bag: this.withBag ? bag : null };
     if (this.state.flags.jacket) o.over = '#d8a227';
     o.harness = Boolean(this.withHarness);
+    o.mask = this.withFins ? '#f2c230' : null;
+    o.fins = this.withFins ? '#2f7f86' : null;
+    o.shorts = Boolean(this.withFins);
+    if (this.withFins) { o.over = null; o.bag = null; }
     this.nell.wear(o);
   }
 
@@ -241,10 +245,10 @@ export class Game {
     this.ui.picker?.abort();
     this.ui.closePanel();
     this.ui.$.panel.className = '';
-    this.ui.hush(); this.ui.pull(null); this.ui.ring(null); this.ui.thermo(null); this.ui.$.eyes.style.opacity = 0; this.ui.bars(false); this.ui.goal(''); this.ui.use(null); this.ui.marker(null); this.ui.direction(null); this.ui.recorder(null); this.ui.photoFrame(null); this.ui.oldPhoto(null); this.ui.keys([]); this.ui.card(''); this.ui.skip(null); this.ui.clearEchoes();
+    this.ui.hush(); this.ui.pull(null); this.ui.ring(null); this.ui.sign(null); this.ui.thermo(null); this.ui.$.eyes.style.opacity = 0; this.ui.bars(false); this.ui.goal(''); this.ui.use(null); this.ui.marker(null); this.ui.direction(null); this.ui.recorder(null); this.ui.photoFrame(null); this.ui.oldPhoto(null); this.ui.keys([]); this.ui.card(''); this.ui.skip(null); this.ui.clearEchoes();
     this.busy = 0; this.cineN = 0; this.shot_ = null; this.recording = false; this.shooting = false; this.goal_ = null; this.onSkip = null; this.actors = {}; this.spot = null; this.running = false; this.quitting = false;
-    if (this.nell) Object.assign(this.nell, { scripted: false, want: 'stand', crouch: false, lookAt: null, speed: 0, talking: 0 });
-    this.ride = null; this.camD = undefined; this.withHarness = false;
+    if (this.nell) Object.assign(this.nell, { scripted: false, want: 'stand', crouch: false, lookAt: null, speed: 0, talking: 0, kick: undefined, glide: 0 });
+    this.ride = null; this.camD = undefined; this.withHarness = false; this.withFins = false;
     this.nell?.hold(null);
     this.nell?.body.rotation.set(0, 0, 0);
     this.nell?.body.position.set(0, 0, 0);
@@ -549,8 +553,8 @@ export class Game {
     this.shooting = on;
     this.zoom = 48;
     this.nell.root.visible = !on;
-    this.nell.want = 'stand';
-    if (on) this.pitch = 0; else { this.ui.photoFrame(null); this.pitch = -0.1; }
+    if (!this.ride) this.nell.want = 'stand';
+    if (on) { if (!this.ride) this.pitch = 0; } else { this.ui.photoFrame(null); if (!this.ride) this.pitch = -0.1; }
     this.audio.fx('tick');
   }
 
@@ -681,17 +685,18 @@ export class Game {
     } else if (this.nell && this.place) {
       const p = this.nell.position;
       const R = this.ride;
-      const eye = R ? 1.75 : (this.nell.crouch ? 1.05 : 1.52) * (this.shooting ? 1.02 : 1);
+      const eye = R ? R.eye ?? 1.75 : (this.nell.crouch ? 1.05 : 1.52) * (this.shooting ? 1.02 : 1);
       const cy = Math.cos(this.pitch);
       const dir = v1.set(-Math.sin(this.yaw) * cy, Math.sin(this.pitch), -Math.cos(this.yaw) * cy);
       if (this.shooting) {
         pos.set(p.x, p.y + eye, p.z);
+        R?.cam?.(pos);
         want.copy(pos).add(dir);
         fov = this.zoom;
         now = true;
       } else {
         const pivot = want.set(p.x + Math.cos(this.yaw) * (R ? 0 : 0.38), p.y + eye, p.z - Math.sin(this.yaw) * (R ? 0 : 0.38));
-        const far = R ? 5.6 : this.place.camDist ?? 3.1;
+        const far = R ? R.dist ?? 5.6 : this.place.camDist ?? 3.1;
         let d = far;
         for (let t = 0.3; t <= far; t += 0.2) {
           pos.copy(pivot).addScaledVector(dir, -t);
@@ -700,6 +705,7 @@ export class Game {
         this.camD = now ? d : (this.camD ?? d) + (d - (this.camD ?? d)) * (d < (this.camD ?? d) ? Math.min(1, dt * 18) : Math.min(1, dt * 3));
         pos.copy(pivot).addScaledVector(dir, -this.camD);
         if (this.place.ceil) pos.y = Math.min(pos.y, p.y + this.place.ceil);
+        R?.cam?.(pos);
         want.addScaledVector(dir, 4);
         this.nell.root.visible = this.camD > 0.75;
       }
@@ -745,7 +751,7 @@ export class Game {
       const dx = s.pos.x - p.x;
       const dz = s.pos.z - p.z;
       const d = Math.hypot(dx, dz);
-      if (d > (s.r ?? 1.6)) continue;
+      if (d > (s.r ?? 1.6) || (s.dy && Math.abs(s.pos.y - p.y) > s.dy)) continue;
       const facing = d < 0.5 ? 1 : (dx * f.x + dz * f.z) / d;
       if (facing < -0.2) continue;
       const score = d - facing * 1.3;
@@ -797,6 +803,7 @@ export class Game {
     for (let i = 0; i < this.speed; i++) this.step(dt);
     if (!this.place) return;
     this.placeCamera(dt);
+    this.place.eyes?.(this.camera);
     this.camera.updateMatrixWorld();
     if (this.nell?.root.parent && this.place.play) {
       this.updateRecorder(dt * this.speed);
@@ -807,7 +814,7 @@ export class Game {
         this.ui.photoFrame({ subject: this.subject, text: this.subject?.text ?? '' });
       }
       const m = this.place.mics;
-      const K = this.busy ? [] : [...(this.debug || document.pointerLockElement ? [] : [['Clic', 'regarder autour']]), ...(this.place.onUse && !this.spot ? [['use', 'claquer la langue']] : []), ['book', 'carnet'], ['hint', 'indice'], ...(m ? [['record', this.recording ? 'ranger l’enregistreur' : 'enregistreur'], ['crouch', this.nell.crouch ? 'se relever' : 's’accroupir']] : []), ...(this.place.camera !== false ? [['photo', 'photo']] : [])];
+      const K = this.busy ? [] : [...(this.debug || document.pointerLockElement ? [] : [['Clic', 'regarder autour']]), ...(this.place.onUse && !this.spot ? [['use', this.place.useLabel ?? 'claquer la langue']] : []), ['book', 'carnet'], ['hint', 'indice'], ...(m ? [['record', this.recording ? 'ranger l’enregistreur' : 'enregistreur'], ['crouch', this.nell.crouch ? 'se relever' : 's’accroupir']] : []), ...(this.place.camera !== false ? [['photo', 'photo']] : [])];
       this.ui.keys(this.ride && !this.busy ? this.ride.keysHud?.() ?? [['forward', 'avancer'], ['left', ''], ['right', 'tourner'], ['use', 'klaxon'], ['Espace', this.ride.auto ? 'reprendre le guidon' : 'conduite facile'], ['hint', 'indice']] : K);
     }
     this.sky.update(dt, this.shot_ && this.place.shadowOnShot !== false ? v1.copy(this.shot_.look).setY(this.nell?.position.y ?? 0) : this.nell?.position ?? this.look);

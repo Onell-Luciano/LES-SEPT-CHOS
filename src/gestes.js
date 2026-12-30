@@ -1,7 +1,9 @@
-// Les gestes des chapitres 3 à 6 : trier, lire entre les lignes, reconnaître un nœud, lire l'eau. Aucun chronomètre, aucun échec définitif.
+// Les gestes des chapitres 3 à 7 : trier, lire entre les lignes, reconnaître un nœud, lire l'eau. Aucun chronomètre, aucun échec définitif.
 import { BINS, BUNDLES, CLAUSES, FAMILIES, PODS } from './content/chapitre3.js';
 import { SHEET } from './content/chapitre5.js';
 import { LEDGER, told } from './content/chapitre6.js';
+import { QUIZ, SIGNS } from './content/chapitre7.js';
+import { handSVG } from './signs.js';
 import { NOTCH, ROUTE, TIDE, levelAt, passable } from './content/chapitre4.js';
 
 const digit = (e) => Number(/^(Digit|Numpad)([1-9])$/.exec(e.code)?.[2] ?? 0);
@@ -32,6 +34,33 @@ export function podSVG({ len, tone, split, white }) {
   const wrinkle = tone === 'red' ? [-6, 0, 6].map((d) => `<path d="${line(x0 + 30, end - 20, d)}" stroke="#4c1f12" stroke-width="1.6" opacity=".6" stroke-dasharray="26 9 40 14"/>`).join('') : `<path d="${line(x0 + 20, end - 14, -6)}" stroke="${c}" stroke-width="4" opacity=".75"/><path d="${line(x0 + 60, end - 120, -7)}" stroke="#e9cdb6" stroke-width="1.8" opacity=".7"/>`;
   const tips = split ? `<path d="M${end - 4} ${Y(end)}Q${end + 45} ${Y(end) - 5} ${x1} ${Y(end) - 32}M${end - 4} ${Y(end)}Q${end + 45} ${Y(end) + 6} ${x1 - 6} ${Y(end) + 30}" stroke="${b}" stroke-width="12"/><path d="M${end} ${Y(end)}Q${end + 45} ${Y(end) - 1} ${x1 - 8} ${Y(end) - 25}M${end} ${Y(end)}Q${end + 45} ${Y(end) + 2} ${x1 - 14} ${Y(end) + 23}" stroke="#d8b46a" stroke-width="4"/>` : '';
   return `<svg viewBox="0 0 740 170" class="pod"><defs><filter id="soft"><feGaussianBlur stdDeviation="3"/></filter></defs><g fill="none" stroke-linecap="round"><path d="${line(x0, end, 10)}" stroke="#3a2412" stroke-width="26" opacity=".22"/><path d="${hook}" stroke="${a}" stroke-width="13"/><path d="${line(x0, end)}" stroke="${a}" stroke-width="27"/><path d="${line(x0, end, -3)}" stroke="${b}" stroke-width="17"/>${tips}${wrinkle}</g>${spots}</svg>`;
+}
+
+/** Les quatre signes de Tiana : d'abord regarder, ensuite s'en servir. Renvoie la première erreur, ou null. */
+export async function learnSigns(ui) {
+  const { p, close } = open(ui, 'signs');
+  const ids = Object.keys(SIGNS);
+  const grid = (cls = {}) => ids.map((id, i) => `<button data-n="${i}" class="${cls[id] ?? ''}"><kbd>${i + 1}</kbd>${handSVG(id)}<b>${SIGNS[id].is}</b><small>${SIGNS[id].how}</small></button>`).join('');
+  p.innerHTML = `<div class="board"><header><h2>Quatre signes, pas un de plus</h2></header><p class="says">Regarde-les bien. Attention au pouce : il ne veut pas dire « super ».</p><div class="four">${grid()}</div><footer><button class="done">J’ai regardé <kbd>Entrée</kbd></button></footer></div>`;
+  await new Promise((r) => { ui.panelKey = (e) => { if (['Enter', 'Space', 'NumpadEnter'].includes(e.code)) r(); }; p.querySelector('.done').onclick = r; });
+  let first = null;
+  for (const [n, q] of QUIZ.entries()) {
+    let says = q.ask;
+    const cls = {};
+    for (;;) {
+      p.innerHTML = `<div class="board"><header><h2>Réponds avec les mains</h2><b>${n + 1} / ${QUIZ.length}</b></header><p class="says">${says}</p><div class="four">${grid(cls)}</div></div>`;
+      const i = await new Promise((r) => { ui.panelKey = (e) => { const d = digit(e); if (d >= 1 && d <= 4) r(d - 1); }; p.querySelectorAll('[data-n]').forEach((b) => { b.onclick = () => r(Number(b.dataset.n)); }); });
+      ui.panelKey = () => {};
+      const id = ids[i];
+      if (id === q.ok) { cls[id] = 'ok'; p.querySelector(`[data-n="${i}"]`).classList.add('ok'); p.querySelector('.says').textContent = ['Tiana sourit avec les deux mains.', 'Tiana la voit. Elle te fait un rond.', 'Vous remontez, tranquillement.'][n]; ui.audio.fx('good'); await later(1500); break; }
+      first ??= id;
+      cls[id] = 'bad';
+      ui.audio.fx('bad');
+      says = `${q.no[id]} Essaie encore.`;
+    }
+  }
+  close();
+  return first;
 }
 
 /** Trier huit gousses avec Perline. Renvoie le nombre d'hésitations. */

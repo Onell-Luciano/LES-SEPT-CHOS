@@ -323,3 +323,26 @@ body:not(.cine) #talk { bottom: 9vh; }
 #panel.stone .line .now { padding: 0.45em 0.7em; margin: 0.6em -0.7em 0; border-radius: 0.3em; background: rgb(0 0 0 / 0.28); } #panel.stone .now.yes { box-shadow: inset 4px 0 #a9c46c; } #panel.stone .now.no { box-shadow: inset 4px 0 #e2674a; } #panel.stone .now.wait { box-shadow: inset 4px 0 #f0b26a; }
 #panel.stone footer { display: flex; justify-content: flex-end; align-items: center; min-height: 3em; } #panel.stone .done { padding: 0.6em 1.4em; color: #2a2118; background: linear-gradient(#f3c07c, #c98a4a); border-radius: 0.2em 1em 0.2em 1em; font: 700 1.15em/1 var(--serif); }
 #ring.high { top: 7.5em; bottom: auto; } #ring.high p { padding: 0.35em 0.9em; border-radius: 0.3em 0.9em 0.3em 0.9em; background: rgb(24 22 20 / 0.72); } #ring.high[data-state='stop'] p { background: #a63a22; } #ring.high[data-state='go'] p { background: #4c6a34; }
+
+/* ---------------------------------------------------------------- chapitre 7 : les mains */
+.hand { width: 100%; height: auto; display: block; }
+.hand .gleam { fill: #ffd68a; opacity: 0.9; } .hand .eyes path { fill: #fff6e2; stroke: #2a1a12; stroke-width: 4; } .hand .eyes circle { fill: #2a1a12; }
+.hand .arrow, .hand .ray { stroke: #ffb648; stroke-width: 7; }
+#sign { position: absolute; left: 50%; top: 13vh; width: 9.6em; translate: -50% 0; text-align: center; opacity: 0; transform: scale(0.8); transition: opacity 0.25s, transform 0.35s cubic-bezier(0.2, 1.5, 0.4, 1); pointer-events: none; }
+#sign.on { opacity: 1; transform: none; }
+#sign div { padding: 1em 1.1em 0.8em; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #f6ecd2, #d9c99c); box-shadow: 0 0 0 5px rgb(255 214 138 / 0.35), 0 10px 26px rgb(0 0 0 / 0.4); }
+#sign b { display: block; margin-bottom: 0.35em; font: 600 1.45em/1 var(--hand); color: #ffe0a6; text-shadow: 0 1px 6px #000; }
+#sign p { margin: 0.45em 0 0; white-space: nowrap; font: 700 calc(1.45em * var(--sub)) / 1 var(--serif); text-shadow: 0 2px 8px #000, 0 0 3px #000; }
+#choices.wide { width: min(46em, 94vw); }
+#choices .hands { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7em; }
+#choices .hands button { position: relative; display: block; padding: 0.7em 0.8em 0.8em; text-align: center; background: rgb(240 229 200 / 0.94); color: var(--ink); border-radius: 0.9em; }
+#choices .hands button.sel { background: #ffd68a; transform: translateY(-8px); }
+#choices .hands kbd { position: absolute; left: 0.5em; top: 0.5em; } #choices .hands span { font-weight: 700; }
+.geste.signs .board { width: min(60em, 94vw); }
+.geste.signs .says { min-height: 2.6em; font: 500 1.35em/1.25 var(--serif); text-align: center; text-wrap: balance; }
+.geste.signs .four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9em; }
+.geste.signs .four button { position: relative; padding: 0.9em 0.8em 1em; border-radius: 1em; background: #efe3c4; color: var(--ink); text-align: center; transition: transform 0.2s, background 0.2s; }
+.geste.signs .four button:hover { transform: translateY(-5px); background: #ffe6ae; }
+.geste.signs .four kbd { position: absolute; left: 0.6em; top: 0.6em; } .geste.signs .four b { display: block; font: 700 1.25em/1.1 var(--serif); } .geste.signs .four small { display: block; margin-top: 0.35em; font-size: 0.95em; line-height: 1.2; opacity: 0.8; }
+.geste.signs .four .bad { background: #e2b49e; } .geste.signs .four .ok { background: #c6d99a; transform: scale(1.05); }
+.geste.signs footer { margin-top: 1.1em; text-align: center; }

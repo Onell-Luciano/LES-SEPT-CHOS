@@ -60,7 +60,7 @@ export function seabed(x, z) {
   const base = -6.4 + rel * 0.5;
   const zone = smooth(1.75, 1.2, Math.hypot((x - 40) / 62, (z + 74) / 34)) * (1 - Math.min(1, deep));
   y += (base - y) * zone;
-  if (R > 0) { y += (-1.75 + fine * 0.45 - y) * R; coral = Math.max(coral, smooth(0.04, 0.3, R)); }
+  if (R > 0) { y += (-2.6 + fine * 0.5 - y) * R; coral = Math.max(coral, smooth(0.04, 0.3, R)); }
   // de petits jardins entre les deux
   const plot = relief(x * 4.4 - 9, z * 4.7 + 3);
   const ds = Math.hypot(x - SCAR.x, z - SCAR.z);
@@ -202,16 +202,16 @@ export function surface(root, G, lagoon) {
   const s = G.sky.u;
   const u = {
     uTop: s.uTop, uMid: s.uMid, uLow: s.uLow, uSunC: s.uSunC, uSun: s.uSun, uDim: s.uDim, uFog: { value: G.sky.fogColor }, uSeaT: aqua.uSeaT,
-    uLand: { value: lagoon.map }, uNear: { value: 60 }, uFar: { value: 420 }, uDay: { value: 1 }, uGlow: { value: 0 }, uWake: { value: new THREE.Vector4(0, 0, 0, 0) }, uSee: { value: 1 }, uUnder: { value: 0 },
+    uLand: { value: lagoon.map }, uNear: { value: 60 }, uFar: { value: 420 }, uDay: { value: 1 }, uGlow: { value: 0 }, uWake: { value: new THREE.Vector4(0, 0, 0, 0) }, uSee: { value: 1 }, uUnder: { value: 0 }, uAir: { value: new THREE.Color('#bfe9f2') }, uMove: { value: new THREE.Vector2() },
   };
   const m = new THREE.ShaderMaterial({
     uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     vertexShader: 'varying vec3 vW; void main(){ vec4 p=modelMatrix*vec4(position,1.); vW=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }',
     fragmentShader: /* glsl */ `
-      varying vec3 vW; uniform vec3 uTop,uMid,uLow,uSunC,uSun,uFog; uniform vec4 uWake; uniform float uSeaT,uDim,uNear,uFar,uDay,uGlow,uSee,uUnder;
+      varying vec3 vW; uniform vec3 uTop,uMid,uLow,uSunC,uSun,uFog; uniform vec4 uWake; uniform vec3 uAir; uniform vec2 uMove; uniform float uSeaT,uDim,uNear,uFar,uDay,uGlow,uSee,uUnder;
       ${mapGLSL}
       void main(){
-        vec2 p=vW.xz; float t=uSeaT;
+        vec2 p=vW.xz+uMove; float t=uSeaT;
         vec3 v=cameraPosition-vW; float d=length(v); v/=d;
         float e=.42/(1.+d*.022);
         float a=n1(p*.5+vec2(t*.55,t*.25))+.5*n1(p*1.4-vec2(t*.5,t*.8)), b=n1(p*.47-vec2(t*.32,t*.5)+9.)+.5*n1(p*1.6+vec2(t*.8,-t*.4));
@@ -220,7 +220,7 @@ export function surface(root, G, lagoon) {
           float c0=abs(v.y)+(a-.75)*.17+(b-.75)*.12;
           vec3 up=vec3(-v.x,abs(v.y),-v.z);
           float win=smoothstep(.6,.72,c0);
-          vec3 sky=mix(uMid,uLow,.35)*1.12;
+          vec3 sky=uAir;
           float sun=pow(max(dot(normalize(up+vec3((a-.75)*.5,0.,(b-.75)*.5)),normalize(vec3(uSun.x*.72,uSun.y+.35,uSun.z*.72))),0.),26.);
           sky+=uSunC*sun*1.5;
           float rip=pow(1.-abs(a-.75)*1.7,9.)*.5+pow(1.-abs(b-.75)*1.7,9.)*.5;
@@ -240,17 +240,18 @@ export function surface(root, G, lagoon) {
           c=mix(c,vec3(.03,.36,.6),smoothstep(2.4,6.6,dep));
           c=mix(c,vec3(.015,.13,.36),smoothstep(6.,15.,dep));
           float gr=.75+.5*n1(p*1.7)+.3*(n1(p*5.)-.5);
-          c=mix(c,vec3(.24,.17,.07)*gr*(1.+.7*smoothstep(1.5,.2,dep)),clamp(L.g*(1.-L.b),0.,1.)*(1.-smoothstep(3.6,10.,dep))*.94);
+          c=mix(c,vec3(.27,.155,.05)*gr*(1.+.45*smoothstep(1.5,.2,dep)),smoothstep(.12,.7,L.g*(1.-L.b))*(1.-smoothstep(3.6,10.,dep))*.96);
           c=mix(c,vec3(.5,.7,.62)*(.8+.3*n1(p*.9)),L.b*.62);
           c=mix(c,vec3(.05,.27,.22)*gr,L.a*.75);
           c=c*uDay*(.35+.65*uMid);
-          float fr=.03+.8*pow(1.-max(dot(v,N),0.),3.6);
+          float fr=.02+.62*pow(1.-max(dot(v,normalize(mix(vec3(0.,1.,0.),N,.45))),0.),5.);
           c=mix(c,sky,clamp(fr,0.,1.));
           c+=uSunC*pow(max(dot(R,uSun),0.),240.)*1.5;
           float edge=smoothstep(.34,.0,dep-.1*sin(t*.8+p.x*.12)-.07*n1(p*2.+t*.4))+.5*smoothstep(.12,.0,abs(dep-.42-.2*sin(t*.55+p.x*.05))+n1(p*2.2-t*.3)*.16);
-          edge+=smoothstep(.55,.95,L.g)*smoothstep(.75,.3,dep)*smoothstep(.62,.8,n1(p*.7+vec2(t*.3,0.)))*.5; // l'eau frise sur le corail
+          edge*=1.-smoothstep(.1,.5,L.g);
+          edge+=smoothstep(.55,.95,L.g)*smoothstep(.75,.3,dep)*smoothstep(.66,.84,n1(p*.8+vec2(t*.35,0.))*.6+n1(p*3.-t*.5)*.4)*.75; // l'eau frise sur le corail
           c=mix(c,vec3(.96,.98,.95)*(.25+.75*uMid),clamp(edge,0.,.9)*uDay);
-          vec2 q=p-uWake.xy; float ql=length(q);
+          vec2 q=vW.xz-uWake.xy; float ql=length(q);
           float wk=uWake.z*smoothstep(5.,.6,ql)*smoothstep(.45,.75,n1(p*3.+t));
           c=mix(c,vec3(.95,.98,.97)*uDay,wk*.55*step(uGlow,.01));
           float al=mix(1.,clamp(.38+dep*.085+fr,0.,1.),uSee*smoothstep(26.,8.,d));
@@ -538,7 +539,7 @@ export class Shoal {
 /** Les poissons-clowns, chacun chez soi : ils sortent voir, puis rentrent. */
 export function clowns(root, spots, seed = 4) {
   const all = spots.map(([x, y, z], i) => new Shoal(root, 'clown', 3, { at: V(x, y + 0.42, z), R: 0.42, size: 0.2, speed: 0.75, flat: 0.35, seed: seed + i }));
-  return { update(dt, t, o) { for (const s of all) { s.m.visible = !o?.near || Math.hypot(s.c.x - o.near.x, s.c.z - o.near.z) < 22; s.update(dt, t, { scare: o?.scare, range: 0.9 }); } } };
+  return { all, update(dt, t, o) { for (const s of all) { s.m.visible = !o?.near || Math.hypot(s.c.x - o.near.x, s.c.z - o.near.z) < 22; s.update(dt, t, { scare: o?.scare, range: 0.9 }); } } };
 }
 
 /** Tortue verte : elle broute, elle remonte respirer, et personne ne se met entre elle et l'air. */
@@ -628,8 +629,7 @@ export class Whale {
 export class Swim {
   constructor(G, { lagoon, floor, wall, keep, top = 1.75 }) {
     Object.assign(this, { G, lagoon, floor: floor ?? ((x, z) => lagoon.read(x, z, 0)), wall, bounds: keep, top, p: V(0, -0.2, 0), v: V(0, 0, 0), yaw: 0, tilt: 0, air: 1, on: false, auto: false, kick: 0, calm: 1, dive: true, still: 0, roll: 0 });
-    this.eye = 0.35; this.reach = 3.5; this.shoulder = 0.45;
-    this.words = [['Nage facile', 'Le courant t’emmène. Regarde autour de toi.'], ['À toi de nager', '']];
+    this.eye = 0.35; this.dist = 3.6; this.free = true; this.camera = true; this.up_ = 0;
   }
 
   keysHud() {
@@ -638,11 +638,11 @@ export class Swim {
   }
 
   get under() { return this.p.y < -0.55; }
+  /** La caméra est dans l'eau, ou dehors. Jamais entre les deux. */
+  cam(pos) { pos.y = this.under ? Math.min(pos.y, -0.32) : Math.max(pos.y, 0.36); }
   place(x, y, z, yaw) { this.p.set(x, y, z); this.v.set(0, 0, 0); this.yaw = yaw; this.tilt = 0; this.pose(0); }
   start() { const { G } = this; this.on = true; G.ride = this; G.nell.want = 'swim'; G.yaw = this.yaw + Math.PI; G.pitch = -0.12; G.camD = undefined; }
-  stop() { this.on = false; this.G.ride = null; const n = this.G.nell; n.want = 'stand'; n.kick = 0; n.body.rotation.set(0, 0, 0); n.body.position.set(0, 0, 0); }
-  honk() {}
-
+  stop() { this.on = false; this.G.ride = null; const n = this.G.nell; n.want = 'stand'; n.kick = undefined; n.body.rotation.set(0, 0, 0); n.body.position.set(0, 0, 0); }
   step(dt) {
     const { G, p, v } = this;
     const K = G.keys;
@@ -678,7 +678,7 @@ export class Swim {
     this.wall?.(p, v);
     // l'air : deux minutes d'histoire tiennent dans un souffle
     const was = this.under;
-    if (this.under) this.air = Math.max(0, this.air - dt / (this.breath ?? 34) * (fast > 1 ? 1.3 : 1)); else this.air = Math.min(1, this.air + dt / 1.6);
+    if (this.under) { if (!G.busy) this.air = Math.max(0, this.air - dt / (this.breath ?? 34) * (fast > 1 ? 1.3 : 1)); } else this.air = Math.min(1, this.air + dt / 1.6);
     if (this.wasUnder !== was) { this.wasUnder = was; this.G.audio.fx(was ? 'plunge' : 'breathe'); this.flip?.(was); }
     const sp = v.length();
     this.speed = sp;
@@ -686,22 +686,131 @@ export class Swim {
     if (Math.hypot(v.x, v.z) > 0.2) this.yaw += wrap(Math.atan2(v.x, v.z) - this.yaw) * Math.min(1, dt * 5);
     this.tilt += ((sp > 0.25 ? Math.max(-1.2, Math.min(1.2, Math.atan2(v.y, Math.hypot(v.x, v.z) + 0.25))) : this.under ? 0.12 : 0.1) - this.tilt) * Math.min(1, dt * 3);
     this.kick += (Math.min(1, sp / 1.4) - this.kick) * Math.min(1, dt * 3);
-    this.dist = (this.dist ?? 0) + sp * dt;
-    if (sp > 0.6 && Math.floor(this.dist / 1.7) !== this.beat) { this.beat = Math.floor(this.dist / 1.7); G.audio.fx(this.under ? 'finkick' : 'paddle'); }
+    this.swum = (this.swum ?? 0) + sp * dt;
+    if (sp > 0.6 && Math.floor(this.swum / 1.7) !== this.beat) { this.beat = Math.floor(this.swum / 1.7); G.audio.fx(this.under ? 'finkick' : 'paddle'); }
     if (this.under && Math.random() < dt * 0.55) this.bubbles?.(this.G.nell.head());
     this.pose(dt);
   }
 
-  pose() {
+  pose(dt = 0) {
     const n = this.G.nell;
     const { p } = this;
     n.position.copy(p);
     n.yaw = n.root.rotation.y = this.yaw;
     n.speed = 0;
     n.kick = this.kick;
-    const a = Math.PI / 2 - this.tilt; // allongé, ventre vers le fond
+    this.up_ += ((this.sign ? 1 : 0) - this.up_) * Math.min(1, dt * 4);
+    if (this.on && n.want !== 'record') n.want = this.sign ?? 'swim';
+    const a = (Math.PI / 2 - this.tilt) * (1 - this.up_) + 0.16 * this.up_; // allongé, ventre vers le fond ; debout pour parler avec les mains
     n.body.rotation.x = a;
     n.body.position.set(0, -0.95 * Math.cos(a), -0.95 * Math.sin(a));
+  }
+}
+
+/** Un autre nageur : il va d'un point à l'autre, ou se tient debout dans l'eau pour parler avec les mains. */
+export class Diver {
+  constructor(G, h, floor) { Object.assign(this, { G, h, floor, p: V(0, -1, 0), yaw: 0, tilt: 0, v: 0, up: 0, sign: null }); h.kick = 0.3; h.solid = false; }
+  place(x, y, z, yaw) { this.p.set(x, y, z); this.yaw = yaw; this.v = 0; this.pose(); }
+  /** Rend vrai quand le point est atteint. */
+  go(q, dt, speed = 1.7) {
+    _p.copy(q).sub(this.p);
+    const d = _p.length();
+    this.v += ((d < 0.35 ? 0 : Math.min(speed, d * 1.2)) - this.v) * Math.min(1, dt * 2);
+    if (d > 0.05) this.p.addScaledVector(_p, (this.v * dt) / d);
+    const b = this.floor(this.p.x, this.p.z) + 0.6;
+    if (this.p.y < b) this.p.y += (b - this.p.y) * Math.min(1, dt * 6);
+    this.p.y = Math.min(-0.22, this.p.y);
+    if (this.v > 0.25) { this.yaw += wrap(Math.atan2(_p.x, _p.z) - this.yaw) * Math.min(1, dt * 3.5); this.tilt += (Math.atan2(_p.y, Math.hypot(_p.x, _p.z) + 0.3) - this.tilt) * Math.min(1, dt * 2.5); }
+    return d < 0.4;
+  }
+
+  face(q, dt) { this.yaw += wrap(Math.atan2(q.x - this.p.x, q.z - this.p.z) - this.yaw) * Math.min(1, dt * 4); }
+  update(dt) {
+    const stand = this.sign || this.v < 0.22;
+    this.up += ((stand ? 1 : 0) - this.up) * Math.min(1, dt * 2.6);
+    this.h.want = this.sign ?? (stand ? 'float' : 'swim');
+    this.h.kick += ((stand ? 0.35 : 0.3 + this.v * 0.4) - this.h.kick) * Math.min(1, dt * 3);
+    this.pose();
+  }
+
+  pose() {
+    const { h, p } = this;
+    const a = (Math.PI / 2 - this.tilt) * (1 - this.up) + 0.16 * this.up;
+    h.position.copy(p);
+    h.yaw = h.root.rotation.y = this.yaw;
+    h.speed = 0;
+    h.body.rotation.x = a;
+    h.body.position.set(0, -0.95 * Math.cos(a), -0.95 * Math.sin(a));
+  }
+}
+
+/** Les crevettes-pistolets, rendues visibles : une étincelle à chaque claquement. `life` : de 0 à 1. */
+export class Clicks {
+  constructor(root, spots, n = 60) {
+    this.spots = spots; this.n = n; this.i = 0; this.life = 1;
+    this.p = new Float32Array(n * 3).fill(-999);
+    this.a = new Float32Array(n);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(this.p, 3));
+    g.setAttribute('aA', new THREE.BufferAttribute(this.a, 1));
+    this.u = { uH: { value: 720 }, uC: { value: new THREE.Color('#fff3b0') } };
+    this.m = new THREE.Points(g, new THREE.ShaderMaterial({
+      uniforms: this.u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: 'attribute float aA; varying float vA; uniform float uH; void main(){ vA=aA; vec4 q=viewMatrix*vec4(position,1.); gl_PointSize=min(60.,(.1+aA*.16)*uH/-q.z); gl_Position=projectionMatrix*q; }',
+      fragmentShader: 'varying float vA; uniform vec3 uC; void main(){ vec2 q=gl_PointCoord-.5; float d=length(q)*2.; float a=smoothstep(1.,0.,d); float s=max(0.,1.-abs(q.x)*22.)*smoothstep(.5,.0,abs(q.y))+max(0.,1.-abs(q.y)*22.)*smoothstep(.5,.0,abs(q.x)); gl_FragColor=vec4(uC*(a*a*a*1.4+s*.8)*vA,1.); }',
+    }));
+    this.m.frustumCulled = false;
+    this.m.renderOrder = 3;
+    root.add(this.m);
+  }
+
+  /** Ce qui claque autour de `at` : rend la densité entendue, de 0 à 1. */
+  update(dt, at, R = 11) {
+    this.u.uH.value = innerHeight;
+    for (let i = 0; i < this.n; i++) this.a[i] *= Math.exp(-dt * 11);
+    let tries = Math.floor(dt * 260 * this.life + Math.random());
+    while (tries-- > 0) {
+      const s = this.spots[Math.floor(Math.random() * this.spots.length)];
+      if (!s || Math.hypot(s[0] - at.x, s[2] - at.z) > R) continue;
+      const j = this.i++ % this.n;
+      this.p.set([s[0] + (Math.random() - 0.5) * 0.5, s[1] + 0.12 + Math.random() * 0.35, s[2] + (Math.random() - 0.5) * 0.5], j * 3);
+      this.a[j] = 0.7 + Math.random() * 0.5;
+    }
+    this.m.geometry.attributes.position.needsUpdate = true;
+    this.m.geometry.attributes.aA.needsUpdate = true;
+  }
+}
+
+/** Combien ça vit, ici : 1 sur le récif, 0 au milieu du rond, un peu partout ailleurs. */
+export function alive(x, z) {
+  const near = smooth(34, 12, Math.hypot(x - ALIVE.x, (z - ALIVE.z) * 1.25));
+  return Math.max(0.12, near) * smooth(SCAR.r - 7, SCAR.r + 13, Math.hypot(x - SCAR.x, z - SCAR.z));
+}
+
+/** Un câble posé entre des points, qui s'allonge derrière le nageur. */
+export class Cable {
+  constructor(root, n = 90, color = '#f2a03a') {
+    this.max = n;
+    this.pts = [];
+    this.pos = new Float32Array(n * 2 * 3);
+    const idx = [];
+    for (let i = 0; i < n - 1; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+    this.g = new THREE.BufferGeometry();
+    this.g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
+    this.g.setIndex(idx);
+    this.m = new THREE.Mesh(this.g, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
+    this.m.frustumCulled = false;
+    root.add(this.m);
+  }
+
+  add(p) { if (this.pts.length < this.max - 1) this.pts.push(p.clone()); }
+  update(head, cam, w = 0.022) {
+    const l = head ? [...this.pts, head] : this.pts;
+    this.g.setDrawRange(0, Math.max(0, l.length - 1) * 6);
+    const s = V(0, 0, 0);
+    const d = V(0, 0, 0);
+    l.forEach((p, i) => { d.copy(l[Math.min(l.length - 1, i + 1)]).sub(l[Math.max(0, i - 1)]); s.copy(cam).sub(p).cross(d).normalize().multiplyScalar(w); this.pos.set([p.x + s.x, p.y + s.y, p.z + s.z, p.x - s.x, p.y - s.y, p.z - s.z], i * 6); });
+    this.g.attributes.position.needsUpdate = true;
   }
 }
 
@@ -722,7 +831,7 @@ export class Bubbles {
     root.add(this.m);
   }
   emit(q, n = 3) { for (let k = 0; k < n; k++) { const j = this.i++ % this.a.length; this.a[j] = { t: 0, x: Math.random() * 6 }; this.p.set([q.x + (Math.random() - 0.5) * 0.12, q.y + Math.random() * 0.1, q.z + (Math.random() - 0.5) * 0.12], j * 3); } }
-  update(dt, t) { this.a.forEach((b, j) => { if (b.t > 8) return; b.t += dt; const y = this.p[j * 3 + 1] + dt * 0.75; if (y > -0.03) { b.t = 9; this.p[j * 3 + 1] = -999; return; } this.p[j * 3 + 1] = y; this.p[j * 3] += Math.sin(t * 5 + b.x) * dt * 0.12; }); this.m.geometry.attributes.position.needsUpdate = true; }
+  update(dt, t) { this.a.forEach((b, j) => { if (b.t > 8) return; b.t += dt; const y = this.p[j * 3 + 1] + dt * (this.fall ? -0.32 : 0.75); if (y > -0.03) { b.t = 9; this.p[j * 3 + 1] = -999; return; } this.p[j * 3 + 1] = y; this.p[j * 3] += Math.sin(t * 5 + b.x) * dt * 0.12; }); this.m.geometry.attributes.position.needsUpdate = true; }
 }
 
 /** Le plancton : poussière le jour, étoiles la nuit, là où l'on bouge. */

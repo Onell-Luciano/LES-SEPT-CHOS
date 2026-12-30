@@ -30,7 +30,10 @@ export const PEOPLE = {
   toky: ['Toky', 'Guide dans les Tsingy. Il demande de bonnes chaussures, et pas trop de certitudes.'],
   mirana: ['Mirana', 'Apprentie guide, « presque prête » depuis trois ans. Elle connaît les câbles par leur prénom.'],
   vony: ['Vony', 'La mère de Toky. Elle a porté une station entière sur sa tête, en sifflant.'],
-  mamy: ['Mamy', 'Marin à Nosy Be. Il a un micro sous l’eau qui ne dit plus rien.'],
+  mamy: ['Mamy', 'Marin à Nosy Be. Il lit l’eau par la couleur, et il a changé onze piles avant de regarder dessous.'],
+  zaliha: ['Zaliha', 'Préside l’association du récif. Trois ans de poissons comptés, un plan de quatre bouées, et pas assez de chaises.'],
+  tiana: ['Tiana', 'Guide sous l’eau. Sur la plage, elle parle sans virgules. Dessous, elle est parfaitement claire.'],
+  rado: ['Rado', 'A vendu des groupes électrogènes toute sa vie. Son voilier s’appelle « Silence ». C’est sa femme qui a choisi.'],
   tojo: ['Tojo', 'Va à l’école par le port. C’est un détour.'],
 };
 export const CLUES = {
@@ -78,6 +81,11 @@ export const CLUES = {
   line287: 'Ligne 287 : un cœur, à sept mois, dans la pièce du fond à Tana. C’est le mien. Le signal ne m’a pas choisi. Je suis dans une liste.',
   vonyStory: 'Dera avait promis à Vony de revenir. Il est venu jusqu’à sa porte, et il n’a pas osé frapper.',
   nosy: 'Mamy, à Nosy Be, garde un micro posé sous l’eau par VATO. Un relais, pas une station. Depuis mars, il ne dit plus rien.',
+  circle7: 'Une ancre tient par un bout, et le reste tourne. En mars, une chaîne a dessiné un rond dans le corail, et coupé le fil du relais. C’est Mamy qui avait guidé le bateau.',
+  relay6: 'Le micro de Nosy Be est un relais secondaire : une oreille, une bouche, un fil. Il ne garde rien. Il passe à nouveau.',
+  live7: 'J’ai entendu Dera en direct, pas une bande. Il appelle la sixième station tous les soirs. Il fait froid là où il est. Il avait mis deux pulls.',
+  cut7: '« Si vous arrivez là-bas avant moi… [une baleine] …la réparez… » Il manque un mot, ou deux. Je ne sais pas lesquels.',
+  south7: 'Saholy descend dans le Sud, chez des gens qui gardent une vieille machine. Elle ne répond pas. Quand on demande si elle est cassée, ils regardent ailleurs.',
   deraPath: 'Dera est parti dans l’ouest, dans la mangrove, chez une femme qui s’appelle Fara.',
   voice: 'Une femme parle dans la station. Elle accepte qu’on garde sa voix, pas son nom.',
 };
@@ -92,9 +100,15 @@ export const SOUNDS = {
   giants: ['Le vent dans le géant creux', 'Menabe. Le relais ne garde rien : il laisse passer'],
   slack: ['L’étale', 'Quelque part dans l’ouest. L’eau, quand elle ne va nulle part'],
   answer: ['La réponse de la pierre', 'Tsingy. Elle parle la première, il faut la laisser finir'],
+  reef7: ['Le récif qui parle', 'Nosy Be. L’association demande qu’on ne note pas où'],
   whistle: ['Le sifflement de Vony', 'Numéro un du registre. Rendu à Vony, puis partagé avec son accord'],
 };
 export const SPECIES = {
+  crevette: ['Crevette-pistolet', 'Grande comme un ongle. Elle referme sa grosse pince si vite qu’une bulle éclate. Des milliers ensemble, cela fait le bruit d’une poêle. C’est l’une des voix d’un récif en bonne santé.'],
+  clown: ['Poisson-clown de Madagascar', 'Noir et jaune, avec deux bandes blanches. Il ne vit qu’à Madagascar et aux Comores, dans les bras d’une anémone, et il la défend contre des gens cent fois plus grands que lui.'],
+  perroquet: ['Poisson-perroquet', 'Il croque le corail mort et les algues avec un bec, garde ce qui est bon, et rejette le reste en sable fin.'],
+  tortue: ['Tortue verte', 'Elle broute les herbiers et remonte respirer toutes les quelques minutes. On reste sur le côté, à plusieurs mètres, et jamais au-dessus d’elle.'],
+  baleine: ['Baleine à bosse', 'Elle vient des mers froides pour mettre au monde ses petits au large de Nosy Be, surtout de juillet à octobre. Le chant des mâles s’entend à des dizaines de kilomètres.'],
   sifaka: ['Sifaka de Decken', 'Un lémurien blanc crème à la face noire. Il saute de lame en lame, pieds nus. En danger critique d’extinction. Les bébés voyagent accrochés à leur mère.'],
   roussette: ['Roussette de Madagascar', 'Une chauve-souris qui mange des fruits et dort dans les grottes. Dans le noir, elle s’oriente en claquant la langue et en écoutant l’écho.'],
   baobab: ['Renala, le baobab de Grandidier', 'Il ne pousse qu’à Madagascar, dans l’ouest. Vingt-cinq à trente mètres, un tronc lisse qui garde l’eau. Son nom veut dire « mère de la forêt ». Il perd ses feuilles à la saison sèche.'],

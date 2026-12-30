@@ -26,6 +26,14 @@ export const POSES = {
   bend: { spine: 0.95, armRx: -1.0, armLx: -0.8, legLx: -0.25, shinL: 0.4, neck: -0.2, y: -0.06 },
   tree: { armRx: -1.35, armRz: -0.25, foreR: -0.12, armLz: 0.1, foreL: -0.25, spine: 0.05 },
   hug: { spine: 0.12, armLx: -1.35, armRx: -1.35, armLz: -0.3, armRz: 0.3, foreL: -0.5, foreR: -0.5 },
+  swim: { neck: -0.72, armLz: 0.22, armRz: -0.22, foreL: -0.18, foreR: -0.18 },
+  float: { neck: -0.1, armLx: -0.5, armRx: -0.5, armLz: 0.75, armRz: -0.75, foreL: -0.55, foreR: -0.55, legLx: -0.3, shinL: 0.5, legRx: 0.12, shinR: 0.35 },
+  sOk: { neck: -0.1, armRx: -1.5, armRz: -0.12, foreR: -1.15, armLx: -0.4, armLz: 0.7, foreL: -0.5, legLx: -0.3, shinL: 0.5, legRx: 0.12, shinR: 0.35 },
+  sLook: { neck: -0.1, armRx: -1.35, armRz: 0.3, foreR: -1.75, armLx: -0.4, armLz: 0.7, foreL: -0.5, legLx: -0.3, shinL: 0.5, legRx: 0.12, shinR: 0.35 },
+  sSlow: { neck: -0.1, armRx: -1.3, armRz: -0.2, foreR: -0.2, armLx: -0.4, armLz: 0.7, foreL: -0.5, legLx: -0.3, shinL: 0.5, legRx: 0.12, shinR: 0.35 },
+  sUp: { neck: -0.1, armRx: -2.1, armRz: -0.2, foreR: -0.75, armLx: -0.4, armLz: 0.7, foreL: -0.5, legLx: -0.3, shinL: 0.5, legRx: 0.12, shinR: 0.35 },
+  point: { armRx: -1.5, armRz: -0.15, foreR: -0.08, armLz: 0.1 },
+  hoist: { spine: -0.12, armLx: -2.2, armRx: -2.5, armLz: -0.12, armRz: 0.12, foreL: -0.5, foreR: -0.35, legLx: -0.3, shinL: 0.35, y: -0.04 },
   wave: { armRx: -2.4, armRz: -0.5, foreR: -0.5, armLz: 0.1 },
 };
 const JOINTS = ['y', 'spine', 'neck', 'neckY', 'armLx', 'armLz', 'armRx', 'armRz', 'foreL', 'foreR', 'legLx', 'legRx', 'shinL', 'shinR'];
@@ -120,6 +128,7 @@ export class Human {
     }
     k.add(...ball(0.026, new THREE.Color(skin).lerp(new THREE.Color('#8a2f2a'), 0.42), 0, 0.068, 0.097, [1.15, 0.28, 0.5]));
     this.hairdo(k, o);
+    if (o.mask) k.box(0.185, 0.092, 0.05, o.mask, 0, 0.098, 0.112).box(0.155, 0.066, 0.02, '#bfe6ee', 0, 0.111, 0.134).add(new THREE.TorusGeometry(0.122, 0.012, 5, 20), '#22262c', { p: [0, 0.142, 0.002], r: [Math.PI / 2, 0, 0] }).cyl(0.014, 0.014, 0.34, o.mask, 0.128, 0.08, 0.03, { seg: 7, r: [-0.15, 0, 0] }).cyl(0.017, 0.017, 0.06, '#d8412c', 0.128, 0.41, 0.0, { seg: 7, r: [-0.15, 0, 0] });
     this.put(k, neck);
     // paupières : un battement de temps en temps, fermées pendant le sommeil
     const lid = new THREE.Color(skin).multiplyScalar(0.86);
@@ -146,7 +155,8 @@ export class Human {
       this.put(k, leg);
       const shin = this.joint(leg, 0, -0.4, 0);
       k.add(caps(0.052 * w, 0.27), o.dress || bare ? skin : o.bottom, { p: [0, -0.18, 0] });
-      k.add(...ball(0.066, o.shoes, 0, -0.405, 0.045, [0.78, 0.62, 1.75]));
+      if (o.fins) k.add(...ball(0.05, '#22262c', 0, -0.42, 0.01, [0.85, 1.5, 0.75])).box(0.17, 0.5, 0.016, o.fins, 0, -0.96, 0.02, { r: [0.12, 0, 0] });
+      else k.add(...ball(0.066, o.shoes, 0, -0.405, 0.045, [0.78, 0.62, 1.75]));
       this.put(k, shin);
       return { leg, shin };
     });
@@ -283,5 +293,12 @@ export class Human {
     b.leg.rotation.x = p.legRx - s * amp;
     a.shin.rotation.x = p.shinL + Math.max(0, c) * amp * 1.15;
     b.shin.rotation.x = p.shinR + Math.max(0, -c) * amp * 1.15;
+    if (this.kick !== undefined) { // palmer : depuis la hanche, sans se presser
+      const f = Math.sin(this.t * 5.2);
+      const e = 0.08 + this.kick * 0.3;
+      a.leg.rotation.x += f * e; b.leg.rotation.x -= f * e;
+      a.shin.rotation.x += Math.max(0, Math.cos(this.t * 5.2 + 0.5)) * e * 0.9; b.shin.rotation.x += Math.max(0, -Math.cos(this.t * 5.2 + 0.5)) * e * 0.9;
+      if (this.glide) { R.arm.rotation.z += this.glide; L.arm.rotation.z -= this.glide; }
+    }
   }
 }

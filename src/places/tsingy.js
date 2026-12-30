@@ -39,19 +39,19 @@ function stage(G, sky, seed) {
 const boulderGeo = (r) => { const g = new THREE.IcosahedronGeometry(1, 1); const p = g.attributes.position; const c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)]; const k = 0.78 + noise(x * 2.3 + 5, y * 2.3 + z * 1.7) * 0.42; p.setXYZ(i, x * k, y * k * 0.85, z * k); const s = 0.34 + (y + 1) * 0.12; c.set([s, s * 1.01, s * 0.98], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.computeVertexNormals(); void r; return g; };
 const boulders = (root, mat, r, list) => root.add(instances(boulderGeo(r), mat, list.map(([x, y, z, s]) => ({ p: [x, y, z], ry: r() * 6, s: [s * r.range(0.8, 1.2), s * r.range(0.7, 1), s * r.range(0.8, 1.2)] })), { cast: true, receive: true }));
 
-const tools = (G, P) => ({
+export const tools = (G, P) => ({
   above: (h, y = 1.35) => h.position.clone().add(V(0, h.want === 'sit' ? y - 0.35 : y * h.o.height, 0)),
   gone: (...ids) => { P.spots = P.spots.filter((s) => !ids.includes(s.id)); },
   look(id, pos, label, r = 2.6, fn) { P.spots.push({ id, pos, label, r, run: async () => { G.nell.face(pos); G.nell.lookAt = pos; await G.wait(0.2); fn?.(); G.think(id); P.spots = P.spots.filter((s) => s.id !== id); await G.wait(0.5); G.nell.lookAt = null; } }); },
   once(id, pos, label, r = 3) { return G.ask(new Promise((x) => { P.spots.push({ id, pos, label, r, run: async () => { P.spots = P.spots.filter((s) => s.id !== id); x(); } }); })); },
   place(h, x, z, yaw, want = 'stand') { h.position.set(x, P.ground(x, z), z); h.yaw = h.root.rotation.y = yaw; h.want = want; h.root.visible = true; h.speed = 0; },
 });
-const card = async (G, title, text, sec = 6) => { G.ui.card(`<h2>${title}</h2><p>${text}</p>`, 'place'); await G.wait(sec); G.ui.card(''); };
+export const card = async (G, title, text, sec = 6) => { G.ui.card(`<h2>${title}</h2><p>${text}</p>`, 'place'); await G.wait(sec); G.ui.card(''); };
 const start = (G, P, amb, harness) => { G.withBag = true; G.withHarness = harness; G.dress(); G.audio.ambience(amb); Object.assign(G.actors, { Toky: P.toky, Mirana: P.mirana, ...(P.vony ? { Vony: P.vony } : {}) }); };
-const tapper = (G) => { let held = true; return () => { const now = G.act('use') || G.keys.has('Space'); const hit = now && !held; held = now; return hit; }; };
-const ease = (G, sec, fn) => { let t = 0; return G.until((dt) => { t = Math.min(1, t + dt / sec); fn(smooth(0, 1, t)); return t >= 1; }); };
-const bg = (p) => { p.catch(() => {}); };
-const after = (P, t, fn) => P.later.push({ t, fn });
+export const tapper = (G) => { let held = true; return () => { const now = G.act('use') || G.keys.has('Space'); const hit = now && !held; held = now; return hit; }; };
+export const ease = (G, sec, fn) => { let t = 0; return G.until((dt) => { t = Math.min(1, t + dt / sec); fn(smooth(0, 1, t)); return t >= 1; }); };
+export const bg = (p) => { p.catch(() => {}); };
+export const after = (P, t, fn) => P.later.push({ t, fn });
 const say = (P, text, sub, pos, o) => P.words.push(new EchoWord(P.root, text, sub, pos, o));
 
 /** Deux qui marchent derrière, assez loin pour ne pas boucher la vue. */
@@ -86,7 +86,7 @@ function follow(G, P, list) {
 }
 
 /** Choisir parmi des choses posées dans le monde : chiffres, flèches et E, ou la souris et un clic. */
-function chooser(G, P, spots, hit) {
+export function chooser(G, P, spots, hit) {
   const tags = spots.map((pos, i) => {
     const c = document.createElement('canvas'); c.width = c.height = 96;
     const x = c.getContext('2d');
@@ -1297,10 +1297,10 @@ export const reply = {
     ui.recap(state.decisions, 'Elle parle la première. Laisse-la finir.');
     G.unlock();
     await G.wait(1);
-    const i = await G.ask(ui.choose([{ text: 'Relire mon carnet' }, { text: 'Revenir au menu' }]));
-    if (i === 0) { ui.card(''); await G.ask(ui.notebook(state, 'choix')); }
+    const i = await G.ask(ui.choose([{ text: 'Partir pour Nosy Be (chapitre 7)' }, { text: 'Relire mon carnet' }, { text: 'Revenir au menu' }]));
+    if (i === 1) { ui.card(''); await G.ask(ui.notebook(state, 'choix')); }
     await G.fade(1, 1.4);
-    return null;
+    return i === 0 ? 'cove' : null;
   },
 };
 
