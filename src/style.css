@@ -76,7 +76,7 @@ p { margin: 0; }
 
 #caps { position: absolute; right: 28px; bottom: 74px; display: grid; justify-items: end; gap: 0.25em; font-size: calc(1em * var(--sub)); }
 #caps p { padding: 0.12em 0.6em; background: rgb(14 20 18 / 0.72); border-radius: 0.35em; font-style: italic; animation: rise 0.35s; transition: opacity 0.5s; }
-.cine #caps { bottom: auto; top: 11.5vh; }
+.cine #caps { bottom: auto; top: 11.5vh; right: auto; left: 28px; justify-items: start; }
 .out { opacity: 0 !important; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 

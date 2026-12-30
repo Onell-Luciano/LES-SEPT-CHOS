@@ -441,6 +441,7 @@ export const dust = {
     await G.wait(4.6);
     audio.music('wonder', [0.2, 20]);
     await card(G, 'L’allée des géants', 'Ils étaient là depuis le début', 5);
+    await G.wait(0.9);
     cart.stop();
     const [x, z] = [cart.x, cart.z];
     [[nell, 2.6, 1.2], [P.ravo, 4.3, 0.6], [P.saholy, 3.2, 2.9]].forEach(([h, a, b]) => { h.position.set(x + a, groundAt(x + a, z + b), z + b); h.want = 'stand'; });
@@ -556,8 +557,9 @@ async function remember(G, P, i, { E, L }) {
   ui.caption('Le fil rouge file entre les arbres');
   await G.wait(5.2);
   G.sky.blend('gold', 2.2);
-  await ease(G, 2.2, (k) => { past.show(1 - k); if (k > 0.5 && gone) { gone = false; audio.ambience('menabe'); now.forEach((o) => { o.visible = true; }); P.threads.forEach((t) => { t.m.visible = true; }); } });
+  await ease(G, 2.2, (k) => { past.show(1 - k); if (k > 0.5 && gone) { gone = false; G.nell.root.visible = true; audio.ambience('menabe'); now.forEach((o) => { o.visible = true; }); P.threads.forEach((t) => { t.m.visible = true; }); } });
   past.show(0);
+  G.nell.root.visible = true;
   G.cine(false);
 }
 
@@ -594,6 +596,7 @@ async function pullThread(G, P, i, { once }) {
     const long = far >= 13;
     let text = ok ? `Oui, par là. Encore ${Math.ceil(13 - far)} m` : 'Pas dans cette direction';
     if (long && ok) text = 'Plante le piquet ici';
+    else if (far < 4) text = 'Éloigne-toi de l’arbre';
     else if (!ok && (G.opt.puzzle || G.hinted > 0) && far > 3.5) text = Math.abs(e) > 100 ? 'De l’autre côté de l’arbre' : e > 0 ? 'Plus à droite' : 'Plus à gauche';
     ui.ring({ v: Math.min(1, far / 13), lo: 0.98, hi: 1.02, state: long && ok ? 'go' : '', text });
     if (t > 16 && !marked && G.opt.puzzle) { marked = true; G.goal_.pos = V(tx + d.x * 15, 1.8, tz + d.z * 15); }
@@ -721,7 +724,7 @@ export const giants = {
     await G.fade(0, 0.8);
     await G.wait(0.8);
     audio.fx('develop');
-    await ease(G, 5.4, (k) => P.threads.forEach((t, i) => { t.set(P.marks[i], P.pegs[i].clone().lerp(end, k)); t.m.scale.x = t.m.scale.z = 1 + k * 4.5; }));
+    await ease(G, 5.4, (k) => P.threads.forEach((t, i) => { t.set(P.marks[i], P.pegs[i].clone().lerp(end, k)); t.m.scale.x = t.m.scale.z = 1.6 + k * 6; }));
     ui.caption('Trois fils, un seul point');
     await G.wait(3);
     await G.fade(1, 0.6);
@@ -871,12 +874,15 @@ export const hollow = {
     audio.trunk(0);
     audio.ambience('ember');
     const t = P.trees.find((q) => q.x < 0 && q.z < -38 && q.z > -46);
-    const tip = t.tips.reduce((a, b) => (b.x > a.x ? b : a));
+    const leafy = t.tips.filter((a) => !t.bare.includes(a));
+    const room = (a) => Math.min(...leafy.map((b) => a.distanceTo(b)), 2.6) + (a.x - t.x) * 0.16; // une branche nue, côté allée
+    const tip = t.bare.reduce((a, b) => (room(b) > room(a) ? b : a));
+    P.gust = 0;
     const fl = new DuskFlower();
     fl.root.position.copy(tip).add(V(0.06, 0.12, 0));
     fl.root.rotation.set(0.5, 0.4, -0.55);
     P.root.add(fl.root);
-    const moon = new THREE.PointLight('#cfe0ff', 5, 5, 1.6);
+    const moon = new THREE.PointLight('#ffeed6', 7, 5, 1.6);
     moon.position.copy(tip).add(V(1.1, 0.9, 1.2));
     P.root.add(moon);
     const bug = hawkmoth();
@@ -1047,7 +1053,10 @@ export const shoots = {
     G.yaw = nell.root.rotation.y + Math.PI;
     G.cine(false);
     ui.fade(0, 0.8);
+    const cast = { ...G.actors }; // on ne parle qu'à celui qui répond
+    G.actors = { [lead === P.ravo ? 'Ravo' : 'Fano']: lead };
     await G.say('helpers');
+    G.actors = cast;
 
     // --- la forêt ne revient que si on ne bouge plus
     const mine = shared ? 2 : 3;
@@ -1075,12 +1084,23 @@ export const shoots = {
     const open = () => HOLES.map((_, i) => i).filter((i) => !planted.includes(i) && !P.taken?.includes(i));
     P.taken = [];
     // les autres plantent en même temps
-    mates.slice(0, total - mine).forEach((h, n) => {
-      const i = [5, 3, 4, 1][n];
-      const [x, z] = HOLES[i];
-      P.taken.push(i);
+    const theirs = [5, 3, 4, 1].slice(0, total - mine);
+    P.taken.push(...theirs);
+    mates.forEach((h, n) => {
       h.solid = false;
-      G.walk(h, [[x + 0.85, z + 0.6]], { speed: 1.5 }).then(async () => { h.face(halo[i].position); h.want = 'crouch'; await G.wait(5 + n * 2.6); audio.fx('dig'); await plantAt(i); h.want = 'stand'; h.face(nell.position); }).catch(() => {});
+      (async () => {
+        for (const i of theirs.filter((_, j) => j % mates.length === n)) {
+          const [x, z] = HOLES[i];
+          await G.walk(h, [[x + 0.85, z + 0.6]], { speed: 1.5 });
+          h.face(halo[i].position);
+          h.want = 'crouch';
+          await G.wait(5 + n * 2.6);
+          audio.fx('dig');
+          await plantAt(i);
+          h.want = 'stand';
+          h.face(nell.position);
+        }
+      })().catch(() => {});
     });
     for (let n = 0; n < mine; n++) {
       G.goal(`Planter un jeune renala (${n + 1} sur ${mine})`, 'Va vers un cercle au sol, puis tasse la terre sans l’écraser.', () => { const i = open().sort((a, b) => halo[a].position.distanceTo(nell.position) - halo[b].position.distanceTo(nell.position))[0]; return i === undefined ? null : halo[i].position.clone().setY(halo[i].position.y + 1.3); });
@@ -1145,8 +1165,8 @@ export const shoots = {
     if (!closed5(state)) { // Saholy ne demande plus à personne de se pousser
       nell.scripted = true;
       [nell, P.joela, ...back].forEach((h, i) => { place(h, -12.4 + ((i % 4) - 1.5) * 0.86, -13.4 - Math.floor(i / 4) * 0.9, 0.35, i === 0 ? 'stand' : ['stand', 'wave', 'stand'][i % 3]); });
-      place(P.saholy, -10.8, -8.8, -2.8, 'camera');
-      G.shot(V(-10.2, 1.5, -8.2), V(-12.6, 2, -14.4), { to: V(-10.4, 1.5, -8.6), time: 5, fov: 46 });
+      place(P.saholy, -12.2, -9.2, -3, 'camera');
+      G.shot(V(-9.3, 1.75, -6.6), V(-12, 1.5, -13), { to: V(-9.6, 1.7, -7.1), time: 5, fov: 46 });
       await G.wait(2.6);
       audio.fx('shutter');
       ui.flash();

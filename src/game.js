@@ -82,6 +82,7 @@ export class Game {
       this.composer.addPass(new OutputPass());
     }
     this.post = post;
+    this.sky.flat = !post;
     if (this.composer) { this.bloom.enabled = this.level.post && this.opt.effects > 0; this.bloom.strength = 0.4 * this.opt.effects; this.after.enabled = this.opt.blur; }
     this.resize();
   }

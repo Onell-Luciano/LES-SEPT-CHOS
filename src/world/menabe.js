@@ -54,7 +54,7 @@ export function redEarth(root, { green = 0, worn = 0 } = {}) {
     const a = j * W + i;
     const mx = (P[a * 3] + P[(a + 1) * 3]) / 2;
     const mz = (P[a * 3 + 2] + P[(a + W) * 3 + 2]) / 2;
-    if (inPond(mx, mz) < 0.86) continue;
+    if (inPond(mx, mz) < 0.55) continue; // le bord exact est découpé au pixel près
     idx.push(a, a + W, a + 1, a + 1, a + W, a + W + 1);
   }
   const g = new THREE.BufferGeometry();
@@ -71,6 +71,7 @@ export function redEarth(root, { green = 0, worn = 0 } = {}) {
       float h5(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5); }
       float n5(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h5(i),h5(i+vec2(1,0)),f.x),mix(h5(i+vec2(0,1)),h5(i+vec2(1,1)),f.x),f.y); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 q5=(vW.xz-vec2(${POND.x}.,${POND.z}.))/vec2(${POND.a}.,${POND.b.toFixed(1)}); if(length(q5)+(n5(vW.xz*.9)-.5)*.14<.94) discard;
         float w5=n5(vW.xz*.55)*.6+n5(vW.xz*2.1)*.4;
         float r5=abs(vR+(w5-.5)*.7);
         float lane=1.-smoothstep(1.5,2.7,r5);
@@ -80,7 +81,8 @@ export function redEarth(root, { green = 0, worn = 0 } = {}) {
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.32,.17)*(.9+.2*w5),lane*.6);
         diffuseColor.rgb*=1.-rut*.2;
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.56,.34),sand*.45);
-        diffuseColor.rgb*=.93+.12*n5(vW.xz*11.);`);
+        diffuseColor.rgb*=.93+.12*n5(vW.xz*11.);
+        diffuseColor.rgb*=.62+.38*smoothstep(.96,1.16,length(q5));`);
   };
   const mesh = new THREE.Mesh(g, m);
   mesh.receiveShadow = true;
@@ -126,6 +128,26 @@ function limb(points, r0, r1, seg = 7, rad = 6) {
   return g;
 }
 
+/** L'écorce : lisse, un peu rose, avec de grands plis couchés et des taches de lichen. */
+const bark = () => {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vB; varying vec3 vO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvB=position; vO=(instanceMatrix*vec4(0.,0.,0.,1.)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vB; varying vec3 vO;
+      float hb(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5); }
+      float nb(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hb(i),hb(i+vec2(1,0)),f.x),mix(hb(i+vec2(0,1)),hb(i+vec2(1,1)),f.x),f.y); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float ab=atan(vB.z,vB.x); vec2 pb=vec2(cos(ab),sin(ab))*2.+vO.xz;
+        float fb=nb(vec2(dot(pb,vec2(1.7,1.3)),vB.y*2.6))*.6+nb(vec2(dot(pb,vec2(3.1,-2.7)),vB.y*7.))*.4;
+        float lb=nb(vec2(dot(pb,vec2(1.1,.7)),vB.y*.9))*.6+nb(vec2(dot(pb,vec2(2.9,-1.9)),vB.y*2.4))*.4;
+        diffuseColor.rgb*=.8+.34*fb;
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.70,.62),smoothstep(.58,.8,lb)*.24);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.44,.22,.15),smoothstep(1.7,.1,vB.y+fb*.7)*.5);`);
+  };
+  return m;
+};
+
 const PROFILE = [[1.86, -0.4], [1.72, 0.2], [1.58, 1], [1.5, 2.2], [1.47, 4], [1.5, 6], [1.46, 8.4], [1.36, 10.6], [1.18, 12.2], [0.86, 13.3], [0.3, 13.9], [0.01, 14]];
 export const trunkR = (y) => { for (let i = 1; i < PROFILE.length; i++) if (y < PROFILE[i][1]) { const [[a, u], [b, v]] = [PROFILE[i - 1], PROFILE[i]]; return a + ((b - a) * (y - u)) / (v - u); } return 0.1; };
 
@@ -142,7 +164,7 @@ function giant(r) {
     p.setXYZ(i, x * f + Math.sin(y * 0.16 + ph[0]) * 0.02 * y, y, z * f);
   }
   g.computeVertexNormals();
-  k.add(g, '#8f6f62', { tint: '#c0a08d', ao: 0.12 });
+  k.add(g, '#9a7c73', { tint: '#cdb1a3', ao: 0.1 });
   const tips = [];
   const n = 9;
   for (let i = 0; i < n; i++) {
@@ -170,6 +192,7 @@ function giant(r) {
 /** Tous les géants d'une liste { x, z, s, ry }. `leaf` : 0 en saison sèche, 1 après la pluie. */
 export function giants(root, list, r, { leaf = 0, mirror = null } = {}) {
   const kinds = [0, 1, 2].map(() => giant(r));
+  const skin = bark();
   const tufts = [];
   const groups = kinds.map(() => []);
   const tones = ['#ffffff', '#f3e2da', '#ffeadf', '#e9dcd8'].map((c) => new THREE.Color(c));
@@ -179,14 +202,15 @@ export function giants(root, list, r, { leaf = 0, mirror = null } = {}) {
     groups[t.kind].push({ p: [t.x, t.y, t.z], ry: t.ry, s: t.s, color: tones[i % 4] });
     const [c, s] = [Math.cos(t.ry), Math.sin(t.ry)];
     t.tips = [];
+    t.bare = [];
     for (const [j, [a, b, d]] of kinds[t.kind].tips.entries()) {
       t.tips.push(v3(t.x + (a * c + d * s) * t.s, t.y + b * t.s, t.z + (-a * s + d * c) * t.s));
-      if (!leaf && (j * 7 + i) % 5 > 2) continue;
+      if (!leaf && (j * 7 + i) % 5 > 2) { t.bare.push(t.tips.at(-1)); continue; }
       tufts.push({ p: [t.x + (a * c + d * s) * t.s, t.y + (b + 0.1) * t.s, t.z + (-a * s + d * c) * t.s], ry: j, s: (leaf ? r.range(0.95, 1.35) : r.range(0.45, 0.75)) * t.s, near: mirror?.(t) });
     }
   });
-  groups.forEach((g, i) => g.length && root.add(instances(kinds[i].geo, MAT.solid, g, { cast: true, receive: true })));
-  const crown = leafCluster(r, { count: leaf ? 34 : 22, size: 0.34, rx: 1.05, ry: 0.42, rz: 1.05, ...(leaf ? { dark: '#2f5f2c', light: '#9cc254' } : { dark: '#6a6a36', light: '#b9a862' }) });
+  groups.forEach((g, i) => g.length && root.add(instances(kinds[i].geo, skin, g, { cast: true, receive: true })));
+  const crown = leafCluster(r, { count: leaf ? 24 : 20, size: leaf ? 0.42 : 0.34, rx: 1.05, ry: 0.42, rz: 1.05, ...(leaf ? { dark: '#2f5f2c', light: '#9cc254' } : { dark: '#6a6a36', light: '#b9a862' }) });
   root.add(instances(crown, MAT.leaf, tufts, { cast: true }));
   if (mirror) { // les géants dans la mare, la tête en bas
     const m = new THREE.Group();
@@ -206,8 +230,19 @@ export function scar(k, t, toward) {
   const a = Math.atan2(toward[0] - t.x, toward[1] - t.z);
   const R = trunkR(1.7) * t.s * 1.035;
   k.at(t.x, groundAt(t.x, t.z), t.z, a);
-  k.add(new THREE.CylinderGeometry(R, R * 1.03, 1.75, 10, 1, true, -0.62, 1.24), '#d3ab94', { p: [0, 1.75, 0], tint: '#e2c0a9' });
-  LINES.forEach((h, i) => { const q = (i - 3) * 0.155; k.box(0.085, h, 0.07, '#54332a', Math.sin(q) * (R + 0.01), 1.75 - h / 2, Math.cos(q) * (R + 0.01), { r: [0, q, 0] }); });
+  const N = 18; // le bois à nu : un ovale déchiré, dont le bord rentre sous l'écorce
+  const patch = new THREE.PlaneGeometry(1, 1, N, 8);
+  const q = patch.attributes.position;
+  for (let i = 0; i < q.count; i++) {
+    const [u, v] = [q.getX(i) * 2, q.getY(i) * 2];
+    const h = 1.02 * Math.sqrt(Math.max(0, 1 - Math.abs(u) ** 2.6)) * (1 + 0.05 * Math.sin(u * 9 + t.x) + 0.03 * Math.sin(u * 23));
+    const edge = Math.max(Math.abs(u) ** 6, Math.abs(v) ** 8);
+    const rad = R * (1.006 - 0.05 * edge);
+    q.setXYZ(i, Math.sin(u * 0.64) * rad, v * h, Math.cos(u * 0.64) * rad);
+  }
+  patch.computeVertexNormals();
+  k.add(patch, '#b08570', { p: [0, 1.76, 0], tint: '#c79f8a' });
+  LINES.forEach((h, i) => { const w = (i - 3) * 0.155; k.box(0.085, h * 1.15, 0.05, '#4d2c22', Math.sin(w) * (R - 0.012), 1.76 - h * 0.575, Math.cos(w) * (R - 0.012), { r: [0, w, 0], tint: '#6b4030' }); });
   k.at();
   return v3(t.x + Math.sin(a) * (R + 0.06), groundAt(t.x, t.z) + 1.75, t.z + Math.cos(a) * (R + 0.06));
 }
@@ -224,7 +259,9 @@ export function hollowGiant(root, x, z, planks) {
     p.setX(i, p.getX(i) * f); p.setZ(i, p.getZ(i) * f);
   }
   wall.computeVertexNormals();
-  k.add(wall, '#7c6257', { p: [0, 1.7, 0], tint: '#b39a89' });
+  const skin = bark();
+  skin.side = THREE.DoubleSide;
+  root.add(instances(new Kit().add(wall, '#8f7268', { p: [0, 1.7, 0], tint: '#c2a698' }).geometry(), skin, [{ p: [x, groundAt(x, z), z] }], { cast: true, receive: true }));
   const inner = wall.clone().scale(0.86, 1, 0.86);
   k.add(inner, '#2a1a14', { p: [0, 1.68, 0], tint: '#6a4a3a' });
   const holes = new Kit().at(x, groundAt(x, z), z);
@@ -550,8 +587,8 @@ export class Dust {
 
 /** Le vent, rendu visible : de fins traits de poussière qui filent tous du même côté. */
 export class Streaks {
-  constructor(root, n = 90) {
-    this.a = Array.from({ length: n }, () => ({ x: Math.random() * 26 - 13, y: 0.15 + Math.random() ** 1.6 * 2.6, z: Math.random() * 26 - 13, v: 3.4 + Math.random() * 3, l: 0.35 + Math.random() * 0.9 }));
+  constructor(root, n = 170) {
+    this.a = Array.from({ length: n }, () => ({ x: Math.random() * 26 - 13, y: 0.15 + Math.random() ** 1.6 * 2.6, z: Math.random() * 26 - 13, v: 3.4 + Math.random() * 3, l: 0.5 + Math.random() * 1.3 }));
     this.g = new THREE.BufferGeometry();
     this.g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 6), 3));
     this.mat = new THREE.LineBasicMaterial({ color: '#ffe2b4', transparent: true, opacity: 0, depthWrite: false });
@@ -561,7 +598,7 @@ export class Streaks {
   }
 
   update(dt, t, at, v, [dx, dz] = [1, 0]) {
-    this.mat.opacity += (v * 0.6 - this.mat.opacity) * Math.min(1, dt * 2);
+    this.mat.opacity += (Math.min(1, v * 1.15) - this.mat.opacity) * Math.min(1, dt * 2);
     const p = this.g.attributes.position;
     const wrap13 = (q) => ((((q + 13) % 26) + 26) % 26) - 13;
     this.a.forEach((s, i) => {
@@ -684,7 +721,7 @@ export class DuskFlower {
   }
 
   open(k) {
-    this.petals.forEach(([t, kind], i) => { const q = smooth(0, 1, Math.min(1, Math.max(0, k * 1.35 - (i % 5) * 0.06))); t.rotation.x = -0.16 + q * (kind === 'petal' ? 2.15 : 2.6); });
+    this.petals.forEach(([t, kind], i) => { const q = smooth(0, 1, Math.min(1, Math.max(0, k * 1.35 - (i % 5) * 0.06))); t.rotation.x = -0.16 + q * (kind === 'petal' ? 1.72 : 2.5); });
     this.brush.scale.set(0.16 + 0.84 * k, 0.75 + 0.25 * k, 0.16 + 0.84 * k);
     this.brush.visible = k > 0.03;
   }
@@ -731,7 +768,11 @@ export function campfire(root, x, z) {
   for (let i = 0; i < 9; i++) { const a = i * 0.7; k.ball(0.13, '#6a5a50', Math.cos(a) * 0.55, 0.05, Math.sin(a) * 0.55, { s: [1, 0.7, 1], seg: 7, seg2: 5 }); }
   for (let i = 0; i < 5; i++) k.cyl(0.05, 0.06, 0.9, '#3a261c', 0, 0, 0, { p: [0, 0.16, 0], r: [1.35, i * 1.26, 0], seg: 6 });
   root.add(k.build());
-  const flames = Array.from({ length: 6 }, (_, i) => { const m = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.7, 7), new THREE.MeshBasicMaterial({ color: ['#ff7a2a', '#ffb648', '#ffd98a'][i % 3], transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); m.position.set(x + Math.cos(i * 1.05) * 0.14, y + 0.4, z + Math.sin(i * 1.05) * 0.14); root.add(m); return m; });
+  const flames = Array.from({ length: 16 }, (_, i) => { // des langues de feu : elles naissent larges, montent, et s'effilent
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot(), color: ['#ff6a1c', '#ff9a34', '#ffc86a', '#ff7f28'][i % 4], transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    root.add(m);
+    return m;
+  });
   const light = new THREE.PointLight('#ff9a4a', 30, 16, 1.5);
   light.position.set(x, y + 1.3, z);
   root.add(light);
@@ -740,7 +781,14 @@ export function campfire(root, x, z) {
   glow.position.set(x, y + 0.7, z);
   root.add(glow);
   return (t) => {
-    flames.forEach((m, i) => { const q = 0.7 + 0.35 * Math.sin(t * (7 + i) + i * 2) + 0.15 * Math.sin(t * 17 + i); m.scale.set(0.9, q * (i < 2 ? 1.35 : 0.9), 0.9); m.position.y = y + 0.18 + m.scale.y * 0.35; m.rotation.z = Math.sin(t * 5 + i) * 0.12; });
+    flames.forEach((m, i) => {
+      const q = (i / 16 + t * (0.85 + (i % 3) * 0.12)) % 1;
+      const a = i * 2.4;
+      const R = 0.2 * (1 - q);
+      m.position.set(x + Math.cos(a) * R + Math.sin(t * 4 + i) * 0.07 * q, y + 0.22 + q * 0.95, z + Math.sin(a) * R);
+      m.scale.set(0.55 * (1 - q * 0.75), 0.95 * (1 - q * 0.45), 1);
+      m.material.opacity = Math.min(1, q * 6) * (1 - q) ** 1.2 * 0.95;
+    });
     light.intensity = 30 + Math.sin(t * 9) * 3 + Math.sin(t * 23) * 2.4;
     glow.material.opacity = 0.32 + Math.sin(t * 9) * 0.04;
   };

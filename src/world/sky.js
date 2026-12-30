@@ -18,10 +18,10 @@ const TIMES = {
   moonwater: { top: '#070f26', mid: '#17304c', low: '#3c5f70', sun: '#c4d8ea', light: '#a4c2ea', power: 1.5, dir: [0.5, 0.5, -0.45], hemi: ['#6f8fd6', '#33404f', 1.95], fog: '#142a38', near: 12, far: 95, clouds: 0.3 },
   night: { top: '#0b1430', mid: '#1d3156', low: '#3f5674', sun: '#9fb8d8', light: '#a9c0ee', power: 1.35, dir: [0.45, 0.55, -0.6], hemi: ['#7f9ad0', '#4c5262', 2.3], fog: '#20304a', near: 25, far: 230, clouds: 0.4 },
   dry: { top: '#4a8cc0', mid: '#cfd6c4', low: '#f6dcaa', sun: '#fff0c4', light: '#ffeabf', power: 2.95, dir: [-0.72, 0.6, 0.3], hemi: ['#c4d8e2', '#b0784e', 2.35], fog: '#e6cfa6', near: 36, far: 300, clouds: 0.3 },
-  dustcloud: { top: '#d79a62', mid: '#e0a66e', low: '#e2a673', sun: '#ffdc9c', light: '#ffd49a', power: 1.35, dir: [-0.76, 0.46, 0.2], hemi: ['#f0c896', '#c07a4c', 2.5], fog: '#dfa26c', near: 1.5, far: 21, clouds: 0 },
-  gold: { top: '#5a7fa8', mid: '#f0bd84', low: '#ffdb98', sun: '#ffcf80', light: '#ffd094', power: 2.9, dir: [-0.88, 0.3, 0.05], hemi: ['#c6cddc', '#b87a50', 2.15], fog: '#efbd86', near: 26, far: 250, clouds: 0.4 },
+  dustcloud: { top: '#d79a62', mid: '#e0a66e', low: '#e2a673', sun: '#ffdc9c', light: '#ffd49a', power: 1.35, dir: [-0.76, 0.46, 0.2], hemi: ['#f0c896', '#c07a4c', 2.5], fog: '#dfa26c', near: 1.5, far: 21, clouds: 0, veil: 1 },
+  gold: { top: '#7496ba', mid: '#f5cc9c', low: '#ffe4b0', sun: '#ffcf80', light: '#ffd094', power: 2.9, dir: [-0.88, 0.3, 0.05], hemi: ['#c6cddc', '#b87a50', 2.15], fog: '#efbd86', near: 26, far: 250, clouds: 0.4 },
   past: { top: '#7fa6a0', mid: '#cdd9a8', low: '#f2edbc', sun: '#fff2c2', light: '#fff0c4', power: 2.5, dir: [-0.5, 0.78, 0.24], hemi: ['#cfe4c0', '#5a5a38', 2.35], fog: '#b9c898', near: 9, far: 66, clouds: 0.2 },
-  ember: { top: '#38356e', mid: '#d9645c', low: '#ffb45e', sun: '#ff9440', light: '#ffab6c', power: 2.2, dir: [-0.97, 0.13, -0.1], hemi: ['#b9a4c8', '#8a5a56', 1.95], fog: '#d9785e', near: 40, far: 330, clouds: 0.65 },
+  ember: { top: '#38356e', mid: '#e07f68', low: '#ffc27c', sun: '#ff6a34', light: '#ffab6c', power: 2.2, dir: [-0.97, 0.13, -0.1], hemi: ['#b9a4c8', '#8a5a56', 1.95], fog: '#d9785e', near: 40, far: 330, clouds: 0.65 },
   bluenight: { top: '#0c1638', mid: '#24365f', low: '#6a5a70', sun: '#b9c8e4', light: '#a9bdf0', power: 1.3, dir: [0.42, 0.62, 0.4], hemi: ['#8096d2', '#5a4a4e', 2.2], fog: '#2c3350', near: 24, far: 210, clouds: 0.35 },
   firstrain: { top: '#5f7f92', mid: '#b4c4bc', low: '#e4dcba', sun: '#fff0c8', light: '#fff0d2', power: 2.05, dir: [-0.5, 0.68, 0.42], hemi: ['#c4d8dc', '#8f7a50', 2.5], fog: '#c4cdb8', near: 24, far: 210, clouds: 1.05 },
   dusk: { top: '#2b2f63', mid: '#c4607a', low: '#ffb067', sun: '#ff9a4a', light: '#ffb27c', power: 2, dir: [-0.75, 0.16, -0.65], hemi: ['#b0a6d2', '#80606c', 1.84], fog: '#b0657a', near: 60, far: 520, clouds: 0.7 },
@@ -32,12 +32,12 @@ export class Sky {
   constructor(scene) {
     this.scene = scene;
     this.u = Object.fromEntries(['uTop', 'uMid', 'uLow', 'uSunC'].map((k) => [k, { value: new THREE.Color() }]));
-    Object.assign(this.u, { uSun: { value: new THREE.Vector3() }, uTime: { value: 0 }, uClouds: { value: 0.5 }, uDim: { value: 1 } });
+    Object.assign(this.u, { uSun: { value: new THREE.Vector3() }, uTime: { value: 0 }, uClouds: { value: 0.5 }, uDim: { value: 1 }, uVeil: { value: 0 }, uVeilC: { value: new THREE.Color() } });
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 20), new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: this.u,
       vertexShader: 'varying vec3 vD; void main(){ vD=normalize(position); vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.); gl_Position=p.xyww; }',
       fragmentShader: /* glsl */ `
-        varying vec3 vD; uniform vec3 uTop,uMid,uLow,uSunC,uSun; uniform float uTime,uClouds,uDim;
+        varying vec3 vD; uniform vec3 uTop,uMid,uLow,uSunC,uSun; uniform float uTime,uClouds,uDim,uVeil; uniform vec3 uVeilC;
         float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5); }
         float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
         void main(){
@@ -48,6 +48,7 @@ export class Sky {
           if(d.y>.02){ vec2 q=d.xz/(d.y+.16)*1.5+uTime*.006; float f=n(q)*.5+n(q*2.1+3.)*.3+n(q*4.3)*.2;
             float k=smoothstep(.62-uClouds*.22,.86,f)*smoothstep(.02,.2,d.y);
             c=mix(c,mix(uMid,vec3(1.),.45)+uSunC*pow(s,3.)*.35,k*.75); }
+          c=mix(c,uVeilC+uSunC*pow(s,9.)*.12,uVeil*(1.-.3*smoothstep(.1,.95,y)));
           gl_FragColor=vec4(c*uDim,1.); }`,
     }));
     this.dome.renderOrder = -10;
@@ -71,6 +72,7 @@ export class Sky {
     this.dir = new THREE.Vector3(...t.dir).normalize();
     this.u.uSun.value.copy(this.dir);
     this.u.uClouds.value = t.clouds;
+    this.u.uVeil.value = t.veil ?? 0;
     this.sun.color.set(t.light);
     this.hemi.color.set(t.hemi[0]); this.hemi.groundColor.set(t.hemi[1]);
     (this.fogColor ??= new THREE.Color()).set(t.fog); // même objet : la mer s'en sert
@@ -99,6 +101,8 @@ export class Sky {
     this.dir.lerpVectors(m.dir[0], m.dir[1], k).normalize();
     this.u.uSun.value.copy(this.dir);
     this.u.uClouds.value = l(m.a.clouds, m.b.clouds);
+    this.u.uVeil.value = l(m.a.veil ?? 0, m.b.veil ?? 0);
+    this.t.veil = this.u.uVeil.value;
     this.t.power = l(m.a.power, m.b.power);
     this.t.hemi = [m.b.hemi[0], m.b.hemi[1], l(m.a.hemi[2], m.b.hemi[2])];
     this.scene.fog.near = l(m.a.near, m.b.near);
@@ -122,6 +126,8 @@ export class Sky {
     const d = this.dim;
     this.u.uTime.value += dt;
     this.u.uDim.value = d;
+    this.u.uVeilC.value.copy(this.fogColor); // sans effets, le ciel sort tel quel : on convertit à la main
+    if (this.flat) this.u.uVeilC.value.convertLinearToSRGB();
     this.sun.intensity = this.t.power * d;
     this.hemi.intensity = this.t.hemi[2] * (this.lift ?? 1) * (0.35 + d * 0.65);
     this.scene.fog.color.copy(this.fogColor).multiplyScalar(d);
