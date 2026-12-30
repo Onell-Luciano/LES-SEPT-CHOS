@@ -545,7 +545,7 @@ export const tendays = {
     G.goal(`Voir ${name}`, { accuse: 'Il tient une table de poisson, tout près de l’entrée, sous un parasol rouge.', quiet: 'Elle est devant le bureau jaune, à côté d’une pile de caisses.', meet: 'Il est devant le hangar, à gauche. Le toit a une bâche bleue.' }[f.crate], above(who, 2.1));
     let go;
     const talked = new Promise((x) => { go = x; });
-    spot('week', above(who), `Parler à ${name}`, async () => { gone('week'); await G.say('week', { stay: true }); go(); }, { r: 2.7 });
+    spot('week', above(who), `Parler à ${name}`, async () => { gone('week'); await G.say('week', { stay: true }); go(); }, { r: 3.7 });
     await G.ask(talked);
     G.save();
     if (f.crate !== 'meet' && f.repaired2) { // Nell va parler au chef
@@ -572,7 +572,7 @@ export const tendays = {
     G.goal('Rejoindre Bako à la passerelle du Soavina', 'Le bateau est au bord du quai, tout droit depuis l’entrée. La passerelle est à côté d’elle.', above(P.bako, 2.1));
     let bye;
     const left = new Promise((x) => { bye = x; });
-    spot('jetty', above(P.bako), 'Dire au revoir à Bako', async () => { gone('jetty'); await G.say('jetty', { stay: true }); bye(); }, { r: 2.6 });
+    spot('jetty', above(P.bako), 'Dire au revoir à Bako', async () => { gone('jetty'); await G.say('jetty', { stay: true }); bye(); }, { r: 3.2 });
     await G.ask(left);
     G.goal('');
     G.cine(true);
@@ -648,7 +648,7 @@ async function haul(G, P, spot, gone) {
   G.goal('Rejoindre les chanteurs, au bord du quai', 'Des hommes tirent une corde, près du bateau. La chanson vient de là.', V(B.x - 3, 1.9, B.z + 0.6));
   let go;
   const join = new Promise((x) => { go = x; });
-  spot('rope', V(B.x - 3, 1.1, B.z), 'Tirer avec eux', async () => { gone('rope'); go(); }, { r: 2.8 });
+  spot('rope', V(B.x - 3, 1.1, B.z), 'Tirer avec eux', async () => { gone('rope'); go(); }, { r: 3.7 });
   await G.ask(join);
   alone = false;
   G.goal('');
