@@ -8,6 +8,7 @@ import { cold, TRAIL, TRAIL_ORDER } from '../src/content/chapitre2.js';
 import { closed, PODS, BINS, SMELLS, CLAUSES, BUNDLES, FAMILIES } from '../src/content/chapitre3.js';
 import { closed4, CRABS, NOTCH, ROUTE, TIDE, levelAt, passable } from '../src/content/chapitre4.js';
 import { closed5, drift, OLD, PLANKS, RELAY, SHEET } from '../src/content/chapitre5.js';
+import { closed6, bestMouth, BOARDS, FORKS, LEDGER, RUBBLE, SONG, told } from '../src/content/chapitre6.js';
 import { RELAYS, STATIONS } from '../src/content/stations.js';
 import { PEOPLE, CLUES, SOUNDS, SPECIES } from '../src/content/notebook.js';
 
@@ -38,6 +39,7 @@ const variants = [
   { restless: true, sortMiss: 2, contract: 'exclusive', tale: 'stolen', lost: 1 }, { sortMiss: 6, contract: 'exclusive', repaired3: true, tale: 'kept', lost: 7 }, { contract: 'refuse', lost: 2 }, { contract: 'collective' },
   { fame: 'crowd', repaired5: true, contract: 'exclusive' }, { fame: 'crowd', repaired5: false, contract: 'collective' }, { fame: 'locked', repaired5: true }, { fame: 'locked', repaired5: false }, { fame: 'shared' },
   { slack4: 'late', birds: 'fled', crabMiss: 2, channel: 'open', place4: 'exact', unheard: 'tovo', frag4: 'half' }, { channel: 'block', place4: 'vague', unheard: 'zaina', repaired4: true, frag4: 'whole' }, { channel: 'study', place4: 'asked', unheard: 'lanto' }, { channel: 'open', repaired4: false, unheard: 'nirina' },
+  { path: 'short', repaired6: true, heart: 'name' }, { path: 'short', repaired6: false, heart: 'kept' }, { path: 'long', heart: 'number' }, { path: 'bridge', heart: 'name' },
 ].map((flags) => ({ ...fresh(), flags }));
 
 test('tous les dialogues se terminent et toutes les répliques sont atteignables', () => {
@@ -227,7 +229,7 @@ test('chapitre 4 : l’heure du passage existe, les crabes suivent la règle, le
 test('VATO : exactement sept stations, et les relais restent des relais', () => {
   assert.deepEqual(STATIONS.map((q) => q.n), [1, 2, 3, 4, 5, 6, 7]);
   assert.equal(new Set(STATIONS.map((q) => q.place)).size, 7);
-  assert.ok(STATIONS.slice(0, 4).every((q) => q.name && q.look && q.lock && q.keeps && q.teller && q.trace));
+  assert.ok(STATIONS.slice(0, 5).every((q) => q.name && q.look && q.lock && q.keeps && q.teller && q.trace));
   assert.ok(RELAYS.every((r) => !STATIONS.some((q) => q.place === r.place)));
   assert.ok(STATIONS.every((q) => !q.found(fresh())) && RELAYS.every((r) => !r.found(fresh())));
   // fini le chapitre 5 : le relais est noté, et le compte des stations n'a pas bougé
@@ -263,4 +265,76 @@ test('chapitre 5 : les fils se croisent au relais, une seule planche prend le ve
   assert.ok(SHEET.length === 6 && SHEET.every((q) => [1, 2, 3].includes(q.ok) && q.ask && q.yes && q.no));
   assert.deepEqual([...new Set(SHEET.map((q) => q.ok))].sort(), [1, 2, 3]);
   assert.ok(SOUNDS.giants);
+});
+
+test('chapitre 6 : trois chemins, trois suites, et la fente se rouvre un peu si on revient l’aider', () => {
+  const after = new Set();
+  const doors = new Set();
+  const voices = new Set();
+  for (const a of explore('fissure', fresh())) for (const b of explore('register', a)) {
+    assert.ok(STATIONS[4].found(b) && b.clues.includes('register'));
+    voices.add(`${a.flags.path}/${b.clues.includes('vonyVoice')}`);
+    for (const s of explore('weeks', b)) {
+      after.add(s.decisions.find((d) => d.id === 'passage').after);
+      doors.add(`${s.flags.path}/${closed6(s)}`);
+      explore('whistled', s);
+      for (const e of explore('ripple6', s)) assert.ok(e.met.includes('mamy') && e.clues.includes('nosy')); // la route reste ouverte
+    }
+  }
+  assert.equal(after.size, 4);
+  assert.ok(![...after].includes('') && ![...after].includes(undefined));
+  assert.deepEqual([...voices].sort(), ['bridge/true', 'long/true', 'short/false']); // le câble perdu, c'est la voix de Vony
+  assert.deepEqual([...doors].sort(), ['bridge/false', 'long/false', 'short/false', 'short/true']);
+});
+
+test('chapitre 6 : Nell peut dire non, et chaque réponse a sa suite', () => {
+  const after = new Set();
+  for (const s of explore('heart', fresh())) {
+    assert.ok(['oui', 'anonyme', 'non'].includes(s.consent.heart));
+    for (const e of explore('ripple6', s)) after.add(e.decisions.find((d) => d.id === 'coeur').after);
+  }
+  assert.equal(after.size, 3);
+  assert.ok(![...after].includes(''));
+});
+
+test('chapitre 6 : l’écho a toujours une bonne réponse, et le registre dit la vérité', () => {
+  for (const f of FORKS) {
+    assert.equal(f.mouths.filter((m) => m.good).length, 1);
+    assert.ok(bestMouth(f).good);
+    for (const m of f.mouths) assert.ok(m.says === 'rien' || m.delay > 0, m.says);
+    for (const m of f.mouths) if (m.says === 'vite') assert.ok(m.delay < 0.6); else if (m.says === 'tard') assert.ok(m.delay > 1.3);
+  }
+  assert.equal(BOARDS.length, 11);
+  assert.equal(BOARDS.filter((b) => !b).length, 3);
+  assert.ok(SONG.every((v, i) => v.length >= 2 && v.every((n) => n >= 0 && n < 4) && (!i || v.length >= SONG[i - 1].length)));
+  assert.equal(RUBBLE.filter((q) => q.ok).length, 3);
+  assert.deepEqual(LEDGER.map((q) => q.n), [...LEDGER.map((q) => q.n)].sort((a, b) => a - b));
+  assert.equal(LEDGER.filter((q) => q.me).length, 1);
+  const good = { ...fresh(), flags: { station: 'zone', credit: 'quay', tale: 'kept', place4: 'vague', fame: 'shared' } };
+  const bad = { ...fresh(), flags: { station: 'public', credit: 'name', tale: 'stolen', place4: 'exact', fame: 'crowd' } };
+  for (const q of LEDGER) {
+    assert.ok(q.kept(good) === null ? q.wait : q.kept(good) && q.yes, `${q.n}`);
+    assert.ok(q.kept(bad) === null ? q.wait : !q.kept(bad) && q.no, `${q.n}`);
+  }
+});
+
+test('aucun chapitre n’écrase les textes d’un autre', async () => {
+  const seen = new Map();
+  for (const n of [2, 3, 4, 5, 6]) {
+    const m = await import(`../src/content/chapitre${n}.js`);
+    for (const [kind, all] of [['TALKS', TALKS], ['THOUGHTS', THOUGHTS]]) for (const [id, v] of Object.entries(m[kind + n])) {
+      assert.ok(!seen.has(kind + id), `${id} : chapitres ${seen.get(kind + id)} et ${n}`);
+      assert.equal(all[id], v, `${id} est remplacé`);
+      seen.set(kind + id, n);
+    }
+  }
+});
+
+test('chapitre 6 : le registre tient compte des réparations', () => {
+  const line = (n, flags) => { const s = { ...fresh(), flags }; const q = LEDGER.find((l) => l.n === n); const k = q.kept(s); return [k, told(k ? q.yes : q.no, s)]; };
+  assert.equal(line(131, { tale: 'kept', contract: 'exclusive', repaired3: false })[0], false);
+  assert.match(line(131, { tale: 'kept', contract: 'exclusive', repaired3: false })[1], /affiche/);
+  assert.match(line(131, { tale: 'stolen', taleErased: true })[1], /Réparée/);
+  assert.match(line(233, { fame: 'locked' })[1], /boîte/);
+  assert.match(line(233, { fame: 'crowd' })[1], /route/);
 });

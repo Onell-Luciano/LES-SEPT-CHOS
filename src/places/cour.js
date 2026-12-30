@@ -730,7 +730,7 @@ export const moons = {
     audio.ambience('yard');
     audio.music(f.contract === 'exclusive' ? 'grave' : 'bright', [18, 34]);
     look('hens', V(-14, 0.4, 12.6), 'Observer les poules', 3);
-    if (f.contract === 'exclusive') { look('poster', V(-8.8, 1.6, 12.2), 'Regarder l’affiche', 3.6); P.perline.root.visible = false; P.perline.position.set(60, 0, 60); place(P.hery, -4.6, 8.4, -0.6); P.women.slice(1).forEach((h) => { if (!f.repaired3) { h.root.visible = false; h.position.set(60, 0, 62); } }); place(P.rivo, 6.2, -7.2, 0.3); }
+    if (f.contract === 'exclusive') { look('poster3', V(-8.8, 1.6, 12.2), 'Regarder l’affiche', 3.6); P.perline.root.visible = false; P.perline.position.set(60, 0, 60); place(P.hery, -4.6, 8.4, -0.6); P.women.slice(1).forEach((h) => { if (!f.repaired3) { h.root.visible = false; h.position.set(60, 0, 62); } }); place(P.rivo, 6.2, -7.2, 0.3); }
     if (f.contract === 'refuse') { look('ladder', V(DRY[0] + 1.4, 1.4, DRY[1] + 3.6), 'Regarder le toit', 3); place(P.hery, -6.4, -8.4, 0.7); place(P.rivo, DRY[0] + 1.4, DRY[1] + 3.9, 3.14, 'reach'); }
     if (f.contract === 'collective') { look('board', V(10.4, 1.4, -7), 'Regarder les photos', 2.8); place(P.hery, 0.4, -6.4, 0.3); place(P.rivo, 6.4, -7.2, 0.2, 'phone'); P.rivo.hold('phone'); }
 

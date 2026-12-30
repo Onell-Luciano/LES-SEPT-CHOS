@@ -295,6 +295,16 @@ export class Sound {
       if (name === 'rains') this.every('frog', [1.5, 4], () => { const p = this.at(null, 'nature'); const f = rand(520, 1000); for (let i = 0; i < 6; i++) this.tone(p, { f, t: i * 0.12, a: 0.004, d: 0.05, g: 0.018 }); });
       if (name === 'veillee') { this.every('spark', [0.15, 0.7], () => this.hiss(this.bus.effects, { f: rand(1600, 4200), q: 1.4, a: 0.001, d: rand(0.01, 0.04), g: rand(0.02, 0.09) })); this.bed({ f: 260, q: 0.5, g: 0.05, lfo: 0.4, rate: 0.6, bus: this.bus.effects }); this.every('owl', [14, 30], () => { const p = this.at(null, 'nature', { wet: 1.2 }); for (let i = 0; i < 2; i++) this.tone(p, { f: 350, f2: 310, t: i * 0.6, a: 0.07, s: 0.12, d: 0.22, g: 0.02 }); }); }
     }
+    if (['camp', 'canyon', 'heights', 'cavern'].includes(name)) { // la pierre : du vent qui cherche son chemin, et des gouttes
+      const cave = name === 'cavern';
+      const high = name === 'heights';
+      this.bed({ f: cave ? 110 : high ? 620 : 240, q: high ? 0.3 : 0.9, type: cave ? 'lowpass' : 'bandpass', g: cave ? 0.16 : high ? 0.09 : 0.05, lfo: 0.7, rate: 0.07, bus: nat() });
+      if (high) this.windBed = this.bed({ f: 900, q: 0.4, g: 0.001, bus: nat() });
+      if (name === 'canyon' || cave) this.every('drip', cave ? [1.2, 4] : [3, 9], () => { const p = this.at(null, 'nature', { wet: 1.6 }); const f = rand(900, 1500); this.tone(p, { f, f2: f * 1.7, a: 0.002, d: 0.08, g: cave ? 0.05 : 0.03 }); });
+      if (!cave) { this.every('bird', name === 'camp' ? [2, 6] : [5, 13], () => chirp(rand(0.01, 0.03))); this.every('vasa', [12, 28], () => { const p = this.at(null, 'nature', { wet: 1.3 }); for (let i = 0; i < 3; i++) this.tone(p, { f: 1150, f2: 760, type: 'triangle', t: i * 0.34, a: 0.03, d: 0.2, g: 0.02 }); }); }
+      if (cave) this.every('bats', [2, 6], () => { const p = this.at(null, 'nature', { wet: 1.2 }); for (let i = 0; i < rand(3, 9); i++) this.hiss(p, { f: rand(4200, 6800), q: 6, t: i * rand(0.05, 0.11), a: 0.001, d: 0.012, g: 0.05 }); });
+      if (name === 'camp') { this.every('voices', [3, 8], () => { let t = 0; for (let i = 0; i < rand(3, 8); i++) { const f = rand(140, 290); this.tone(amb(), { f, f2: f * rand(0.8, 1.2), type: 'triangle', t, a: 0.03, d: 0.13, g: 0.012 }); t += rand(0.12, 0.25); } }); this.bed({ f: 6100, q: 12, g: 0.008, lfo: 0.8, rate: 4.4, bus: nat() }); }
+    }
     if (name === 'road') {
       this.bed({ f: 95, type: 'lowpass', g: 0.6, lfo: 0.2, rate: 0.4 });
       this.bed({ f: 520, q: 0.4, g: 0.07, lfo: 0.4, rate: 0.13 });
@@ -310,6 +320,46 @@ export class Sound {
       this.every('call', [11, 26], () => { const p = this.at(null, 'nature', { wet: 1 }); this.tone(p, { f: 1500, f2: 900, a: 0.05, s: 0.12, d: 0.35, g: 0.03 }); this.tone(p, { f: 1500, f2: 900, t: 0.6, a: 0.05, s: 0.12, d: 0.35, g: 0.022 }); });
     }
   }
+
+  /** Un claquement de langue. */
+  tongue(k = 1) { if (!this.ctx) return; const e = this.bus.effects; this.tone(e, { f: 1750, f2: 620, a: 0.001, d: 0.045, g: 0.34 * k }); this.hiss(e, { f: 2600, q: 0.8, a: 0.001, d: 0.016, g: 0.3 * k }); }
+
+  /** Ce que la pierre en renvoie, après `t` secondes : plus c'est loin, plus c'est sourd. */
+  rebound(pos, t, g = 1) {
+    if (!this.ctx) return;
+    const p = this.at(pos, 'nature', { ref: 7, roll: 0.5, wet: 0.5 + t });
+    const m = 1 / (1 + t * 0.35);
+    this.tone(p, { f: 1600 * m, f2: 560 * m, t, a: 0.002, d: 0.06 + t * 0.05, g: 0.3 * g });
+    this.hiss(p, { f: 2100 * m, q: 0.7, t, a: 0.002, d: 0.03 + t * 0.04, g: 0.2 * g });
+  }
+
+  /** Les quatre draperies de pierre : de la calcite qui sonne comme un verre très lourd. */
+  chime(i, pos = null, g = 0.3) {
+    if (!this.ctx) return;
+    const f = [293.66, 369.99, 440, 587.33][i];
+    const p = this.at(pos, 'nature', { ref: 9, roll: 0.5, wet: 1.2 });
+    for (const [m, k, d] of [[1, 1, 2.4], [2.76, 0.32, 1.1], [5.4, 0.12, 0.5]]) this.tone(p, { f: f * m, a: 0.004, d, g: g * k });
+    this.hiss(p, { f: 2400, q: 1, a: 0.001, d: 0.02, g: g * 0.5 });
+  }
+  stoneTape() { [0, 2, 1, 3].forEach((i, n) => setTimeout(() => this.chime(i, null, 0.22), n * 620)); }
+
+  /** Vony siffle. `part` : 'whole', 'half' (la fin manque), 'end' (elle la refait, plus bas). Renvoie la durée. */
+  whistle(pos, part = 'whole', g = 0.2) {
+    const N = [[784, 0.3], [880, 0.22], [988, 0.5], [880, 0.2], [784, 0.2], [659, 0.55], [0, 0.18], [740, 0.24], [784, 0.24], [988, 0.42], [1175, 0.62], [988, 0.24], [880, 0.3], [784, 0.95]];
+    const list = part === 'half' ? N.slice(0, 7) : part === 'end' ? N.slice(7) : N;
+    const k = part === 'end' ? 0.84 : 1;
+    const slow = part === 'end' ? 1.25 : 1;
+    let t = 0;
+    const p = this.ctx && this.at(pos, 'nature', { ref: 8, roll: 0.5, wet: 0.9 });
+    for (const [f, len] of list) {
+      if (f && p) { this.tone(p, { f: f * k * 0.96, f2: f * k, t, a: 0.04, s: len * slow * 0.6, d: len * slow * 0.5, g, vib: 9 * k, vf: 5.6 }); this.hiss(p, { f: f * 2, q: 8, t, a: 0.03, s: len * 0.5, d: 0.1, g: g * 0.18 }); }
+      t += len * slow;
+    }
+    return t;
+  }
+
+  /** Un cœur de sept mois : rapide, tout proche. `n` battements. */
+  heart(n = 6, g = 0.5) { if (!this.ctx) return; const e = this.bus.nature; for (let i = 0; i < n; i++) for (const [o, k] of [[0, 1], [0.15, 0.6]]) { this.tone(e, { f: 74, f2: 44, t: i * 0.43 + o, a: 0.006, d: 0.1, g: g * k }); this.hiss(e, { f: 160, type: 'lowpass', t: i * 0.43 + o, a: 0.01, d: 0.07, g: g * 0.5 * k }); } }
 
   /** Une clochette de zébu : deux partiels un peu faux, et ça suffit à rentrer chez soi. */
   bell(pos, g = 0.3) {
@@ -522,6 +572,16 @@ export class Sound {
     const e = this.bus.effects;
     const k = this.opt.soft ? 0.5 : 1;
     ({
+      tongue: () => this.tongue(),
+      stone: () => { this.hiss(e, { f: rand(1500, 2600), q: 1.2, a: 0.002, d: 0.035, g: 0.09 }); this.hiss(e, { f: 300, a: 0.003, d: 0.06, g: 0.08 }); },
+      grate: () => { this.hiss(e, { f: rand(1700, 2600), q: 3, a: 0.002, d: 0.03, g: 0.05 }); this.tone(e, { f: rand(240, 320), a: 0.002, d: 0.09, g: 0.05 }); },
+      clip: () => { this.tone(e, { f: 2900, a: 0.001, d: 0.05, g: 0.1 }); this.tone(e, { f: 4300, t: 0.05, a: 0.001, d: 0.09, g: 0.09 }); this.hiss(e, { f: 3800, q: 2, t: 0.05, d: 0.02, g: 0.12 }); },
+      tok: () => { this.tone(e, { f: 118, f2: 84, a: 0.002, d: 0.07, g: 0.4 }); this.hiss(e, { f: 420, q: 0.7, a: 0.002, d: 0.05, g: 0.22 }); },
+      ting: () => { for (const [m, q] of [[1, 1], [2.72, 0.4], [4.1, 0.15]]) this.tone(e, { f: rand(430, 455) * m, a: 0.002, d: 0.7 / m, g: 0.28 * q }); this.hiss(e, { f: 1300, d: 0.03, g: 0.14 }); },
+      groan: () => { this.tone(e, { f: 62, f2: 44, type: 'sawtooth', a: 0.3, s: 0.5, d: 0.9, g: 0.09, vib: 6, vf: 13 }); for (let i = 0; i < 7; i++) this.hiss(e, { f: rand(1200, 3400), q: 2.4, t: rand(0, 1.3), a: 0.001, d: 0.03, g: 0.16 * k }); },
+      rockfall: () => { this.hiss(e, { f: 170, f2: 60, type: 'lowpass', a: 0.03, s: 0.8, d: 2.2, g: 0.8 * k }); for (let i = 0; i < 16; i++) { this.tone(e, { f: rand(70, 150), f2: 48, t: rand(0, 1.6), a: 0.002, d: 0.16, g: 0.3 * k }); this.hiss(e, { f: rand(500, 1900), t: rand(0, 2.2), a: 0.002, d: 0.06, g: 0.2 * k }); } },
+      flutter: () => { for (let i = 0; i < 30; i++) this.hiss(e, { f: rand(420, 900), q: 0.9, t: rand(0, 1.6), a: 0.008, d: 0.035, g: 0.09 }); },
+      unlock: () => { this.tone(e, { f: 900, a: 0.001, d: 0.05, g: 0.12 }); this.tone(e, { f: 190, f2: 120, t: 0.28, a: 0.002, d: 0.16, g: 0.32 }); this.hiss(e, { f: 340, f2: 200, q: 4, t: 0.4, a: 0.2, s: 0.5, d: 0.5, g: 0.18 }); },
       step: () => this.hiss(e, { f: rand(240, 380), q: 0.8, a: 0.004, d: 0.08, g: 0.09 }),
       leaf: () => { this.hiss(e, { f: rand(1300, 2300), q: 0.8, a: 0.01, d: 0.12, g: 0.075 }); this.hiss(e, { f: 260, a: 0.004, d: 0.07, g: 0.06 }); },
       wood: () => this.tone(e, { f: rand(95, 125), f2: 60, a: 0.003, d: 0.09, g: 0.15 }),
@@ -576,7 +636,7 @@ export class Sound {
   /** Murmure de voix : une hauteur par personnage, jamais un vrai mot. */
   murmur(who) {
     if (!this.ctx) return;
-    const f = { Neny: 235, Noro: 262, 'Noro (message)': 262, 'Mme Lalao': 220, Tahina: 175, Ranaivo: 118, Nell: 150, Tsiory: 132, Aina: 285, Bako: 248, Randria: 104, Solo: 138, Vola: 226, 'Mme Soa': 196, Tojo: 310, Gardien: 112, Hery: 128, Zaly: 292, Perline: 188, Rivo: 158, 'Mme Vasseur': 232, Donat: 108, Fara: 214, 'Fara (message)': 214, 'Bako (message)': 248, Zaïna: 184, Tovo: 126, Lanto: 162, Nirina: 322, 'Saholy (message)': 240, 'Voix de Dera': 122, 'Voix enregistrée': 205 }[who] ?? 160;
+    const f = { Neny: 235, Noro: 262, 'Noro (message)': 262, 'Mme Lalao': 220, Tahina: 175, Ranaivo: 118, Nell: 150, Tsiory: 132, Aina: 285, Bako: 248, Randria: 104, Solo: 138, Vola: 226, 'Mme Soa': 196, Tojo: 310, Gardien: 112, Hery: 128, Zaly: 292, Perline: 188, Rivo: 158, 'Mme Vasseur': 232, Donat: 108, Fara: 214, 'Fara (message)': 214, 'Bako (message)': 248, Zaïna: 184, Tovo: 126, Lanto: 162, Nirina: 322, 'Saholy (message)': 240, Toky: 142, Mirana: 236, Vony: 198, 'Voix de Vony': 252, 'Mamy (message)': 128, 'Neny (appel)': 235, 'Voix de Dera': 122, 'Voix enregistrée': 205 }[who] ?? 160;
     const j = f * rand(0.9, 1.14);
     const far = who.startsWith('Voix') || who.includes('message');
     this.tone(this.bus.dialogue, { f: j, f2: j * rand(0.88, 1.08), type: 'triangle', a: 0.02, d: 0.09, g: far ? 0.07 : 0.11 });

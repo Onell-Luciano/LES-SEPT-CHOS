@@ -25,6 +25,7 @@ export const POSES = {
   pull: { spine: -0.22, armLx: -1.25, armRx: -1.25, foreL: -0.55, foreR: -0.55, legLx: -0.35, legRx: 0.2, shinL: 0.35, shinR: 0.2, y: -0.05 },
   bend: { spine: 0.95, armRx: -1.0, armLx: -0.8, legLx: -0.25, shinL: 0.4, neck: -0.2, y: -0.06 },
   tree: { armRx: -1.35, armRz: -0.25, foreR: -0.12, armLz: 0.1, foreL: -0.25, spine: 0.05 },
+  hug: { spine: 0.12, armLx: -1.35, armRx: -1.35, armLz: -0.3, armRz: 0.3, foreL: -0.5, foreR: -0.5 },
   wave: { armRx: -2.4, armRz: -0.5, foreR: -0.5, armLz: 0.1 },
 };
 const JOINTS = ['y', 'spine', 'neck', 'neckY', 'armLx', 'armLz', 'armRx', 'armRz', 'foreL', 'foreR', 'legLx', 'legRx', 'shinL', 'shinR'];
@@ -99,6 +100,10 @@ export class Human {
       k.box(0.19, 0.14, 0.05, o.bag, 0, 0.1, -0.285, { ao: 0.4 });
       for (const s of [-1, 1]) k.add(new THREE.TorusGeometry(0.17, 0.016, 6, 14, Math.PI), o.bag, { p: [s * 0.11, 0.28, -0.03], r: [0, Math.PI / 2, 0], s: [1, 1.15, 1] });
     }
+    if (o.harness) { // un baudrier : ceinture, cuissards, et deux longes, la bleue et la rouge
+      k.add(new THREE.TorusGeometry(0.165, 0.02, 6, 22), '#22262c', { p: [0, -0.02, 0], r: [Math.PI / 2, 0, 0], s: [1.08 * w, 0.8 * w, 1.6] }).box(0.05, 0.07, 0.03, '#d9dde0', 0, -0.05, 0.135);
+      for (const [s, c] of [[-1, '#2f7fd0'], [1, '#d8412c']]) k.add(new THREE.TorusGeometry(0.085, 0.011, 5, 14), c, { p: [s * 0.13, -0.12, 0.1], r: [0, s * 0.9, 0], s: [0.7, 1.35, 1] }).box(0.022, 0.06, 0.016, '#c9ced2', s * 0.155, -0.26, 0.115);
+    }
     if (o.lamba) k.add(new THREE.TorusGeometry(0.16, 0.055, 8, 20), o.lamba, { p: [0, 0.43, 0], r: [Math.PI / 2 + 0.12, 0.15, 0], s: [1.15, 0.85, 1.4] });
     this.put(k, spine);
 
@@ -137,6 +142,7 @@ export class Human {
       const leg = this.joint(hips, s * 0.088 * w, -0.05, 0);
       const bare = o.shorts;
       k.add(caps(0.073 * w, 0.27), o.dress ? skin : o.bottom, { p: [0, -0.19, 0] });
+      if (o.harness) k.add(new THREE.TorusGeometry(0.078 * w, 0.014, 5, 16), '#22262c', { p: [0, -0.1, 0], r: [Math.PI / 2 + s * 0.25, s * 0.2, 0] });
       this.put(k, leg);
       const shin = this.joint(leg, 0, -0.4, 0);
       k.add(caps(0.052 * w, 0.27), o.dress || bare ? skin : o.bottom, { p: [0, -0.18, 0] });

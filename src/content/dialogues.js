@@ -2,6 +2,7 @@ import { TALKS2, THOUGHTS2 } from './chapitre2.js';
 import { TALKS3, THOUGHTS3 } from './chapitre3.js';
 import { TALKS4, THOUGHTS4 } from './chapitre4.js';
 import { TALKS5, THOUGHTS5 } from './chapitre5.js';
+import { TALKS6, THOUGHTS6 } from './chapitre6.js';
 
 // Tous les textes joués du chapitre 1. Un dialogue = un graphe de répliques (voir core/talk.js).
 const t = (s, k) => s.trust[k] ?? 0;
@@ -12,6 +13,7 @@ export const TALKS = {
   ...TALKS3,
   ...TALKS4,
   ...TALKS5,
+  ...TALKS6,
   // ---------------------------------------------------------------- maison
   neny: {
     start: { go: (s) => (did(s, 'nenyTalked') ? 'again' : 'hello') },
@@ -284,6 +286,7 @@ export const THOUGHTS = {
   ...THOUGHTS3,
   ...THOUGHTS4,
   ...THOUGHTS5,
+  ...THOUGHTS6,
   photo: 'Neny, Dada et moi devant la mer. J’avais six ans et j’étais convaincu que l’horizon était un mur.',
   headset: 'Le casque de Noro. Elle dit qu’il est prêté. Ça fait quatre ans.',
   book: 'Un guide des oiseaux. J’en suis à la page douze. Depuis mars.',

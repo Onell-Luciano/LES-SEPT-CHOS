@@ -28,6 +28,9 @@ export const PEOPLE = {
   joela: ['Joela', 'Elle a connu la forêt, quand les géants étaient cachés dedans.'],
   fano: ['Fano', 'Dix ans. Il a numéroté tous les baobabs. Le vingt-deux est à lui.'],
   toky: ['Toky', 'Guide dans les Tsingy. Il demande de bonnes chaussures, et pas trop de certitudes.'],
+  mirana: ['Mirana', 'Apprentie guide, « presque prête » depuis trois ans. Elle connaît les câbles par leur prénom.'],
+  vony: ['Vony', 'La mère de Toky. Elle a porté une station entière sur sa tête, en sifflant.'],
+  mamy: ['Mamy', 'Marin à Nosy Be. Il a un micro sous l’eau qui ne dit plus rien.'],
   tojo: ['Tojo', 'Va à l’école par le port. C’est un détour.'],
 };
 export const CLUES = {
@@ -65,6 +68,16 @@ export const CLUES = {
   young: 'Il n’y a presque pas de jeunes baobabs. On les broute, on les brûle, on marche dessus.',
   backRoom: 'L’adresse au dos de la photo n’était pas la mienne : c’était la pièce du fond, chez Neny. VATO y a eu un atelier. Il reste une caisse et une clé.',
   tsingy: 'Toky, guide dans les Tsingy, connaît « de la pierre ». Beaucoup de pierre.',
+  leftSandal: 'Un monsieur très poli est venu dans les Tsingy l’an dernier, avec une seule sandale : la gauche. Il est ressorti « plus petit ».',
+  key6: 'Neny m’a envoyé la clé de la pièce du fond. Elle ouvre quelque chose qui n’est pas à Tana.',
+  southWire: 'Un vieux fil de VATO va de pic en pic, vers le sud. Il ne chante plus. Ou bien c’est le sud qui ne répond pas.',
+  station5: 'La cinquième station est dans la pierre. Elle parle la première. Il faut la laisser finir.',
+  register: 'Quatre cent douze personnes ont prêté une voix à VATO. Une tablette par personne, et sur chaque tablette, une promesse.',
+  vonyVoice: 'Numéro un du registre : Vony, qui montait les batteries sur sa tête, en sifflant. On pourra la faire entendre quand quelqu’un la lui aura rapportée.',
+  vonyHalf: 'Numéro un du registre : une certaine Vony. Sa phrase est coupée. La moitié du câble est restée sous les pierres.',
+  line287: 'Ligne 287 : un cœur, à sept mois, dans la pièce du fond à Tana. C’est le mien. Le signal ne m’a pas choisi. Je suis dans une liste.',
+  vonyStory: 'Dera avait promis à Vony de revenir. Il est venu jusqu’à sa porte, et il n’a pas osé frapper.',
+  nosy: 'Mamy, à Nosy Be, garde un micro posé sous l’eau par VATO. Un relais, pas une station. Depuis mars, il ne dit plus rien.',
   deraPath: 'Dera est parti dans l’ouest, dans la mangrove, chez une femme qui s’appelle Fara.',
   voice: 'Une femme parle dans la station. Elle accepte qu’on garde sa voix, pas son nom.',
 };
@@ -78,8 +91,12 @@ export const SOUNDS = {
   hands: ['La table de tri', 'Antalaha. Des mains, et pas de noms'],
   giants: ['Le vent dans le géant creux', 'Menabe. Le relais ne garde rien : il laisse passer'],
   slack: ['L’étale', 'Quelque part dans l’ouest. L’eau, quand elle ne va nulle part'],
+  answer: ['La réponse de la pierre', 'Tsingy. Elle parle la première, il faut la laisser finir'],
+  whistle: ['Le sifflement de Vony', 'Numéro un du registre. Rendu à Vony, puis partagé avec son accord'],
 };
 export const SPECIES = {
+  sifaka: ['Sifaka de Decken', 'Un lémurien blanc crème à la face noire. Il saute de lame en lame, pieds nus. En danger critique d’extinction. Les bébés voyagent accrochés à leur mère.'],
+  roussette: ['Roussette de Madagascar', 'Une chauve-souris qui mange des fruits et dort dans les grottes. Dans le noir, elle s’oriente en claquant la langue et en écoutant l’écho.'],
   baobab: ['Renala, le baobab de Grandidier', 'Il ne pousse qu’à Madagascar, dans l’ouest. Vingt-cinq à trente mètres, un tronc lisse qui garde l’eau. Son nom veut dire « mère de la forêt ». Il perd ses feuilles à la saison sèche.'],
   sphinx: ['Sphinx', 'Un papillon de nuit qui boit sans se poser. Il vient à la tombée du jour, quand la fleur du baobab s’ouvre, et porte le pollen d’un géant à l’autre.'],
   zebu: ['Zébu', 'Une bosse, de grandes cornes, et beaucoup de caractère. Il tire les charrettes et piétine les rizières avant le repiquage.'],
@@ -106,4 +123,4 @@ export const COAST = [
   [44.2, -18.6], [44.02, -17.9], [44.4, -16.9], [44.45, -16.2], [45.35, -16.05], [46.3, -15.75], [47.0, -15.3], [47.45, -14.7],
   [47.95, -13.75], [48.75, -13.2], [48.95, -12.5],
 ];
-export const PLACES = { tana: ['Antananarivo', 47.52, -18.9], est: ['Forêt de l’Est', 48.45, -18.8], toamasina: ['Toamasina', 49.4, -18.15], sava: ['SAVA', 50.17, -14.27], mangrove: ['La mangrove', 46.3, -15.85], menabe: ['Menabe', 44.42, -20.25], tsingy: ['Tsingy', 44.8, -18.7] };
+export const PLACES = { tana: ['Antananarivo', 47.52, -18.9], est: ['Forêt de l’Est', 48.45, -18.8], toamasina: ['Toamasina', 49.4, -18.15], sava: ['SAVA', 50.17, -14.27], mangrove: ['La mangrove', 46.3, -15.85], menabe: ['Menabe', 44.42, -20.25], tsingy: ['Tsingy', 44.8, -18.7], nosybe: ['Nosy Be', 48.25, -13.35] };

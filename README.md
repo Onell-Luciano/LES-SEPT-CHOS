@@ -4,7 +4,7 @@ Une aventure narrative en 3D dans le navigateur, avec three.js. On y joue Nell, 
 
 > Écoute avant de choisir.
 
-L'histoire complète est décrite dans [la bible narrative](MADAGASCAR_LES_SEPT_ECHOS_BIBLE_NARRATIVE_V2.md). Ce dépôt contient les **chapitres 1 à 5**, jouables du début à la fin.
+L'histoire complète est décrite dans [la bible narrative](MADAGASCAR_LES_SEPT_ECHOS_BIBLE_NARRATIVE_V2.md). Ce dépôt contient les **chapitres 1 à 6**, jouables du début à la fin.
 
 ## Lancer le jeu
 
@@ -22,7 +22,7 @@ La page s'ouvre toute seule. `npm run build` prépare la version à publier dans
 | Touche | Action |
 | --- | --- |
 | Z Q S D ou flèches, souris | marcher, regarder |
-| E | parler, prendre, ouvrir, klaxonner en bajaj ; à maintenir puis relâcher pour les gestes de la vanille ; à presser en rythme pour tirer la corde ; pour appeler les zébus |
+| E | parler, prendre, ouvrir, klaxonner en bajaj ; à maintenir puis relâcher pour les gestes de la vanille ; à presser en rythme pour tirer la corde ; pour appeler les zébus ; pour claquer la langue et interroger la pierre |
 | Espace | en bajaj ou en charrette : conduite facile |
 | Molette ou flèches gauche et droite | régler le filtre de l'enregistreur (chapitre 2) ; tourner la tête derrière une vieille photo (chapitre 5) |
 | Maj, C | courir, s'accroupir |
@@ -89,6 +89,18 @@ Le Menabe n'a pas de station, seulement un relais secondaire. Une partie termin�
 
 Ce qui est vrai : le baobab *Adansonia grandidieri* s'appelle renala, « la mère de la forêt ». Il fleurit de mai à août, ses fleurs s'ouvrent vers le crépuscule et des sphinx les pollinisent. L'écorce prélevée pour faire des cordes laisse une cicatrice sans tuer l'arbre, et les jeunes arbres manquent ([Wikipedia](https://en.wikipedia.org/wiki/Adansonia_grandidieri)). L'allée des baobabs est le reste d'une forêt dense, défrichée pour l'agriculture ([Wikipedia](https://en.wikipedia.org/wiki/Avenue_of_the_Baobabs)). Les cicatrices à sept traits, l'arbre creux qui chante et la plantation du jeu sont inventés. L'âge des arbres donné par les personnages est une façon de parler.
 
+## Le chapitre 6 : le registre de pierre
+
+1. **Au pied du mur** : rencontrer Toky, enfiler un baudrier, et se présenter à la pierre en claquant la langue.
+2. **Entre les lames** : trois carrefours où l'écho indique le bon passage, puis un choix de route.
+3. **La route choisie** : la fente étroite, la longue passerelle ou l'ancien pont à réparer.
+4. **La chambre** : traverser la grotte sans lampe, ouvrir la cinquième station, répondre à la pierre et lire son registre.
+5. **Trois semaines plus tard** : ce que la route choisie a changé, et une voix à rendre à Vony, numéro un du registre.
+
+On ne peut ni tomber ni se perdre pour de bon. Le registre rappelle des promesses faites dans les chapitres précédents. Une partie terminée au chapitre 5 continue avec « Continuer ».
+
+Ce qui est vrai : l'eau a taillé ces lames de calcaire, et « tsingy » désigne un endroit où l'on ne peut pas marcher pieds nus ([Wikipedia](https://en.wikipedia.org/wiki/Tsingy_de_Bemaraha_National_Park)). Beaucoup de canyons sont d'anciennes grottes effondrées ([NASA](https://earthobservatory.nasa.gov/images/41407/tsingy-de-bemaraha-national-park-madagascar)). La visite se fait avec un guide et un baudrier, surtout d'avril à novembre ([Rainbow Tours](https://www.rainbowtours.co.uk/madagascar/western-dry-forests/tsingy-de-bemaraha-national-park)). Le sifaka de Decken y vit, et il est en danger critique ([Wikipedia](https://en.wikipedia.org/wiki/Von_der_Decken%27s_sifaka)). La roussette de Madagascar dort dans des grottes et se repère en claquant la langue ([Animal Diversity Web](https://animaldiversity.org/accounts/Rousettus_madagascariensis/)) ; sa présence dans les Tsingy de Bemaraha n'est pas confirmée. La station, le registre, les pierres qui chantent, les règles de l'écho et la fente où boivent les sifakas sont inventés.
+
 ## Les sept stations
 
 Il y a exactement sept stations VATO. Une région n'en a pas forcément une : les autres installations sont des relais secondaires, qui transmettent sans rien garder. L'onglet Carte du carnet montre celles que l'on a trouvées.
@@ -99,7 +111,7 @@ Il y a exactement sept stations VATO. Une région n'en a pas forcément une : le
 | 2 | Quai de Toamasina | un filtre à régler derrière les moteurs | 2 |
 | 3 | SAVA | une odeur à suivre jusqu'à son absence | 3 |
 | 4 | Mangrove de l'Ouest | l'étale, quand l'eau ne va nulle part | 4 |
-| 5 | Tsingy | une faille étroite et l'écho de la pierre | à venir |
+| 5 | Tsingy | finir la phrase que la pierre commence | 6 |
 | 6 | Le Sud | se taire | à venir |
 | 7 | Hautes Terres | une voix mal copiée | à venir |
 
@@ -117,4 +129,4 @@ VATO et les Sept Échos sont une fiction. Ils ne représentent aucune tradition 
 | `src/world` | personnages, animaux, plantes, ville, ciel |
 | `src/game.js`, `src/ui.js`, `src/audio.js` | moteur, interface, son synthétisé |
 
-Pour corriger une réplique, il suffit de modifier `src/content/dialogues.js` (chapitre 1), `src/content/chapitre2.js` (chapitre 2), `src/content/chapitre3.js` (chapitre 3), `src/content/chapitre4.js` (chapitre 4) ou `src/content/chapitre5.js` (chapitre 5). La liste des stations et des relais est dans `src/content/stations.js`.
+Pour corriger une réplique, il suffit de modifier `src/content/dialogues.js` (chapitre 1), `src/content/chapitre2.js` (chapitre 2), `src/content/chapitre3.js` (chapitre 3), `src/content/chapitre4.js` (chapitre 4), `src/content/chapitre5.js` (chapitre 5) ou `src/content/chapitre6.js` (chapitre 6). La liste des stations et des relais est dans `src/content/stations.js`.

@@ -1203,9 +1203,9 @@ export const shoots = {
     ui.recap(state.decisions, 'Dans mille ans, un peu d’ombre.');
     G.unlock();
     await G.wait(1);
-    const i = await G.ask(ui.choose([{ text: 'Relire mon carnet' }, { text: 'Revenir au menu' }]));
-    if (i === 0) { ui.card(''); await G.ask(ui.notebook(state, 'choix')); }
+    const i = await G.ask(ui.choose([{ text: 'Partir pour les Tsingy (chapitre 6)' }, { text: 'Relire mon carnet' }, { text: 'Revenir au menu' }]));
+    if (i === 1) { ui.card(''); await G.ask(ui.notebook(state, 'choix')); }
     await G.fade(1, 1.4);
-    return null;
+    return i === 0 ? 'gate' : null;
   },
 };

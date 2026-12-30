@@ -133,6 +133,7 @@ export class Game {
       const k = this.opt.keys;
       if (e.code === k.use && this.spot) this.useSpot(this.spot);
       else if (e.code === k.use && this.ride) this.ride.honk();
+      else if (e.code === k.use) this.place.onUse?.();
       else if (e.code === k.book) this.notebook();
       else if (e.code === k.hint) this.hint();
       else if (e.code === k.crouch) this.nell.crouch = !this.nell.crouch;
@@ -144,7 +145,7 @@ export class Game {
     addEventListener('blur', () => this.keys.clear());
     addEventListener('mousemove', (e) => {
       const locked = document.pointerLockElement === this.canvas;
-      if (this.ui.picker) { if (locked) this.ui.picker.move(e.movementY); return; }
+      if (this.ui.picker) { if (locked) this.ui.picker.move(e.movementY, e.movementX); return; }
       if (!locked && !(this.drag && e.buttons)) return;
       this.turn(e.movementX, e.movementY);
     });
@@ -152,7 +153,7 @@ export class Game {
       this.audio.start();
       if (this.ui.$.panel.classList.contains('on')) return;
       this.drag = e.target === this.canvas;
-      if (this.ui.picker) { if (document.pointerLockElement) this.ui.picker.click(); return; }
+      if (this.ui.picker) { if (document.pointerLockElement) this.ui.picker.click(); else if (this.ui.picker.world) this.lock(); return; }
       if (this.ui.advance && !this.ui.thinking) { this.ui.advance(); return; }
       if (this.shooting && !this.busy) { this.shoot(); return; }
       this.lock();
@@ -191,6 +192,7 @@ export class Game {
     const { outfit, hair, bag } = this.state.look;
     const o = { ...OUTFITS[outfit], hair, bag: this.withBag ? bag : null };
     if (this.state.flags.jacket) o.over = '#d8a227';
+    o.harness = Boolean(this.withHarness);
     this.nell.wear(o);
   }
 
@@ -218,6 +220,7 @@ export class Game {
       this.pitch = -0.1;
     }
     this.sky.shadows(this.level.shadow, place.shadowSpan ?? 16);
+    this.sky.sun.shadow.normalBias = place.bias ?? 0.05;
     this.placeCamera(1, true);
     try {
       return await module.script(this, this.place) ?? null;
@@ -241,7 +244,7 @@ export class Game {
     this.ui.hush(); this.ui.pull(null); this.ui.ring(null); this.ui.thermo(null); this.ui.$.eyes.style.opacity = 0; this.ui.bars(false); this.ui.goal(''); this.ui.use(null); this.ui.marker(null); this.ui.direction(null); this.ui.recorder(null); this.ui.photoFrame(null); this.ui.oldPhoto(null); this.ui.keys([]); this.ui.card(''); this.ui.skip(null); this.ui.clearEchoes();
     this.busy = 0; this.cineN = 0; this.shot_ = null; this.recording = false; this.shooting = false; this.goal_ = null; this.onSkip = null; this.actors = {}; this.spot = null; this.running = false; this.quitting = false;
     if (this.nell) Object.assign(this.nell, { scripted: false, want: 'stand', crouch: false, lookAt: null, speed: 0, talking: 0 });
-    this.ride = null; this.camD = undefined;
+    this.ride = null; this.camD = undefined; this.withHarness = false;
     this.nell?.hold(null);
     this.nell?.body.rotation.set(0, 0, 0);
     this.nell?.body.position.set(0, 0, 0);
@@ -330,7 +333,7 @@ export class Game {
     const talk = new Talk(graph, this.state);
     const speak = async (who, text) => {
       const h = who === 'Nell' ? nell : this.actors[who];
-      const box = who.startsWith('Voix') && this.place.voiceShot;
+      const box = this.place.lineShot?.(id, talk.id) || (who.startsWith('Voix') && this.place.voiceShot);
       if (box) this.shot(...box); else this.frameTalk(h ?? nell, h === nell || !h ? other : nell);
       if (h) { h.talking = 99; if (!phone && h.want === 'stand') h.want = 'talk'; }
       await this.ask(this.ui.line({ who, text }));
@@ -376,7 +379,7 @@ export class Game {
   }
 
   inside(p) {
-    if (p.y < this.place.ground(p.x, p.z) + 0.2) return true;
+    if (p.y < this.place.ground(p.x, p.z) + 0.2 || this.place.wall?.(p)) return true;
     if (this.place.seeThrough) return false;
     return this.place.solids.some((s) => (s.h ?? 0) > 1.2 && this.hit(s, p.x, p.z, 0.12) && p.y < (s.top ??= this.place.ground(s.x, s.z) + s.h));
   }
@@ -411,11 +414,12 @@ export class Game {
     this.shot_ = { from: from.clone(), look: look.clone(), to: (to ?? from).clone(), lookTo: (lookTo ?? look).clone(), time, fov, t: 0, ease };
   }
 
-  async walk(h, path, { speed = 1.35, stop = 0.15 } = {}) {
+  async walk(h, path, { speed = 1.35, stop = 0.15, stopIf } = {}) {
     const [x, z] = path[0];
     let i = 0;
     const q = path.length > 1 ? path : [[x, z]];
     await this.until((dt) => {
+      if (stopIf?.()) { h.speed = 0; return true; }
       const [tx, tz] = q[i];
       const p = h.position;
       const dx = tx - p.x;
@@ -803,7 +807,7 @@ export class Game {
         this.ui.photoFrame({ subject: this.subject, text: this.subject?.text ?? '' });
       }
       const m = this.place.mics;
-      const K = this.busy ? [] : [...(this.debug || document.pointerLockElement ? [] : [['Clic', 'regarder autour']]), ['book', 'carnet'], ['hint', 'indice'], ...(m ? [['record', this.recording ? 'ranger l’enregistreur' : 'enregistreur'], ['crouch', this.nell.crouch ? 'se relever' : 's’accroupir']] : []), ...(this.place.camera !== false ? [['photo', 'photo']] : [])];
+      const K = this.busy ? [] : [...(this.debug || document.pointerLockElement ? [] : [['Clic', 'regarder autour']]), ...(this.place.onUse && !this.spot ? [['use', 'claquer la langue']] : []), ['book', 'carnet'], ['hint', 'indice'], ...(m ? [['record', this.recording ? 'ranger l’enregistreur' : 'enregistreur'], ['crouch', this.nell.crouch ? 'se relever' : 's’accroupir']] : []), ...(this.place.camera !== false ? [['photo', 'photo']] : [])];
       this.ui.keys(this.ride && !this.busy ? this.ride.keysHud?.() ?? [['forward', 'avancer'], ['left', ''], ['right', 'tourner'], ['use', 'klaxon'], ['Espace', this.ride.auto ? 'reprendre le guidon' : 'conduite facile'], ['hint', 'indice']] : K);
     }
     this.sky.update(dt, this.shot_ && this.place.shadowOnShot !== false ? v1.copy(this.shot_.look).setY(this.nell?.position.y ?? 0) : this.nell?.position ?? this.look);

@@ -34,7 +34,7 @@ export class Echo {
 }
 
 /** Calcaire gris, strié par la pluie. `echo` : l'objet Echo de la scène. */
-export function stone(echo, { moss = 0, side = THREE.FrontSide, flat = true, warm = 0 } = {}) {
+export function stone(echo, { moss = 0, side = THREE.FrontSide, flat = true, warm = 0, deep = 0 } = {}) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, side, flatShading: flat });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, echo.u);
@@ -53,10 +53,11 @@ export function stone(echo, { moss = 0, side = THREE.FrontSide, flat = true, war
         eN=sa*.55+sb*.45;
         diffuseColor.rgb*=.66+.5*sa*(.6+.5*sb)+.16*sc;
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.11,.12),smoothstep(.62,.86,sa)*.42);
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.44,.26),smoothstep(.6,.9,sc)*${(0.2 + warm * 0.4).toFixed(2)});
-        ${moss ? `diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.24,.10),smoothstep(3.4,.1,vW.y+sb*1.6)*${moss.toFixed(2)});` : ''}`)
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.44,.26),smoothstep(.6,.9,sc*.7+sb*.4)*${(0.2 + warm * 0.4).toFixed(2)});
+        ${deep ? `{ float sd=ns(vec2(vW.x*3.4+vW.z*2.8,vW.y*.07)), se=ns(vec2(vW.x*11.-vW.z*9.,vW.y*.3)); diffuseColor.rgb*=mix(.5,1.32,smoothstep(.22,.74,sd*.7+se*.3))*mix(vec3(.72,.76,.8),vec3(1.62,1.46,1.2),smoothstep(1.,11.,vW.y+sd*3.)); }` : ''}
+        ${moss ? `diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.23,.10),smoothstep(3.,.1,vW.y+sb*1.9)*${moss.toFixed(2)});` : ''}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        for(int i=0;i<${WAVES};i++){ float d=distance(vW,uE[i].xyz), k=d-uE[i].w; float ring=exp(-k*k*2.6)*1.15+step(k,0.)*exp(k*.34)*.42; totalEmissiveRadiance+=uEC*ring*uEA[i]*(.22+1.05*eN*eN); }
+        for(int i=0;i<${WAVES};i++){ float d=distance(vW,uE[i].xyz), k=d-uE[i].w; float ring=exp(-k*k*2.6)*1.15+step(k,0.)*exp(min(k,0.)*.34)*.42; totalEmissiveRadiance+=uEC*ring*uEA[i]*(.22+1.05*eN*eN); }
         totalEmissiveRadiance+=uEC*uGlow*.05*eN;`);
   };
   return m;
@@ -153,7 +154,7 @@ export class Maze {
 }
 
 /** Les parois : cannelées, creusées en bas, déchiquetées en haut. H(x,z) : leur hauteur. */
-export function cliffs(root, maze, mat, H, { step = 0.6, lean = 0.5, rows = [0, 0.05, 0.12, 0.22, 0.36, 0.52, 0.7, 0.86, 1], skip = () => false, base = -0.3 } = {}) {
+export function cliffs(root, maze, mat, H, { step = 0.6, lean = 0.5, amp = 1, rows = [0, 0.05, 0.12, 0.22, 0.36, 0.52, 0.7, 0.86, 1], skip = () => false, base = -0.3 } = {}) {
   const pos = [];
   const col = [];
   const c = new THREE.Color();
@@ -163,14 +164,14 @@ export function cliffs(root, maze, mat, H, { step = 0.6, lean = 0.5, rows = [0, 
     const [gx, gz] = maze.grad(x, z);
     const fl = (noise(x * 2.1 + z * 1.3, z * 2.1 + y * 0.12) - 0.5) * 0.55; // cannelures verticales
     const ledge = (noise(x * 0.5 + 7, y * 0.55 + z * 0.4) - 0.5) * 0.9 * smooth(0, 1.5, y);
-    const o = Math.max(-0.42, fl + ledge * 0.6 + (y > 0.2 && y < 1.4 ? 0.16 : 0) - lean * smooth(0.12, 0.5, t) * 0.6 + smooth(0.62, 1, t) * 1.1);
+    const o = Math.max(-0.42 * amp, (fl + ledge * 0.6) * amp + (y > 0.2 && y < 1.4 ? 0.16 : 0) - lean * smooth(0.12, 0.5, t) * 0.6 + smooth(0.62, 1, t) * 1.1);
     return [x + gx * o, y + (t === 1 ? (noise(x * 1.9, z * 1.9) - 0.5) * 3 : 0), z + gz * o];
   };
   for (const [A, B] of maze.edge(step)) {
     if (skip((A[0] + B[0]) / 2, (A[1] + B[1]) / 2)) continue;
     for (let q = 0; q < rows.length - 1; q++) {
       const [a, b, e, f] = [P(A, rows[q]), P(B, rows[q]), P(B, rows[q + 1]), P(A, rows[q + 1])];
-      for (const v of [a, b, e, a, e, f]) { pos.push(...v); shade(0.16 + (v[1] / 16) * 0.62 + noise(v[0], v[1] * 0.4 + v[2]) * 0.16, c); col.push(c.r, c.g, c.b); }
+      for (const v of [a, e, b, a, f, e]) { pos.push(...v); shade(0.3 + (v[1] / 16) * 0.5 + noise(v[0], v[1] * 0.4 + v[2]) * 0.16, c); col.push(c.r, c.g, c.b); }
     }
   }
   const m = mesh(pos, col, mat);
@@ -186,13 +187,13 @@ export function needles(root, spots, mat, r, { cast = true, o = {} } = {}) {
 }
 
 /** Le sol des couloirs : terre sombre, feuilles, cailloux. */
-export function floor(root, maze, echo, { y = (x, z) => 0, step = 1, dark = '#4a4434', light = '#7d7358', margin = 1.6, mat } = {}) {
+export function floor(root, maze, echo, { y = (x, z) => 0, step = 1, dark = '#4a4434', light = '#7d7358', margin = 1.6, mat, skip = () => false } = {}) {
   const [x0, z0, x1, z1] = maze.box;
   const pos = [];
   const col = [];
   const [a, b, c] = [new THREE.Color(dark), new THREE.Color(light), new THREE.Color()];
   for (let z = z0; z < z1; z += step) for (let x = x0; x < x1; x += step) {
-    if (maze.raw(x + step / 2, z + step / 2) > margin) continue;
+    if (maze.raw(x + step / 2, z + step / 2) > margin || skip(x + step / 2, z + step / 2)) continue;
     for (const [i, j] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) { const [px, pz] = [x + i * step, z + j * step]; pos.push(px, y(px, pz), pz); c.lerpColors(a, b, noise(px * 0.8, pz * 0.8) * 0.75 + (maze.raw(px, pz) < -1 ? 0.15 : 0)); col.push(c.r, c.g, c.b); }
   }
   const m = mesh(pos, col, mat ?? stone(echo, { flat: false }), { cast: false });

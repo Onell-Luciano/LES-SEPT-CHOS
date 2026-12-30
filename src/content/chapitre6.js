@@ -37,7 +37,7 @@ export const TALKS6 = {
       ],
     },
     cables: { who: 'Mirana', text: 'Tous. Après chaque saison des pluies. Je les connais par leur prénom. Celui-là, c’est Bruno, il grince.' },
-    void: { who: 'Mirana', text: 'Trente mètres, par endroits. Après, on arrête de compter. Ça n’apprend plus rien.' },
+    void: { who: 'Mirana', text: 'Trente mètres, par endroits. Après, on arrête de compter. Ça n’apprend plus rien. Et si un câble grince, c’est Bruno. Il est solide, il aime juste qu’on le sache.' },
   },
   hello: {
     start: { who: 'Toky', text: 'Avant d’entrer, on se présente. Claque la langue, une fois, en face du mur. Et surtout, tais-toi après.' },
@@ -167,7 +167,7 @@ export const TALKS6 = {
         { tone: 'Direct', text: 'On a quand même trouvé le registre.', fx: { flags: { repaired6: false }, trust: { toky: -2 }, after: ['passage', 'On a trouvé le registre deux heures plus tôt. La fente est fermée, et les sifakas font le tour.'] }, go: 'a4' },
       ],
     },
-    a3: { who: 'Toky', text: 'Pas toutes. Celles du bas tiennent les autres. Tu toqueras avant de tirer. Tu vois, tu apprends dans le mauvais ordre, mais tu apprends.' },
+    a3: { who: 'Toky', text: 'Pas toutes. Il y en a qui portent les autres. Tu toqueras avant de tirer. Tu vois, tu apprends dans le mauvais ordre, mais tu apprends.' },
     a4: { who: 'Toky', text: 'Oui. Il attendait depuis vingt-cinq ans. Il n’était pas à deux heures près. Va voir ma mère, elle t’attend. Elle, elle t’attend.' },
     b: { who: 'Toky', fx: { after: ['passage', 'La fente n’a pas bougé. Une classe est montée s’asseoir au belvédère. Onze secondes de silence : c’est un record.'] }, text: 'La fente est tranquille. J’ai emmené une classe à l’endroit où on s’assoit. Trente-deux enfants. Ils se sont tus onze secondes. C’est un record, je l’ai noté.', go: 'b2' },
     b2: { who: 'Toky', text: 'Et le registre est au sec. On lit une tablette par soir, avec ceux du village. On retrouve des gens. Va voir ma mère. Elle a mis une robe.' },
@@ -194,7 +194,8 @@ export const TALKS6 = {
     whole: { who: 'Vony', fx: { trust: { vony: 1 } }, text: 'J’avais trente-deux ans. Écoute-moi ça. J’avais du souffle, et une batterie sur la tête.', go: 'free' },
     free: { who: 'Vony', text: 'Voilà. Quelqu’un me l’a rapportée, et il avait mangé. Tu peux la faire entendre à qui tu veux, maintenant. C’était ça, le marché.' },
     mend: { who: 'Vony', fx: { trust: { vony: 1 } }, text: 'Il manque la fin. C’était la meilleure partie. …Bon. Pousse-toi, je vais la refaire.', go: 'again' },
-    again: { who: 'Nell', text: 'Elle a sifflé la fin. Un peu plus bas, un peu plus lentement. Vingt-cinq ans de différence, et pas une fausse note. La pierre a répondu aux deux.' },
+    again: { who: 'Nell', text: 'Elle a sifflé la fin. Un peu plus bas, un peu plus lentement. Vingt-cinq ans de différence, et pas une fausse note. La pierre a répondu aux deux.', go: 'both' },
+    both: { who: 'Vony', text: 'Voilà. Maintenant elle est entière. Tu peux la faire entendre à qui tu veux. Quelqu’un me l’a rapportée, et il avait mangé.' },
     miss: { who: 'Vony', text: 'Il manque la fin. …Ce n’est pas grave. Je la connais. Mais je croyais que je l’entendrais.', go: 'miss2' },
     miss2: { who: 'Nell', text: 'Elle n’a rien reproché à personne. Elle a repris le bol. Je l’ai suivie des yeux jusqu’à la porte.' },
   },
@@ -215,7 +216,7 @@ export const THOUGHTS6 = {
   pachy: 'Un tronc gonflé comme une bouteille, planté dans une fissure, sans un gramme de terre. Il a l’air de très bien le prendre.',
   bowl6: 'Un feu, une marmite, six bols. Quelqu’un ici compte les gens avant de cuisiner.',
   board6: '« TSINGY : GUIDE OBLIGATOIRE, BAUDRIER OBLIGATOIRE. » Et dessous, à la main : « Modestie conseillée. »',
-  dead1: 'Cul-de-sac. Une fougère, trois gouttes d’eau, et un gecko qui me regarde comme si j’étais entré sans frapper.',
+  cul6: 'Cul-de-sac. Une fougère, trois gouttes d’eau, et un gecko qui me regarde comme si j’étais entré sans frapper.',
   dead2: 'Bouché. Il y a un petit tas de coquilles d’escargot, très bien rangées. Quelqu’un mange ici, et il est soigneux.',
   dead3: 'Quelqu’un a gravé « JULIEN 2009 » dans la pierre. Elle a mis des siècles à pousser. Il a mis cinq minutes. J’espère que Julien va bien, et qu’il y repense la nuit.',
   hole6: 'Le sol s’arrête. Il y a de l’air froid qui monte, et rien d’autre. C’est donc ça, une pierre qui ne répond pas.',
@@ -249,13 +250,17 @@ export const SONG = [[1, 3], [2, 0, 3], [0, 2, 1, 3]];
 /** Les pierres de l'éboulis : celles qu'on peut tirer sonnent clair, les autres portent le tas. */
 export const RUBBLE = [{ x: -0.9, y: 0.3, ok: false }, { x: 0.1, y: 0.35, ok: false }, { x: 0.95, y: 0.3, ok: true }, { x: -0.45, y: 1, ok: true }, { x: 0.5, y: 1.05, ok: true }];
 
+/** Le visage de Perline sur l'affiche de l'acheteur, et personne pour la faire retirer. */
+const poster = (s) => did(s, 'contract') === 'exclusive' && !did(s, 'repaired3');
+/** Une ligne du registre peut dépendre de ce que Nell a fait. */
+export const told = (x, s) => (typeof x === 'function' ? x(s) : x);
 /** Le registre. `kept` dit si la promesse a été tenue, d'après ce que Nell a fait depuis le début. */
 export const LEDGER = [
   { n: 1, who: 'Vony', what: 'Un sifflement, batterie sur la tête', vow: 'La faire entendre quand quelqu’un la lui rapportera', kept: () => null, wait: 'À faire. Elle habite au pied du mur.' },
   { n: 14, who: '(sans nom)', what: 'Une femme parle de la forêt de l’Est', vow: 'Garder la voix, jamais le nom', kept: (s) => did(s, 'station') !== 'public' || Boolean(did(s, 'repaired')), yes: 'Tenue. Personne ne sait qui elle est.', no: 'Fragile. Des gens cherchent l’endroit où elle parle.' },
   { n: 96, who: 'Le chanteur du quai', what: 'Une chanson pour lever les charges', vow: 'Dire qu’elle est au quai, pas à lui', kept: (s) => did(s, 'credit') !== 'name', yes: 'Tenue. La chanson est au quai.', no: 'Pas tenue. J’ai écrit son nom, et il avait dit non.' },
-  { n: 131, who: 'La table de Perline', what: 'Des mains qui trient', vow: 'Les mains, et rien d’autre', kept: (s) => did(s, 'tale') !== 'stolen', yes: 'Tenue. Des mains, et pas de noms.', no: 'Pas tenue. L’enregistreur tournait encore pendant son histoire.' },
-  { n: 188, who: 'Fara', what: 'Deux voix qui ne sont pas d’accord', vow: 'Demander aux gens d’ici avant de dire où', kept: (s) => did(s, 'place4') !== 'exact', yes: 'Tenue. On ne sait pas où, et c’est très bien.', no: 'Pas tenue. L’endroit exact est écrit dans l’archive.' },
-  { n: 233, who: 'Haja', what: 'Une photo sans personne dedans', vow: 'La prochaine fois, demander où se mettre', kept: (s) => (did(s, 'fame') === 'shared' ? true : Boolean(did(s, 'repaired5'))), yes: 'Tenue. C’est sa fille qui l’a tenue.', no: 'Pas encore. Il y a une boîte sous un lit, ou trop de monde sur la route.' },
+  { n: 131, who: 'La table de Perline', what: 'Des mains qui trient', vow: 'Les mains, et rien d’autre', kept: (s) => !poster(s) && (did(s, 'tale') !== 'stolen' || Boolean(did(s, 'taleErased'))), yes: (s) => (did(s, 'tale') === 'stolen' ? 'Réparée. J’avais gardé son histoire. Je l’ai effacée devant elle.' : 'Tenue. Des mains, et pas de noms.'), no: (s) => (poster(s) ? 'Pas tenue. Le son n’a gardé que des mains, mais son visage a fini sur une affiche.' : 'Pas tenue. L’enregistreur tournait encore pendant son histoire.') },
+  { n: 188, who: 'Fara', what: 'Deux voix qui ne sont pas d’accord', vow: 'Demander aux gens d’ici avant de dire où', kept: (s) => did(s, 'place4') !== 'exact', yes: 'Tenue. On ne sait pas où, et c’est très bien.', no: 'Pas tenue. J’ai donné l’endroit exact. Noro a retiré le point, mais deux bateaux l’avaient déjà lu.' },
+  { n: 233, who: 'Haja', what: 'Une photo sans personne dedans', vow: 'La prochaine fois, demander où se mettre', kept: (s) => (did(s, 'fame') === 'shared' ? true : Boolean(did(s, 'repaired5'))), yes: 'Tenue. C’est sa fille qui l’a tenue.', no: (s) => (did(s, 'fame') === 'locked' ? 'Pas encore. Les images sont restées dans une boîte, et personne n’a rien demandé.' : 'Pas encore. Il y a trop de monde sur la route, et personne n’a demandé où se mettre.') },
   { n: 287, who: '…', what: 'Un cœur, à sept mois. Pièce du fond, Tana', vow: 'À redemander à l’intéressé, quand il saura répondre', kept: () => null, wait: 'Personne ne lui a encore demandé.', me: true },
 ];

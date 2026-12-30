@@ -973,7 +973,7 @@ export const spring = {
     if (f.channel === 'open') { look('tours', V(5.2, 3, 33.6), 'Lire la pancarte', 3.6); place(P.fara, 1.6, 33.4, 0.2); } else place(P.fara, 1.4, 33, 0.1);
     if (f.channel === 'block') look('sale', V(3.6, 2, 34.4), 'Lire la petite pancarte', 3);
     if (f.channel === 'study') { look('perches', V(6.4, 0.4, 7), 'Regarder les perches', 5); look('quiet4', V(-3.8, 0.6, -45.4), 'Lire la pancarte', 5.4); }
-    look('bed', V(-3, -1, 0), 'Regarder les racines, d’en bas', 4.6);
+    look('bed4', V(-3, -1, 0), 'Regarder les racines, d’en bas', 4.6);
 
     G.cine(true);
     if (f.channel === 'open') { G.shot(V(-2.4, 2.6, 30.5), V(3, -0.4, 19), { to: V(-2.6, 2.9, 31.4), lookTo: V(5, 2, 32), time: 9, fov: 54 }); } else if (f.channel === 'block') G.shot(V(1, 2.2, 29.6), V(4, 1.5, 35), { to: V(-1.4, 2.8, 27), lookTo: V(3.4, 1.5, 35), time: 9, fov: 50 }); else G.shot(V(1.2, 0.6, 20), V(3.4, 0.2, 6), { to: V(1.4, 1.9, 24), lookTo: V(2, -0.2, 4), time: 9, fov: 50 });

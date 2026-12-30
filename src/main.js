@@ -22,15 +22,16 @@ import { grove } from './places/vanilleraie.js';
 import { yard, trace, lamps, moons } from './places/cour.js';
 import { ebb, mud, flood, palaver, spring } from './places/mangrove.js';
 import { dust, giants, hollow, sheet, shoots } from './places/menabe.js';
+import { gate, maze, crack, heights, chamber, reply } from './places/tsingy.js';
 
-const PLACES = { home, street, road, forest, later, dusk, arrive, quay, downpour, night, tendays, grove, yard, trace, lamps, moons, ebb, mud, flood, palaver, spring, dust, giants, hollow, sheet, shoots };
+const PLACES = { home, street, road, forest, later, dusk, arrive, quay, downpour, night, tendays, grove, yard, trace, lamps, moons, ebb, mud, flood, palaver, spring, dust, giants, hollow, sheet, shoots, gate, maze, crack, heights, chamber, reply };
 const query = new URLSearchParams(location.search);
 const opt = loadOptions();
 const audio = new Sound(opt);
 const ui = new UI(opt, audio);
 ui.onTape = (id) => {
   audio.start();
-  ({ giants: () => audio.giantsTape(), slack: () => audio.slack(), signal: () => { for (let i = 0; i < 7; i++) setTimeout(() => audio.echo(i), i * 900); }, drop: () => { for (let i = 0; i < 3; i++) setTimeout(() => audio.drop(null), i * 800); }, bamboo: () => { for (let i = 0; i < 9; i++) setTimeout(() => audio.bamboo(null), i * 260); }, indri: () => audio.indri(null, 0.9), voice: () => { for (let i = 0; i < 12; i++) setTimeout(() => audio.murmur('Voix enregistrée'), i * 130); }, quay: () => { for (let i = 0; i < 3; i++) audio.heave(audio.bus?.nature, i, { t: i * 2.4 }); }, hands: () => audio.hands(null, 6) })[id]?.();
+  ({ answer: () => audio.stoneTape(), whistle: () => audio.whistle(null), giants: () => audio.giantsTape(), slack: () => audio.slack(), signal: () => { for (let i = 0; i < 7; i++) setTimeout(() => audio.echo(i), i * 900); }, drop: () => { for (let i = 0; i < 3; i++) setTimeout(() => audio.drop(null), i * 800); }, bamboo: () => { for (let i = 0; i < 9; i++) setTimeout(() => audio.bamboo(null), i * 260); }, indri: () => audio.indri(null, 0.9), voice: () => { for (let i = 0; i < 12; i++) setTimeout(() => audio.murmur('Voix enregistrée'), i * 130); }, quay: () => { for (let i = 0; i < 3; i++) audio.heave(audio.bus?.nature, i, { t: i * 2.4 }); }, hands: () => audio.hands(null, 6) })[id]?.();
 };
 const tape = ui.onTape;
 
@@ -62,7 +63,8 @@ async function main() {
     if (G.state.scene === 'end2') scene = 'grove'; // et le chapitre 2 aussi
     if (G.state.scene === 'end3') scene = 'ebb';
     if (G.state.scene === 'end4') scene = 'dust';
-    if (G.state.scene === 'end5') scene = 'shoots';
+    if (G.state.scene === 'end5') scene = 'gate';
+    if (G.state.scene === 'end6') scene = 'reply';
     while (scene) scene = await G.play(PLACES[scene], scene);
     G.unlock();
   }

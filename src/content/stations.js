@@ -11,7 +11,7 @@ export const STATIONS = [
   { n: 2, name: 'La station démontée', place: 'Quai de Toamasina', look: 'Une caisse grise marquée V-2', lock: 'Un filtre à régler, derrière les moteurs', keeps: 'La chanson du quai', teller: 'Vola et les dockers', trace: 'crate', found: (s) => s.sounds.quay !== undefined || Boolean(s.flags.credit) },
   { n: 3, name: 'La boîte qui ne sent rien', place: 'SAVA', look: 'Un coffret sans odeur, dans un village qui sent tout', lock: 'Une odeur à suivre jusqu’à son absence', keeps: 'Le bruit d’une table, avec accord', teller: 'Perline', trace: 'vanille', found: has('dera2') },
   { n: 4, name: 'Le mât dans l’eau', place: 'Quelque part dans l’ouest', look: 'Un mât sur pilotis, au bout du vieux chenal', lock: 'L’étale : quand l’eau ne va nulle part', keeps: 'Deux voix qui ne sont pas d’accord', teller: 'Fara', trace: 'chenal', found: (s) => s.sounds.slack !== undefined || has('fragment')(s) },
-  { n: 5, place: 'Tsingy', lock: 'Une faille étroite, et l’écho de la pierre', found: has('station5') },
+  { n: 5, name: 'Le registre de pierre', place: 'Tsingy', look: 'Quatre cent douze tablettes dans une grotte, et un fil de cuivre', lock: 'Quatre pierres qui chantent : répondre, mais seulement quand elles ont fini', keeps: 'Les promesses faites à ceux qui ont prêté leur voix', teller: 'Vony', trace: 'passage', found: has('station5') },
   { n: 6, place: 'Le Sud', lock: 'Se taire', found: has('station6') },
   { n: 7, place: 'Hautes Terres', lock: 'Une voix mal copiée', found: has('station7') },
 ];

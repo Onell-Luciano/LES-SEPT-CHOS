@@ -304,7 +304,7 @@ export const THOUGHTS4 = {
   dead1: 'Fermé. L’eau hésite, les feuilles aussi. Demi-tour.',
   tamarind: 'Un tamarinier, et l’ombre de tout un village dessous. C’est ici que les choses se décident depuis avant les chaises.',
   model: 'Le dessin de Lanto. L’eau est bleue, les gens sourient, et il n’y a pas de vase.',
-  bed: 'Je marche au fond du chenal. Les racines sont plus hautes que moi. Il y a un mois, je passais là-haut, en pagayant.',
+  bed4: 'Je marche au fond du chenal. Les racines sont plus hautes que moi. Il y a un mois, je passais là-haut, en pagayant.',
   tours: '« MANGROVE TOURS ». Une palme en plastique clouée sur une vraie.',
   sale: 'La pirogue de Tovo. « À VENDRE », écrit très petit. On dirait qu’elle espère ne pas être lue.',
   perches: 'Des perches avec un bouquet de feuilles au bout. Un virage, un bouquet. Personne n’a eu besoin d’orange.',

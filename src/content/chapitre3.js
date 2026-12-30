@@ -331,7 +331,7 @@ export const THOUGHTS3 = {
   blankets: 'Sous la laine, c’est chaud comme un ventre. Ça sent le pruneau et le vieux livre.',
   store: 'Des malles, du papier ciré, des bottes nouées au raphia. Des mois de patience, empilés.',
   hens: 'La poule brune me regarde comme si je lui devais de l’argent.',
-  poster: 'Perline, en grand, qui sourit. Elle avait dit : mes mains.',
+  poster3: 'Perline, en grand, qui sourit. Elle avait dit : mes mains.',
   board: 'Des photos punaisées. Sous chacune, une signature, ou une croix. Quatorze sont barrées, avec beaucoup de plaisir.',
   ladder: 'La moitié du toit est neuve. L’autre moitié attend des voisins.',
 };

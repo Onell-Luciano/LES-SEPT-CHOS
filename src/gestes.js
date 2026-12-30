@@ -1,6 +1,7 @@
-// Les gestes des chapitres 3, 4 et 5 : trier, lire entre les lignes, reconnaître un nœud, lire l'eau. Aucun chronomètre, aucun échec définitif.
+// Les gestes des chapitres 3 à 6 : trier, lire entre les lignes, reconnaître un nœud, lire l'eau. Aucun chronomètre, aucun échec définitif.
 import { BINS, BUNDLES, CLAUSES, FAMILIES, PODS } from './content/chapitre3.js';
 import { SHEET } from './content/chapitre5.js';
+import { LEDGER, told } from './content/chapitre6.js';
 import { NOTCH, ROUTE, TIDE, levelAt, passable } from './content/chapitre4.js';
 
 const digit = (e) => Number(/^(Digit|Numpad)([1-9])$/.exec(e.code)?.[2] ?? 0);
@@ -341,4 +342,52 @@ export async function contactSheet(ui, pics) {
   await later(600);
   close();
   return miss;
+}
+
+// ------------------------------------------------------------ chapitre 6 : le registre de pierre
+/** Une tablette : des traits gravés, toujours les mêmes pour le même numéro. */
+const slab = (n) => { let s = n * 7919; const next = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; return `<svg viewBox="0 0 64 84">${Array.from({ length: 6 }, (_, i) => { const y = 14 + i * 11.5; const w = 14 + next() * 30; return `<path d="M10 ${y}l${(w * 0.4).toFixed(1)} ${(next() * 3 - 1.5).toFixed(1)} ${(w * 0.6).toFixed(1)} ${(next() * 3 - 1.5).toFixed(1)}"/>`; }).join('')}</svg>`; };
+
+/** Relire les promesses, une par une. La ligne 287 ne s'ouvre qu'à la fin. */
+export async function register(ui, state) {
+  const { p, close } = open(ui, 'stone');
+  const seen = new Set();
+  const last = LEDGER.findIndex((q) => q.me);
+  let at = -1;
+  let nudge = '';
+  await new Promise((resolve) => {
+    const draw = () => {
+      const ready = seen.size >= LEDGER.length - 1;
+      const q = LEDGER[at];
+      const k = q?.kept(state);
+      p.innerHTML = `<div class="board"><header><h2>Le registre de pierre</h2><b>${seen.size} / ${LEDGER.length}</b></header>
+        <div class="shelf">${LEDGER.map((l, i) => { const v = seen.has(i) ? l.kept(state) : undefined; return `<button data-n="${i + 1}" class="${i === at ? 'now' : ''} ${v === true ? 'yes' : v === false ? 'no' : v === null ? 'wait' : ''} ${i === last ? (ready ? 'call' : 'shut') : ''}">${slab(l.n)}<b>${l.n}</b><kbd>${i + 1}</kbd></button>`; }).join('')}</div>
+        <div class="line">${q ? `<h3>${q.n}. ${q.who}</h3><p>${q.what}</p><p class="vow"><small>Promis</small>${q.vow}</p><p class="now ${k === true ? 'yes' : k === false ? 'no' : 'wait'}"><small>Aujourd’hui</small>${k === null ? q.wait : told(k ? q.yes : q.no, state)}</p>` : '<h3>Quatre cent douze promesses</h3><p>Sept sont à portée de main. Prends-les une par une, et relis ce qui avait été promis.</p>'}</div>
+        <footer>${seen.has(last) ? '<button class="done">Reposer la tablette <kbd>Entrée</kbd></button>' : `<small>${nudge || (ready ? 'Il en reste une : la ligne 287.' : 'Choisis une tablette : un clic, ou une touche de 1 à 7.')}</small>`}</footer></div>`;
+      p.querySelectorAll('[data-n]').forEach((b) => { b.onclick = () => read(Number(b.dataset.n) - 1); });
+      const d = p.querySelector('.done');
+      if (d) d.onclick = () => resolve();
+    };
+    const read = (i) => {
+      if (!LEDGER[i]) return;
+      nudge = '';
+      if (i === last && seen.size < LEDGER.length - 1) { nudge = 'Celle-là attend depuis vingt-cinq ans. Lis d’abord les autres, elles sont devant.'; ui.audio.fx('tick'); draw(); return; }
+      at = i;
+      seen.add(i);
+      const k = LEDGER[i].kept(state);
+      ui.audio.fx('stone');
+      if (i === last) ui.audio.heart(8); else if (k === false) ui.audio.fx('bad'); else ui.audio.chime(i % 4, null, 0.12);
+      draw();
+    };
+    ui.panelKey = (e) => {
+      const d = digit(e);
+      if (d) read(d - 1);
+      else if (['ArrowRight', 'ArrowDown'].includes(e.code)) read(Math.min(LEDGER.length - 1, at + 1));
+      else if (['ArrowLeft', 'ArrowUp'].includes(e.code)) read(Math.max(0, at - 1));
+      else if (['Enter', 'Space', 'KeyE'].includes(e.code)) { if (seen.has(last)) resolve(); else read(LEDGER.findIndex((_, i) => !seen.has(i))); }
+    };
+    draw();
+  });
+  ui.audio.fx('stone');
+  close();
 }
