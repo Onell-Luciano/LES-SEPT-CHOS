@@ -16,15 +16,17 @@ import street from './places/street.js';
 import road from './places/road.js';
 import { forest, later } from './places/forest.js';
 import { title, dusk } from './places/viewpoint.js';
+import { arrive, downpour } from './places/toamasina.js';
+import { quay, night, tendays } from './places/port.js';
 
-const PLACES = { home, street, road, forest, later, dusk };
+const PLACES = { home, street, road, forest, later, dusk, arrive, quay, downpour, night, tendays };
 const query = new URLSearchParams(location.search);
 const opt = loadOptions();
 const audio = new Sound(opt);
 const ui = new UI(opt, audio);
 ui.onTape = (id) => {
   audio.start();
-  ({ signal: () => { for (let i = 0; i < 7; i++) setTimeout(() => audio.echo(i), i * 900); }, drop: () => { for (let i = 0; i < 3; i++) setTimeout(() => audio.drop(null), i * 800); }, bamboo: () => { for (let i = 0; i < 9; i++) setTimeout(() => audio.bamboo(null), i * 260); }, indri: () => audio.indri(null, 0.9), voice: () => { for (let i = 0; i < 12; i++) setTimeout(() => audio.murmur('Voix enregistrée'), i * 130); } })[id]?.();
+  ({ signal: () => { for (let i = 0; i < 7; i++) setTimeout(() => audio.echo(i), i * 900); }, drop: () => { for (let i = 0; i < 3; i++) setTimeout(() => audio.drop(null), i * 800); }, bamboo: () => { for (let i = 0; i < 9; i++) setTimeout(() => audio.bamboo(null), i * 260); }, indri: () => audio.indri(null, 0.9), voice: () => { for (let i = 0; i < 12; i++) setTimeout(() => audio.murmur('Voix enregistrée'), i * 130); }, quay: () => { for (let i = 0; i < 3; i++) audio.heave(audio.bus?.nature, i, { t: i * 2.4 }); } })[id]?.();
 };
 const tape = ui.onTape;
 
@@ -52,7 +54,8 @@ async function main() {
     await back;
     G.begin(slot, state ?? fresh());
     let scene = PLACES[G.state.scene] ? G.state.scene : 'home';
-    if (G.state.scene === 'end') scene = 'dusk';
+    if (G.state.scene === 'end') scene = 'arrive'; // le chapitre 1 est fini : la suite
+    if (G.state.scene === 'end2') scene = 'tendays';
     while (scene) scene = await G.play(PLACES[scene], scene);
     G.unlock();
   }

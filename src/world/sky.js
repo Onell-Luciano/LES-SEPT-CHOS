@@ -5,6 +5,11 @@ const TIMES = {
   morning: { top: '#3f86c4', mid: '#a9d2e6', low: '#f6e3bd', sun: '#fff0cc', light: '#ffeccb', power: 2.9, dir: [-0.55, 0.62, 0.35], hemi: ['#b8d8f0', '#9a7a5c', 2.36], fog: '#d9dccb', near: 50, far: 480, clouds: 0.5 },
   road: { top: '#4f93c8', mid: '#b6d8e2', low: '#f1e6c4', sun: '#fff3d2', light: '#fff0d4', power: 2.8, dir: [0.4, 0.7, 0.55], hemi: ['#b9d6ea', '#8a7a55', 2.27], fog: '#cfdccf', near: 60, far: 420, clouds: 0.75 },
   forest: { top: '#7fb0a8', mid: '#c9dcae', low: '#eef0c2', sun: '#fff6cf', light: '#fff0c0', power: 2.7, dir: [0.45, 0.8, 0.3], hemi: ['#bfe0c4', '#4a5a34', 2.19], fog: '#a9c4a0', near: 7, far: 92, clouds: 0.3 },
+  coast: { top: '#2f86c9', mid: '#9fd6e8', low: '#f3ecd0', sun: '#fff2cf', light: '#fff0d0', power: 3, dir: [0.62, 0.62, -0.3], hemi: ['#bfe0f2', '#a08a68', 2.35], fog: '#cfe2dc', near: 60, far: 420, clouds: 0.62 },
+  storm: { top: '#56666f', mid: '#8b9b9f', low: '#b3bdb9', sun: '#8b9797', light: '#c9d6d8', power: 0.75, dir: [0.3, 0.85, -0.3], hemi: ['#aebfc6', '#6a675c', 2.2], fog: '#93a3a5', near: 12, far: 120, clouds: 1.3 },
+  after: { top: '#3f7fb8', mid: '#f2c79a', low: '#ffe3a6', sun: '#ffcf80', light: '#ffd9a0', power: 2.9, dir: [-0.3, 0.3, -0.9], hemi: ['#b9d3ea', '#a07a58', 2.2], fog: '#f0d3a6', near: 50, far: 380, clouds: 0.75 },
+  evening: { top: '#2f4a86', mid: '#e08a6e', low: '#ffc27a', sun: '#ffa858', light: '#ffc08a', power: 2.1, dir: [-0.8, 0.26, -0.5], hemi: ['#a9b4dc', '#8a6a5a', 2], fog: '#d79a80', near: 60, far: 420, clouds: 0.7 },
+  night: { top: '#0b1430', mid: '#1d3156', low: '#3f5674', sun: '#9fb8d8', light: '#9db8ee', power: 0.9, dir: [0.45, 0.55, -0.6], hemi: ['#5f7db8', '#3a3f4c', 1.75], fog: '#20304a', near: 25, far: 230, clouds: 0.4 },
   dusk: { top: '#2b2f63', mid: '#c4607a', low: '#ffb067', sun: '#ff9a4a', light: '#ffb27c', power: 2, dir: [-0.75, 0.16, -0.65], hemi: ['#b0a6d2', '#80606c', 1.84], fog: '#b0657a', near: 60, far: 520, clouds: 0.7 },
 };
 
@@ -22,7 +27,7 @@ export class Sky {
         float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5); }
         float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
         void main(){
-          vec3 d=normalize(vD); float y=max(d.y,0.);
+          vec3 d=normalize(vD); d.y=abs(d.y); float y=d.y;
           vec3 c=mix(uLow,uMid,smoothstep(0.,.2,y)); c=mix(c,uTop,smoothstep(.12,.75,y));
           float s=max(dot(d,uSun),0.);
           c+=uSunC*(pow(s,6.)*.22+pow(s,60.)*.35+smoothstep(.9988,.9994,s)*1.6);
@@ -47,6 +52,7 @@ export class Sky {
 
   set(name) {
     const t = this.t = TIMES[name];
+    this.mix = null;
     this.u.uTop.value.set(t.top); this.u.uMid.value.set(t.mid); this.u.uLow.value.set(t.low); this.u.uSunC.value.set(t.sun);
     this.dir = new THREE.Vector3(...t.dir).normalize();
     this.u.uSun.value.copy(this.dir);
@@ -56,6 +62,34 @@ export class Sky {
     this.fogColor = new THREE.Color(t.fog);
     this.scene.fog.near = t.near; this.scene.fog.far = t.far;
     this.dim = this.wantDim = this.lift = 1;
+  }
+
+  /** Passe doucement d'un ciel à un autre. */
+  blend(name, sec = 6) {
+    const a = this.t;
+    const b = TIMES[name];
+    const C = (k) => [new THREE.Color(a[k]), new THREE.Color(b[k])];
+    this.mix = {
+      k: 0, sec, a, b, dir: [this.dir.clone(), new THREE.Vector3(...b.dir).normalize()],
+      col: [[this.u.uTop.value, C('top')], [this.u.uMid.value, C('mid')], [this.u.uLow.value, C('low')], [this.u.uSunC.value, C('sun')], [this.sun.color, C('light')], [this.fogColor, C('fog')], [this.hemi.color, [new THREE.Color(a.hemi[0]), new THREE.Color(b.hemi[0])]], [this.hemi.groundColor, [new THREE.Color(a.hemi[1]), new THREE.Color(b.hemi[1])]]],
+    };
+    this.t = { ...a };
+  }
+
+  mixing(dt) {
+    const m = this.mix;
+    m.k = Math.min(1, m.k + dt / m.sec);
+    const k = m.k * m.k * (3 - 2 * m.k);
+    const l = (x, y) => x + (y - x) * k;
+    for (const [out, [a, b]] of m.col) out.lerpColors(a, b, k);
+    this.dir.lerpVectors(m.dir[0], m.dir[1], k).normalize();
+    this.u.uSun.value.copy(this.dir);
+    this.u.uClouds.value = l(m.a.clouds, m.b.clouds);
+    this.t.power = l(m.a.power, m.b.power);
+    this.t.hemi = [m.b.hemi[0], m.b.hemi[1], l(m.a.hemi[2], m.b.hemi[2])];
+    this.scene.fog.near = l(m.a.near, m.b.near);
+    this.scene.fog.far = l(m.a.far, m.b.far);
+    if (m.k >= 1) { this.t = m.b; this.mix = null; }
   }
 
   shadows(size, span) {
@@ -70,6 +104,7 @@ export class Sky {
 
   update(dt, focus) {
     this.dim += (this.wantDim - this.dim) * Math.min(1, dt * 1.6);
+    if (this.mix) this.mixing(dt);
     const d = this.dim;
     this.u.uTime.value += dt;
     this.u.uDim.value = d;

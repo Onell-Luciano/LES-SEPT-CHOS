@@ -39,6 +39,8 @@ export const SOUNDS = {
 };
 export const SPECIES = {
   indri: ['Indri (babakoto)', 'Le plus grand lémurien vivant. Presque pas de queue. Les familles chantent surtout le matin, et leur chant porte à plus d’un kilomètre. En danger critique d’extinction.'],
+  ravinala: ['Ravinala, l’arbre du voyageur', 'Un éventail presque plat, haut comme une maison. Il pousse surtout dans l’Est et garde l’eau de pluie à la base de ses feuilles.'],
+  sterne: ['Sterne', 'Un oiseau de mer fin et blanc, au vol nerveux. Elle pêche en plongeant, près des ports et des lagons.'],
   cameleon: ['Caméléon', 'Ses yeux bougent séparément. Madagascar abrite près de la moitié des espèces de caméléons du monde.'],
 };
 // Contour simplifié de l'île (longitude, latitude), pour la carte dessinée.
@@ -49,4 +51,4 @@ export const COAST = [
   [44.2, -18.6], [44.02, -17.9], [44.4, -16.9], [44.45, -16.2], [45.35, -16.05], [46.3, -15.75], [47.0, -15.3], [47.45, -14.7],
   [47.95, -13.75], [48.75, -13.2], [48.95, -12.5],
 ];
-export const PLACES = { tana: ['Antananarivo', 47.52, -18.9], est: ['Forêt de l’Est', 48.45, -18.8], toamasina: ['Toamasina', 49.4, -18.15] };
+export const PLACES = { tana: ['Antananarivo', 47.52, -18.9], est: ['Forêt de l’Est', 48.45, -18.8], toamasina: ['Toamasina', 49.4, -18.15], sava: ['SAVA', 50.17, -14.27] };

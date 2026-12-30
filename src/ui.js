@@ -4,7 +4,7 @@ import { describe } from './core/recorder.js';
 import { GROUPS, ACTIONS, keyName, saveOptions } from './options.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const SCENES = { home: 'Tana, à la maison', street: 'Tana, dans la rue', road: 'Sur la route de l’Est', forest: 'Forêt de l’Est', later: 'Trois semaines plus tard', dusk: 'Tana, le soir', end: 'Chapitre 1 terminé' };
+const SCENES = { home: 'Tana, à la maison', street: 'Tana, dans la rue', road: 'Sur la route de l’Est', forest: 'Forêt de l’Est', later: 'Trois semaines plus tard', dusk: 'Tana, le soir', end: 'Chapitre 2, Toamasina', arrive: 'Arrivée à Toamasina', quay: 'Sur le quai de Toamasina', downpour: 'L’averse à Toamasina', night: 'La nuit au port', tendays: 'Dix jours plus tard', end2: 'Chapitre 2 terminé' };
 
 /** Les sept barres du jeu : une onde, une par écho. */
 export const waveMark = (cls = '') => `<svg class="mark ${cls}" viewBox="0 0 140 48" aria-hidden="true">${[10, 22, 38, 16, 46, 26, 12].map((h, i) => `<rect x="${i * 20 + 7}" y="${24 - h / 2}" width="5" height="${h}" rx="2.5" style="--i:${i}"/>`).join('')}</svg>`;
@@ -25,6 +25,7 @@ export class UI {
         <div id="rec">
           <header><i></i><b>Enregistreur</b><span></span></header>
           <canvas width="520" height="110"></canvas>
+          <div class="dial"><u></u><b></b><span></span></div>
           <div class="meter"><label>Ton bruit</label><div><em></em></div></div>
           <p></p>
         </div>
@@ -36,6 +37,7 @@ export class UI {
       <div id="echoes"></div>
       <div id="talk"><div class="who"></div><div class="text"></div><div class="more">▾</div></div>
       <div id="choices"></div>
+      <div id="pull"><i></i><b></b><kbd></kbd><p></p></div>
       <div id="flash"></div>
       <div id="fade"></div>
       <div id="card"></div>
@@ -134,6 +136,13 @@ export class UI {
     c.globalAlpha = 1;
     this.$.rec.querySelector('em').style.width = `${Math.round(r.noise * 100)}%`;
     this.$.rec.classList.toggle('loud', r.noise > 0.3);
+    const f = r.filter;
+    this.$.rec.classList.toggle('filter', Boolean(f));
+    if (f) {
+      this.$.rec.querySelector('.dial b').style.left = `${(f.at * 100).toFixed(1)}%`;
+      this.$.rec.querySelector('.dial u').style.cssText = f.mark ? `left:${f.target * 100}%` : 'display:none';
+      this.html('rec', '.dial span', `${Math.round(140 + f.at * 320)} Hz`);
+    }
     this.html('rec', 'header span', esc(r.name ?? ''));
     this.html('rec', 'p', esc(r.tip));
   }
@@ -145,6 +154,16 @@ export class UI {
     this.html('photo', 'p', esc(p.text));
     this.html('photo', 'small', `<kbd>Clic</kbd> photographier <kbd>Molette</kbd> zoom <kbd>${this.key('photo')}</kbd> ranger`);
     this.$.photo.classList.toggle('lock', Boolean(p.subject));
+  }
+
+  /** Repère de l'effort commun : l'anneau se referme sur le bon moment. */
+  pull(k, text, hit) {
+    this.on('pull', k !== null);
+    if (k === null) return;
+    this.$.pull.style.setProperty('--k', k.toFixed(3));
+    this.$.pull.classList.toggle('hit', Boolean(hit));
+    this.html('pull', 'kbd', this.key('use'));
+    this.html('pull', 'p', esc(text));
   }
 
   flash() { if (this.opt.noflash) return; this.$.flash.classList.remove('go'); void this.$.flash.offsetWidth; this.$.flash.classList.add('go'); }
@@ -225,28 +244,33 @@ export class UI {
     });
   }
 
-  // ------------------------------------------------------------ énigme de la station
-  puzzle(cards, answer) {
+  // ------------------------------------------------------------ énigmes : remettre des cartes dans l'ordre
+  puzzle(cards, answer, o = {}) {
+    const N = answer.length;
+    const T = {
+      head: '« Commence sous la pierre.<br>Monte avec le vent.<br>Finis dans la canopée. »', sub: (c) => `prise ${c[1]}`,
+      tip: 'Choisis les trois sons, dans l’ordre de la gravure.', bad: 'Elle grésille. Relis la gravure.', near: 'Elle grésille. Les sons bien placés sont en vert.', cls: '', ...o,
+    };
     const p = this.$.panel;
-    p.className = 'on station';
+    p.className = `on station ${T.cls}`;
     let order = [];
     let tries = 0;
     return new Promise((resolve) => {
       const draw = (state = '') => {
         p.innerHTML = `<div class="cover ${state}">
-          <p class="engraved">« Commence sous la pierre.<br>Monte avec le vent.<br>Finis dans la canopée. »</p>
-          <div class="slots">${[0, 1, 2].map((i) => `<span class="${order[i] ? 'full' : ''} ${state === 'wrong' && this.opt.puzzle && order[i] === answer[i] ? 'right' : ''}"><i>${i + 1}</i>${order[i] ? esc(cards[order[i]][0]) : '· · ·'}</span>`).join('')}</div>
-          <div class="tapes">${Object.entries(cards).map(([id, c], i) => `<button data-id="${id}" ${order.includes(id) ? 'disabled' : ''}><kbd>${i + 1}</kbd><b>${esc(c[0])}</b><small>prise ${esc(c[1])}</small></button>`).join('')}</div>
-          <p class="tip">${state === 'wrong' ? (this.opt.puzzle ? 'Elle grésille. Les sons bien placés sont en vert.' : 'Elle grésille. Relis la gravure.') : 'Choisis les trois sons, dans l’ordre de la gravure.'}</p></div>`;
+          <p class="engraved">${T.head}</p>
+          <div class="slots">${answer.map((_, i) => i).map((i) => `<span class="${order[i] ? 'full' : ''} ${state === 'wrong' && this.opt.puzzle && order[i] === answer[i] ? 'right' : ''}"><i>${i + 1}</i>${order[i] ? esc(cards[order[i]][0]) : '· · ·'}</span>`).join('')}</div>
+          <div class="tapes">${Object.entries(cards).map(([id, c], i) => `<button data-id="${id}" ${order.includes(id) ? 'disabled' : ''}><kbd>${i + 1}</kbd><b>${esc(c[0])}</b><small>${esc(T.sub(c))}</small></button>`).join('')}</div>
+          <p class="tip">${state === 'wrong' ? (this.opt.puzzle ? T.near : T.bad) : T.tip}</p></div>`;
         p.querySelectorAll('[data-id]').forEach((b) => { b.onclick = () => put(b.dataset.id); });
       };
       const put = (id) => {
-        if (order.length === 3 || order.includes(id)) return;
+        if (order.length === N || order.includes(id)) return;
         order.push(id);
         this.audio.fx('tick');
-        this.onTape?.(id);
+        if (!o.head) this.onTape?.(id);
         draw();
-        if (order.length < 3) return;
+        if (order.length < N) return;
         setTimeout(() => {
           if (order.every((x, i) => x === answer[i])) { draw('open'); this.audio.fx('good'); this.panelKey = null; setTimeout(() => { p.className = ''; resolve(tries); }, 1500); return; }
           tries++;
@@ -255,7 +279,7 @@ export class UI {
           setTimeout(() => { order = []; draw(tries ? 'again' : ''); }, 2300);
         }, 700);
       };
-      this.panelKey = (e) => { const n = /^(Digit|Numpad)([1-3])$/.exec(e.code)?.[2]; if (n) put(Object.keys(cards)[n - 1]); };
+      this.panelKey = (e) => { const n = /^(Digit|Numpad)([1-9])$/.exec(e.code)?.[2]; if (n && n <= N) put(Object.keys(cards)[n - 1]); };
       draw();
     });
   }
@@ -268,7 +292,7 @@ export class UI {
     const TABS = { carte: 'Carte', gens: 'Rencontres', sons: 'Sons', photos: 'Photos', indices: 'Indices', choix: 'Choix', vivant: 'Atlas vivant' };
     const page = {
       carte: () => this.map(state),
-      gens: () => (state.met.length ? state.met.map((k) => `<article><h4>${esc(PEOPLE[k][0])}</h4><p>${esc(PEOPLE[k][1])}</p>${['noro', 'tsiory', 'aina', 'ranaivo'].includes(k) ? `<em>${esc(bond(state, k))}</em>` : ''}</article>`).join('') : '<p class="empty">Encore personne ce matin.</p>'),
+      gens: () => (state.met.length ? state.met.map((k) => `<article><h4>${esc(PEOPLE[k][0])}</h4><p>${esc(PEOPLE[k][1])}</p>${['noro', 'tsiory', 'aina', 'ranaivo', 'bako', 'solo', 'vola', 'randria'].includes(k) ? `<em>${esc(bond(state, k))}</em>` : ''}</article>`).join('') : '<p class="empty">Encore personne ce matin.</p>'),
       sons: () => (Object.keys(state.sounds).length ? Object.entries(state.sounds).map(([k, q]) => `<article class="tape"><button data-play="${k}" aria-label="Écouter">▶</button><div><h4>${esc(SOUNDS[k][0])}</h4><p>${esc(SOUNDS[k][1])}${q ? `, prise ${describe(q)}` : ''}</p></div></article>`).join('') : '<p class="empty">Le silence, pour l’instant.</p>'),
       photos: () => (state.photos.length ? `<div class="pics">${state.photos.map((f, i) => `<figure style="--r:${((i * 53) % 7) - 3}deg"><img src="${f.src}" alt="${esc(f.text)}"><figcaption>${esc(f.text)}</figcaption></figure>`).join('')}</div>` : '<p class="empty">Aucune photo. Rien ne presse.</p>'),
       indices: () => (state.clues.length ? state.clues.map((k) => `<article><p>${esc(CLUES[k])}</p></article>`).join('') : '<p class="empty">Rien d’étrange. Encore.</p>'),
@@ -291,7 +315,11 @@ export class UI {
     const pts = COAST.map(([a, b]) => [X(a), Y(b)]);
     const d = pts.map(([x, y], i) => { const n = pts[(i + 1) % pts.length]; return `${i ? '' : `M${((x + pts.at(-1)[0]) / 2).toFixed(1)} ${((y + pts.at(-1)[1]) / 2).toFixed(1)}`}Q${x.toFixed(1)} ${y.toFixed(1)} ${((x + n[0]) / 2).toFixed(1)} ${((y + n[1]) / 2).toFixed(1)}`; }).join('');
     const gone = state.flags.carnet;
-    const east = ['road', 'forest', 'later', 'dusk', 'end'].includes(state.scene);
+    const two = ['arrive', 'quay', 'downpour', 'night', 'tendays', 'end2'].includes(state.scene);
+    const east = two || ['road', 'forest', 'later', 'dusk', 'end'].includes(state.scene);
+    const done = ['tendays', 'end2'].includes(state.scene);
+    const [px, py] = [X(PLACES.toamasina[1]), Y(PLACES.toamasina[2])];
+    const [sx, sy] = [X(PLACES.sava[1]), Y(PLACES.sava[2])];
     const [T, E] = [PLACES.tana, PLACES.est];
     const at = (p) => [X(p[1]), Y(p[2])];
     const [tx, ty] = at(T);
@@ -301,6 +329,8 @@ export class UI {
       ${east || gone ? `<path d="M${tx} ${ty} Q${(tx + ex) / 2 + 6} ${ty - 15} ${ex} ${ey}" class="trail"/><circle cx="${ex}" cy="${ey}" r="6" class="${east ? 'been' : 'next'}"/><text x="${ex - 6}" y="${ey - 13}">Forêt de l’Est</text>` : ''}
       <circle cx="${tx}" cy="${ty}" r="6" class="been"/><text x="${tx - 8}" y="${ty + 5}" text-anchor="end">Tana</text>
       ${state.scene === 'end' || state.scene === 'dusk' ? `<circle cx="${X(49.4)}" cy="${Y(-18.15)}" r="6" class="next"/><text x="${X(49.4) - 4}" y="${Y(-18.15) + 24}" text-anchor="end">Toamasina ?</text>` : ''}
+      ${two ? `<path d="M${ex} ${ey} Q${(ex + px) / 2 + 5} ${(ey + py) / 2 + 9} ${px} ${py}" class="trail"/><circle cx="${px}" cy="${py}" r="6" class="been"/><text x="${px - 9}" y="${py - 9}" text-anchor="end">Toamasina</text>` : ''}
+      ${done ? `<path d="M${px} ${py} Q${sx + 14} ${(py + sy) / 2} ${sx} ${sy}" class="trail"/><circle cx="${sx}" cy="${sy}" r="6" class="next"/><text x="${sx - 10}" y="${sy + 4}" text-anchor="end">SAVA ?</text>` : ''}
       </svg><div class="notes">${gone ? '<p>Sept stations dessinées à la main. La plupart des pages sont arrachées.</p><p class="big">« Le huitième n’a jamais été installé. »</p>' : '<p>Trois punaises. Il y a de la place pour d’autres.</p>'}<p>${Object.keys(state.sounds).length ? `Sons gardés : ${Object.keys(state.sounds).length}` : ''}</p></div></div>`;
   }
 
@@ -320,7 +350,7 @@ export class UI {
     const p = this.$.panel;
     const draw = (view = 'main') => {
       const saves = Array.from({ length: SLOTS }, (_, i) => load(i + 1));
-      const last = saves.map((s, i) => [s, i + 1]).filter(([s]) => s && s.scene !== 'end').sort((a, b) => b[0].date - a[0].date)[0];
+      const last = saves.map((s, i) => [s, i + 1]).filter(([s]) => s && s.scene !== 'end2').sort((a, b) => b[0].date - a[0].date)[0];
       p.className = 'on title';
       const when = (s) => new Date(s.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
       const body = {

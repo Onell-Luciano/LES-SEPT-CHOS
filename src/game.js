@@ -6,7 +6,7 @@ import { AfterimagePass } from 'three/addons/postprocessing/AfterimagePass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { apply, save } from './core/state.js';
 import { Talk } from './core/talk.js';
-import { noiseOf, describe } from './core/recorder.js';
+import { noiseOf, describe, tuning } from './core/recorder.js';
 import { TALKS, THOUGHTS } from './content/dialogues.js';
 import { SOUNDS } from './content/notebook.js';
 import { Human, OUTFITS } from './world/human.js';
@@ -122,6 +122,7 @@ export class Game {
       if (this.ui.panelKey) { this.ui.panelKey(e); return; }
       if (this.ui.panelDone) { if (['Escape', this.opt.keys.book].includes(e.code)) this.ui.closePanel('resume'); return; }
       if (typing) return;
+      if (this.ride && !this.busy && e.code === 'Space') { this.ride.auto = !this.ride.auto; this.ui.toast(this.ride.auto ? 'Conduite facile' : 'À toi le guidon', this.ride.auto ? 'Le bajaj suit la rue tout seul. Regarde la ville.' : ''); return; }
       if (this.onSkip && ['Space', 'Enter'].includes(e.code)) { this.onSkip(); return; }
       if (this.ui.picker) { this.ui.picker.key(e); return; }
       if (e.code === 'Escape') { this.pause(); return; }
@@ -130,12 +131,13 @@ export class Game {
       if (this.busy || !this.place?.play) return;
       const k = this.opt.keys;
       if (e.code === k.use && this.spot) this.useSpot(this.spot);
+      else if (e.code === k.use && this.ride) this.ride.honk();
       else if (e.code === k.book) this.notebook();
       else if (e.code === k.hint) this.hint();
       else if (e.code === k.crouch) this.nell.crouch = !this.nell.crouch;
       else if (e.code === k.run && this.opt.run === 'toggle') this.running = !this.running;
       else if (e.code === k.record && this.place.mics) this.record();
-      else if (e.code === k.photo && this.place.camera !== false) this.photo();
+      else if (e.code === k.photo && this.place.camera !== false && !this.ride) this.photo();
     });
     addEventListener('keyup', (e) => this.keys.delete(e.code));
     addEventListener('blur', () => this.keys.clear());
@@ -154,7 +156,7 @@ export class Game {
       if (this.shooting && !this.busy) { this.shoot(); return; }
       this.lock();
     });
-    addEventListener('wheel', (e) => { if (this.shooting) this.zoom = Math.min(62, Math.max(14, this.zoom + Math.sign(e.deltaY) * 4)); }, { passive: true });
+    addEventListener('wheel', (e) => { if (this.recording && this.place?.filter) this.tune(-Math.sign(e.deltaY) * 0.022); if (this.shooting) this.zoom = Math.min(62, Math.max(14, this.zoom + Math.sign(e.deltaY) * 4)); }, { passive: true });
     document.addEventListener('pointerlockchange', () => {
       if (document.pointerLockElement) { this.wasLocked = true; return; }
       if (this.wasLocked && !this.unlocking && this.place?.play) this.pause();
@@ -168,6 +170,7 @@ export class Game {
     const k = 0.0023 * this.opt.sens * (this.shooting ? (this.zoom / 60) * (this.opt.aim && this.subject ? 0.45 : 1) : 1);
     this.yaw -= dx * k;
     this.pitch = Math.min(1.1, Math.max(-1.1, this.pitch - dy * k * (this.opt.invert ? -1 : 1)));
+    if (this.ride) this.ride.look = 1.8;
     this.turned = Math.min(3, (this.turned ?? 0) + Math.abs(dx) * 0.004);
   }
 
@@ -237,6 +240,7 @@ export class Game {
     this.ui.hush(); this.ui.bars(false); this.ui.goal(''); this.ui.use(null); this.ui.marker(null); this.ui.direction(null); this.ui.recorder(null); this.ui.photoFrame(null); this.ui.keys([]); this.ui.card(''); this.ui.skip(null); this.ui.clearEchoes();
     this.busy = 0; this.cineN = 0; this.shot_ = null; this.recording = false; this.shooting = false; this.goal_ = null; this.onSkip = null; this.actors = {}; this.spot = null; this.running = false; this.quitting = false;
     if (this.nell) Object.assign(this.nell, { want: 'stand', crouch: false, lookAt: null, speed: 0, talking: 0 });
+    this.ride = null; this.camD = undefined;
     this.nell?.hold(null);
     this.nell?.body.rotation.set(0, 0, 0);
     this.nell?.body.position.set(0, 0, 0);
@@ -244,6 +248,8 @@ export class Game {
     this.vel.set(0, 0, 0);
     if (this.place) { this.nell?.root.removeFromParent(); disposeTree(this.place.root); this.place = null; }
     this.audio.loopRain(0);
+    this.audio.motor(0);
+    this.audio.stopSong();
   }
 
   until(fn) {
@@ -456,6 +462,9 @@ export class Game {
   }
 
   // ------------------------------------------------------------ enregistreur
+  /** Tourne le filtre de Vola (0 à 1). */
+  tune(d) { const f = this.place.filter; const was = f.at; f.at = Math.min(1, Math.max(0, f.at + d)); if (Math.floor(was * 24) !== Math.floor(f.at * 24)) this.audio.fx('tick'); }
+
   record(on = !this.recording) {
     if (on && this.shooting) this.photo(false);
     this.recording = on;
@@ -470,6 +479,11 @@ export class Game {
     this.turned = Math.max(0, (this.turned ?? 0) - dt * 3);
     this.noise = noiseOf({ speed: this.nell.speed, crouch: this.nell.crouch, turning: this.turned });
     this.noiseSoft = (this.noiseSoft ?? 0) + (this.noise - (this.noiseSoft ?? 0)) * Math.min(1, dt * 7);
+    const F = this.place.filter;
+    if (F) {
+      if (this.recording && !this.busy) this.tune(((this.keys.has('ArrowRight') ? 1 : 0) - (this.keys.has('ArrowLeft') ? 1 : 0)) * dt * 0.24);
+      F.clear = tuning(F.at, F.target);
+    }
     if (!mics) return;
     let best = null;
     for (const m of mics) {
@@ -478,7 +492,7 @@ export class Game {
       const score = (this.state.sounds[m.id] ? 0 : 1) + (m.sounding ? 2 : 0) + m.reach;
       if ((m.reach > 0 || m.sounding) && (!best || score > best.score)) best = { m, score };
     }
-    const cue = !this.busy && this.opt.direction && mics.filter((m) => m.sounding && !this.state.sounds[m.id] && (m.reach > 0.05 || m.loud)).sort((a, b) => b.reach - a.reach)[0];
+    const cue = !this.busy && this.opt.direction && mics.filter((m) => m.sounding && (!m.filter || (this.recording && F.clear > 0.5)) && !this.state.sounds[m.id] && (m.reach > 0.05 || m.loud)).sort((a, b) => b.reach - a.reach)[0];
     if (cue) {
       const a = Math.atan2(cue.pos.x - this.nell.position.x, cue.pos.z - this.nell.position.z);
       this.ui.direction({ angle: this.yaw + Math.PI - a, text: cue.name });
@@ -487,19 +501,21 @@ export class Game {
     for (const m of mics) {
       if (this.state.sounds[m.id] !== undefined) continue;
       if (m.sounding) m.kept = (m.kept ?? 0) + dt;
-      const r = m.take.feed(dt, { sounding: m.sounding, dist: m.dist, noise: this.noise });
+      const r = m.take.feed(dt, { sounding: m.sounding, dist: m.dist, noise: this.noise, tuned: m.filter ? F.clear : 1 });
       if (r) { const kept = m.kept; m.kept = 0; this.taken(m, r, kept); }
     }
     const m = best?.m;
-    const hot = m?.sounding && m.reach > 0.05;
+    const off = m?.filter && F.clear < 0.5;
+    const hot = m?.sounding && m.reach > 0.05 && !off;
     const level = Math.min(1, 0.04 + Math.random() * 0.05 + (hot ? m.reach * (0.45 + 0.5 * Math.abs(Math.sin(this.t * 9 + Math.sin(this.t * 23)))) : 0) + this.noise * Math.random() * 0.5);
     let tip = 'Rien de près. Écoute, et suis la flèche quand un son arrive.';
-    if (this.noise > 0.3) tip = 'On n’entend que tes pas. Arrête-toi.';
+    if (off) tip = F.clear > 0.05 ? 'Quelque chose chante, là-dessous. Encore un peu.' : 'Que des moteurs. Tourne le filtre : molette, ou flèches gauche et droite.';
+    else if (this.noise > 0.3) tip = 'On n’entend que tes pas. Arrête-toi.';
     else if (m && this.state.sounds[m.id] !== undefined) tip = 'Ce son-là, tu l’as déjà.';
     else if (m && m.reach < 0.5 && m.reach > 0) tip = 'C’est faible. Approche encore un peu, puis ne bouge plus.';
     else if (hot) tip = 'Ça enregistre. Ne bouge plus.';
     else if (m?.reach >= 0.5) tip = 'Tu es bien placé. Reste immobile, ça va venir.';
-    this.ui.recorder({ level, noise: this.noiseSoft, sounding: hot && this.noise < 0.3, name: m && m.reach > 0 ? m.name : '', tip });
+    this.ui.recorder({ level, noise: this.noiseSoft, sounding: hot && this.noise < 0.3, name: m && m.reach > 0 && !off ? m.name : '', tip, filter: F ?? null });
   }
 
   taken(m, r, kept) {
@@ -507,7 +523,8 @@ export class Game {
     if (kept < (m.len ?? 1) * 0.6 && r.ok) { this.ui.toast('Presque', 'Tu as commencé en cours de route. Laisse tourner, le son reviendra.', 'bad'); return; }
     if (!r.ok) {
       this.audio.fx('bad');
-      this.ui.toast(r.why === 'loin' ? 'Trop loin' : 'Prise brouillée', r.why === 'loin' ? 'On devine le son, pas plus. Rapproche-toi.' : 'Tes pas couvrent le son. Attends sans bouger, il reviendra.', 'bad');
+      const [a, b] = { loin: ['Trop loin', 'On devine le son, pas plus. Rapproche-toi.'], filtre: ['Mal réglé', 'Les moteurs passent encore. Tourne le filtre jusqu’à n’entendre que le chant.'], bruit: ['Prise brouillée', 'Tes pas couvrent le son. Attends sans bouger, il reviendra.'] }[r.why];
+      this.ui.toast(a, b, 'bad');
       return;
     }
     this.state.sounds[m.id] = Number(r.quality.toFixed(2));
@@ -598,6 +615,7 @@ export class Game {
   }
 
   movePlayer(dt) {
+    if (this.ride) { this.ride.step(dt); return; }
     const n = this.nell;
     let x = 0;
     let z = 0;
@@ -605,8 +623,9 @@ export class Game {
       const K = this.keys;
       if (this.act('forward') || K.has('ArrowUp')) z -= 1;
       if (this.act('back') || K.has('ArrowDown')) z += 1;
-      if (this.act('left') || K.has('ArrowLeft')) x -= 1;
-      if (this.act('right') || K.has('ArrowRight')) x += 1;
+      const free = !(this.recording && this.place.filter); // les flèches règlent alors le filtre
+      if (this.act('left') || (free && K.has('ArrowLeft'))) x -= 1;
+      if (this.act('right') || (free && K.has('ArrowRight'))) x += 1;
       if (this.auto_) [x, z] = this.auto_(); // robot de test
     } else if (this.busy) { if (!n.scripted) { n.speed *= Math.exp(-dt * 12); } return; }
     const len = Math.hypot(x, z);
@@ -652,7 +671,8 @@ export class Game {
       now = true;
     } else if (this.nell && this.place) {
       const p = this.nell.position;
-      const eye = (this.nell.crouch ? 1.05 : 1.52) * (this.shooting ? 1.02 : 1);
+      const R = this.ride;
+      const eye = R ? 1.75 : (this.nell.crouch ? 1.05 : 1.52) * (this.shooting ? 1.02 : 1);
       const cy = Math.cos(this.pitch);
       const dir = v1.set(-Math.sin(this.yaw) * cy, Math.sin(this.pitch), -Math.cos(this.yaw) * cy);
       if (this.shooting) {
@@ -661,8 +681,8 @@ export class Game {
         fov = this.zoom;
         now = true;
       } else {
-        const pivot = want.set(p.x + Math.cos(this.yaw) * 0.38, p.y + eye, p.z - Math.sin(this.yaw) * 0.38);
-        const far = this.place.camDist ?? 3.1;
+        const pivot = want.set(p.x + Math.cos(this.yaw) * (R ? 0 : 0.38), p.y + eye, p.z - Math.sin(this.yaw) * (R ? 0 : 0.38));
+        const far = R ? 5.6 : this.place.camDist ?? 3.1;
         let d = far;
         for (let t = 0.3; t <= far; t += 0.2) {
           pos.copy(pivot).addScaledVector(dir, -t);
@@ -779,7 +799,7 @@ export class Game {
       }
       const m = this.place.mics;
       const K = this.busy ? [] : [...(this.debug || document.pointerLockElement ? [] : [['Clic', 'regarder autour']]), ['book', 'carnet'], ['hint', 'indice'], ...(m ? [['record', this.recording ? 'ranger l’enregistreur' : 'enregistreur'], ['crouch', this.nell.crouch ? 'se relever' : 's’accroupir']] : []), ...(this.place.camera !== false ? [['photo', 'photo']] : [])];
-      this.ui.keys(K);
+      this.ui.keys(this.ride && !this.busy ? [['forward', 'avancer'], ['left', ''], ['right', 'tourner'], ['use', 'klaxon'], ['Espace', this.ride.auto ? 'reprendre le guidon' : 'conduite facile'], ['hint', 'indice']] : K);
     }
     this.sky.update(dt, this.shot_ && this.place.shadowOnShot !== false ? v1.copy(this.shot_.look).setY(this.nell?.position.y ?? 0) : this.nell?.position ?? this.look);
     this.audio.listen(this.camera.position, this.camera.getWorldDirection(v1));

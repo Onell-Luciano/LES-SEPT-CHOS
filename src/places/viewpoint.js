@@ -81,6 +81,8 @@ export const title = {
   },
 };
 
+const suite = async (G) => (await G.ask(G.ui.choose([{ text: 'Partir pour Toamasina (chapitre 2)' }, { text: 'Revenir au menu' }]))) === 0;
+
 export const dusk = {
   build: (G) => build(G, true),
   async script(G, P) {
@@ -119,8 +121,9 @@ export const dusk = {
     const lines = state.decisions.map((d) => `<li>${d.text}${d.after ? `<small>${d.after}</small>` : ''}</li>`).join('');
     ui.card(`<h2>Ce que l’île a retenu</h2><ul>${lines}</ul><p>Ton carnet reste ouvert. D’autres choix auraient laissé d’autres traces.</p>`, 'end');
     await G.wait(1);
-    await G.ask(ui.choose([{ text: 'Relire mon carnet' }, { text: 'Revenir au menu' }])).then(async (i) => { if (i === 0) { ui.card(''); await G.ask(ui.notebook(state, 'choix')); } });
+    const i = await G.ask(ui.choose([{ text: 'Partir pour Toamasina (chapitre 2)' }, { text: 'Relire mon carnet' }, { text: 'Revenir au menu' }]));
+    if (i === 1) { ui.card(''); await G.ask(ui.notebook(state, 'choix')); }
     await G.fade(1, 1.4);
-    return null;
+    return i === 0 || (i === 1 && await suite(G)) ? 'arrive' : null;
   },
 };
