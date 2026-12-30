@@ -1,11 +1,12 @@
 // La route de l'Est : des hautes terres rouges à la forêt humide. On peut la passer.
 import * as THREE from 'three';
-import { Kit, MAT, instances, leafCluster, rng, roofGeometry, smooth } from '../world/kit.js';
+import { Kit, MAT, instances, leafCluster, relief, rng, roofGeometry, smooth } from '../world/kit.js';
 import { bigTrees, treeFerns } from '../world/plants.js';
 import { minibus } from '../world/vehicles.js';
 import { V } from '../game.js';
 
 const END = -560;
+const STEP = 1.5;
 const cx = (z) => 15 * Math.sin(z * 0.0125) + 5 * Math.sin(z * 0.031);
 const ry = (z) => 2.5 * Math.sin(z * 0.012 + 1) - smooth(-250, -480, z) * 9;
 function land(x, z) {
@@ -16,8 +17,8 @@ function land(x, z) {
   const f = smooth(-290, -390, z); // part de forêt
   const k = smooth(4.2, 40, a);
   const roll = Math.sin(x * 0.045 + z * 0.02) * 3 + Math.sin(z * 0.037 - x * 0.02) * 2.4;
-  let y = d < 0 ? base - k * 13 + smooth(46, 110, a) * 34 + roll * k : base + k * 13 + smooth(40, 110, a) * 12 + roll * k;
-  if (d < -8 && a < 62 && f < 0.5) y = Math.floor(y / 1.15) * 1.15 + smooth(0.86, 1, (y / 1.15) % 1 + (y < 0 ? 1 : 0)) * 1.15; // rizières en terrasses
+  let y = d < 0 ? base - smooth(4.2, 21, a) * 14 + smooth(26, 92, a) * 25 + roll * k : base + k * 13 + smooth(40, 110, a) * 12 + roll * k;
+  if (d < -9 && a < 84 && f < 0.5) y = Math.floor(y / STEP) * STEP; // rizières en terrasses
   return y * 1;
 }
 
@@ -25,7 +26,7 @@ function build(G) {
   const root = new THREE.Group();
   const r = rng(33);
   G.sky.set('road');
-  const geo = new THREE.PlaneGeometry(250, 760, 124, 380).rotateX(-Math.PI / 2).translate(0, 0, -300).toNonIndexed();
+  const geo = new THREE.PlaneGeometry(250, 760, 180, 300).rotateX(-Math.PI / 2).translate(0, 0, -300).toNonIndexed();
   const p = geo.attributes.position;
   for (let i = 0; i < p.count; i++) p.setY(i, land(p.getX(i), p.getZ(i)));
   geo.computeVertexNormals();
@@ -39,8 +40,8 @@ function build(G) {
     const a = Math.abs(x - cx(z));
     const f = smooth(-290, -390, z + r.range(-22, 22));
     if (a < 6) c.set(a > 4.4 ? '#a8603c' : '#a8603c');
-    else if (x < cx(z) - 8 && a < 62 && f < 0.5) c.set(n.getY(i) > 0.93 ? ['#9fb84a', '#7fa846', '#c4b24e', '#8fb7a8'][Math.abs(Math.floor(y / 1.15) + Math.floor(z / 26)) % 4] : '#a5663f');
-    else c.set(r() < 0.13 ? '#b5603a' : ['#b7a354', '#a89a4c', '#c0a75a'][Math.floor(r() * 3)]);
+    else if (x < cx(z) - 8 && a > 9 && a < 84 && f < 0.5) c.set(n.getY(i) > 0.97 ? ['#a4bd4c', '#7fa846', '#c9b651', '#9cc3b6', '#8fb24a'][Math.abs(Math.round(y / STEP) + Math.floor(z / 34 + Math.sin(a * 0.2) * 0.4)) % 5] : '#96603c');
+    else c.set('#b7a354').lerp(new THREE.Color('#b0603a'), smooth(0.25, 0.6, relief(x * 1.6, z * 1.6) + r() * 0.12)).offsetHSL(0, 0, r.range(-0.02, 0.02));
     c.lerp(new THREE.Color(a < 6 ? '#8a5a3c' : '#3f6a34'), f * (a < 6 ? 0.6 : 1)).offsetHSL(0, 0, r.range(-0.018, 0.018));
     for (let j = 0; j < 3; j++) c.toArray(col, (i + j) * 3);
   }
@@ -84,9 +85,11 @@ function build(G) {
     const a = 6.5 + r() ** 1.6 * (f > 0.3 ? 62 : 90);
     const x = cx(z) + s * a;
     const y = land(x, z);
-    if (r() < f) { if (r() < 0.36) trees.push({ p: [x, y, z], ry: r() * 6, s: [r.range(0.7, 1.1), r.range(0.6, 0.95), r.range(0.7, 1.1)] }); else if (r() < 0.4) ferns.push({ p: [x, y, z], ry: r() * 6, s: r.range(0.7, 1.3) }); else bush.push({ p: [x, y + 0.5, z], ry: r() * 6, s: r.range(0.9, 2) }); } else if ((s > 0 || a > 62) && r() < 0.42) bush.push({ p: [x, y + 1.6, z], ry: r() * 6, s: [r.range(0.7, 1.2), r.range(1.2, 2.6), r.range(0.7, 1.2)] });
+    if (r() < f) { if (r() < 0.36) trees.push({ p: [x, y, z], ry: r() * 6, s: [r.range(0.7, 1.1), r.range(0.6, 0.95), r.range(0.7, 1.1)] }); else if (r() < 0.4) ferns.push({ p: [x, y, z], ry: r() * 6, s: r.range(0.7, 1.3) }); else bush.push({ p: [x, y + 0.5, z], ry: r() * 6, s: r.range(0.9, 2) }); } else if ((s > 0 || a > 86) && r() < 0.42) bush.push({ p: [x, y + 1.6, z], ry: r() * 6, s: [r.range(0.7, 1.2), r.range(1.2, 2.6), r.range(0.7, 1.2)] });
   }
-  bigTrees(root, trees, r, { crowns: 3 });
+  const far = (t) => Math.abs(t.p[0] - cx(t.p[2])) > 26;
+  bigTrees(root, trees.filter((t) => !far(t)), r, { crowns: 3 });
+  bigTrees(root, trees.filter(far), r, { crowns: 3, simple: true, cast: false });
   treeFerns(root, ferns, r);
   root.add(instances(leafCluster(r, { count: 52, size: 0.62, dark: '#2c5a30', light: '#8fb257' }), MAT.leaf, bush, { cast: true }));
 
@@ -151,10 +154,10 @@ async function script(G, P) {
   P.jump(48);
   ui.fade(0, 1.6);
   ui.card('<h2>Route de l’Est</h2><p>Le lendemain, à l’heure où les taxis-brousse se remplissent</p>', 'place');
-  await follow(V(-9, 5.5, -26), V(0, 0.8, -4), 7, { to: V(-7, 3, 8) });
+  await follow(V(-9, 5.5, -26), V(0, 0.8, -4), 7, { to: V(-11, 4.2, -8) });
   ui.card('');
   if (!skip) { say('Quatre heures de route. Le chauffeur en annonce trois depuis le départ.'); await follow(V(-24, 5, 5), V(3, 0, -6), 9.5, { to: V(-17, 7, -9), fov: 44 }); }
-  if (!skip) { P.jump(-150); say('Les rizières tournent avec les collines. Quelqu’un a dessiné tout ça à la main.'); await follow(V(0.2, 1.6, 0), V(-20, -2.2, -9), 10, { frame: true, fov: 58 }); }
+  if (!skip) { P.jump(-150); say('Les rizières tournent avec les collines. Quelqu’un a dessiné tout ça à la main.'); await follow(V(0.2, 1.6, 0), V(-26, -3.4, -12), 10, { frame: true, fov: 58 }); }
   if (!skip) {
     P.jump(-268);
     audio.music(null);

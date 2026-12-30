@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Kit, MAT } from './kit.js';
 
-const wheels = (k, list, r, w = 0.18) => { for (const [x, z] of list) k.cyl(r, r, w, '#23252a', x, r - w / 2, z, { r: [0, 0, Math.PI / 2], seg: 16 }).cyl(r * 0.55, r * 0.55, w + 0.02, '#c9ccca', x, r - w / 2, z, { r: [0, 0, Math.PI / 2], seg: 12 }); };
+const wheels = (k, list, r, w = 0.18) => { for (const [x, z] of list) k.cyl(r, r, w, '#23252a', x, r - w / 2, z, { r: [0, 0, Math.PI / 2], seg: 16 }).cyl(r * 0.55, r * 0.55, w + 0.1, '#c9ccca', x, r - w / 2 - 0.05, z, { r: [0, 0, Math.PI / 2], seg: 12 }); };
 /** Volume à pans inclinés : profil (z, y) extrudé sur x. */
 function hull(k, profile, w, color, o = {}) {
   const s = new THREE.Shape(profile.map(([z, y]) => new THREE.Vector2(-z, y)));

@@ -49,12 +49,12 @@ function build(G) {
   for (let i = -20; i < 20; i++) k.box(1.6, 0.012, 0.13, '#e9dcbc', i * 4, slope(-72) + 0.03, -73.5);
   root.add(k.build(MAT.solid, { cast: false }));
   const stones = [];
-  for (let i = 0; i < 1100; i++) {
+  for (let i = 0; i < 2100; i++) {
     const z = r.range(-68, 10);
     if ((z < -9.8 && z > -18.2) || (z < -36.8 && z > -42.2)) continue;
-    stones.push({ p: [mid(z) + r.range(-1, 1) * half(z) * 1.1, slope(z) - 0.012, z], ry: r() * 3, s: [r.range(0.6, 1.5), 1, r.range(0.6, 1.3)], color: new THREE.Color(r.pick(['#a58c74', '#c2a88b', '#94806c', '#b59a80', '#8a7a6a'])) });
+    stones.push({ p: [mid(z) + r.range(-1, 1) * half(z) * 1.1, slope(z) - 0.012, z], ry: r() * 3, s: [r.range(0.6, 1.3), 1, r.range(0.6, 1.1)], color: new THREE.Color(r.pick(['#a98d72', '#b89c7e', '#a08569', '#b2957a', '#9b8570'])) });
   }
-  root.add(instances(new Kit().add(new THREE.CylinderGeometry(0.17, 0.2, 0.04, 7), '#fff').geometry(), MAT.solid, stones, { receive: true }));
+  root.add(instances(new Kit().add(new THREE.CylinderGeometry(0.17, 0.2, 0.03, 7), '#fff').geometry(), MAT.solid, stones, { receive: true }));
   // flaques de la nuit
   const puddles = [];
   for (const z of [5, -3, -6.5, -23, -29, -34, -49, -57, -63]) puddles.push({ p: [mid(z) + r.range(-1.6, 1.6), slope(z) + 0.022, z], ry: r() * 6, s: [r.range(0.5, 1.1), 1, r.range(0.35, 0.7)] });
@@ -219,7 +219,7 @@ function build(G) {
   const place = {
     root, humans, solids, lalao, tahina, ranaivo, extras, fruit, dial, dialMat, bulbMat, glow, rings, stall: S, ground, frozen: false, lamp: 0.35,
     spawn: { x: mid(6) - 0.6, z: 6.5, yaw: Math.PI }, view: 'Tana, au matin', shadowSpan: 17,
-    keep(p) { p.z = Math.min(8, Math.max(-67.5, p.z)); const m = mid(p.z); const w = half(p.z); p.x = Math.min(m + w, Math.max(m - w - (p.z < -44 ? 1 : 0), p.x)); },
+    keep(p) { p.z = Math.min(8, Math.max(-67.5, p.z)); const m = mid(p.z); const w = half(p.z) - (p.z > -43 ? 0.7 : 0.2); p.x = Math.min(m + w, Math.max(m - w - (p.z < -44 ? 1 : 0), p.x)); },
     outside: (x, z) => Math.abs(x - mid(z)) > half(z) + 0.3,
     subjects: [
       { id: 'dog', text: 'Le chien qui a raison', pos: () => V(mid(-33) - 0.4, slope(-33) + 0.2, -33), range: 9 },
@@ -278,7 +278,7 @@ async function script(G, P) {
   loop(P.extras[0], [[mid(-34) + 1.6, -34], [mid(-26) + 1.9, -26], [mid(-19.5) + 1.8, -19.5]], 0.95).catch(() => {});
   G.until(() => { if (P.frozen) return true; P.extras[1].talking = 1; P.extras[2].talking = 1; P.extras[1].lookAt = P.extras[2].head(); P.extras[2].lookAt = P.extras[1].head(); return false; }).catch(() => {});
 
-  G.shot(V(-5, 8.5, 14), V(0, -2, -20), { to: V(-0.5, 3.4, 10.5), lookTo: V(0, 0.6, -6), time: 6, fov: 52 });
+  G.shot(V(0.9, 7.6, 11), V(0, -2.4, -20), { to: V(0.3, 3.2, 10.2), lookTo: V(0, 0.6, -6), time: 6, fov: 52 });
   G.cine(true);
   ui.fade(0, 1.4);
   ui.card('<h2>Le quartier</h2><p>Le taxi-be est en bas, sur la place</p>', 'place');

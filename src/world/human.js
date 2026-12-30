@@ -72,14 +72,14 @@ export class Human {
     const ball = (r, c, x, y, z, s) => [new THREE.SphereGeometry(r, 16, 12), c, { p: [x, y, z], s }];
 
     const k = new Kit();
-    k.add(...ball(0.17, o.bottom, 0, -0.02, 0, [1.02 * w, 0.72, 0.8]));
+    k.add(...ball(0.16, o.bottom, 0, -0.05, 0, [1.02 * w, 0.72, 0.74]));
     this.put(k, hips);
 
     // buste : un profil tourné puis aplati
-    const torso = new THREE.LatheGeometry([[0.001, -0.02], [0.155, 0], [0.15, 0.12], [0.165, 0.28], [0.18, 0.4], [0.14, 0.49], [0.06, 0.53], [0.001, 0.54]].map(([x, y]) => new THREE.Vector2(x, y)), 20);
+    const torso = new THREE.LatheGeometry([[0.001, -0.1], [0.16, -0.09], [0.156, 0], [0.15, 0.12], [0.165, 0.28], [0.18, 0.4], [0.14, 0.49], [0.06, 0.53], [0.001, 0.54]].map(([x, y]) => new THREE.Vector2(x, y)), 20);
     k.add(torso, cloth, { s: [1.1 * w, 1, 0.76 * w], ao: 0.18 });
     if (o.over) { // chemise visible sous la veste
-      k.add(new THREE.SphereGeometry(0.13, 12, 10), o.top, { p: [0, 0.3, 0.052 * w], s: [0.52, 1.75, 0.72] });
+      k.add(new THREE.SphereGeometry(0.13, 12, 10), o.top, { p: [0, 0.31, 0.05 * w], s: [0.4, 1.6, 0.7] });
     }
     k.cyl(0.05, 0.058, 0.12, o.skin, 0, 0.48, 0.005);
     if (o.collar) k.add(new THREE.TorusGeometry(0.075, 0.022, 6, 16), o.collar, { p: [0, 0.5, 0.005], r: [Math.PI / 2, 0, 0] });
@@ -105,6 +105,11 @@ export class Human {
     k.add(...ball(0.026, new THREE.Color(skin).lerp(new THREE.Color('#8a2f2a'), 0.42), 0, 0.068, 0.097, [1.15, 0.28, 0.5]));
     this.hairdo(k, o);
     this.put(k, neck);
+    // paupières : un battement de temps en temps, fermées pendant le sommeil
+    const lid = new THREE.Color(skin).multiplyScalar(0.86);
+    for (const s of [-1, 1]) k.add(...ball(0.0208, lid, s * 0.041, 0, 0, [1.15, 0.92, 0.62]));
+    this.lids = this.put(k, neck);
+    this.lids.position.set(0, 0.142, 0.103);
 
     this.arms = [-1, 1].map((s) => {
       const arm = this.joint(spine, s * 0.2 * w, 0.42, 0);
@@ -236,6 +241,9 @@ export class Human {
     this.talking = Math.max(0, this.talking - dt);
     const tk = Math.min(1, this.talking * 3);
     this.neck.rotation.set(this.gaze[1] + Math.sin(this.t * 7.3) * 0.045 * tk, this.gaze[0] + Math.sin(this.t * 2.1) * 0.05 * tk, Math.sin(this.t * 0.7) * 0.02);
+    const blink = this.asleep || (this.t % 4.3) < 0.13;
+    this.lids.scale.y += ((blink ? 1 : 0.05) - this.lids.scale.y) * Math.min(1, dt * 30);
+    this.lids.position.y = 0.142 + (1 - this.lids.scale.y) * 0.017;
     const [L, R] = this.arms;
     const ges = Math.sin(this.t * 3.4) * 0.16 * tk;
     // indices : arms[0] est à x négatif, la droite du personnage

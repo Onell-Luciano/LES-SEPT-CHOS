@@ -57,18 +57,19 @@ export function treeFerns(root, spots, r, o = {}) {
 }
 
 /** Grands arbres à contreforts : troncs et houppiers instanciés. */
-export function bigTrees(root, trees, r, { dark = '#1b4527', light = '#6f9f45', crowns = 4 } = {}) {
+export function bigTrees(root, trees, r, { dark = '#1b4527', light = '#6f9f45', crowns = 4, simple = false, cast = true } = {}) {
+  if (!trees.length) return;
   const k = new Kit();
-  k.cyl(0.24, 0.42, 9, '#8a7a66', 0, -0.4, 0, { seg: 9, ao: 0.35, tint: '#6d6a58' });
-  k.cyl(0.13, 0.24, 5, '#77705c', 0, 8.5, 0, { seg: 7 });
-  for (let i = 0; i < 5; i++) { // contreforts
+  k.cyl(0.24, 0.42, 9, '#8a7a66', 0, -0.4, 0, { seg: simple ? 6 : 9, ao: 0.35, tint: '#6d6a58' });
+  k.cyl(0.13, 0.24, 5, '#77705c', 0, 8.5, 0, { seg: 5 });
+  for (let i = 0; i < (simple ? 0 : 5); i++) { // contreforts
     const a = (i / 5) * 6.283 + 0.3;
     const s = new THREE.Shape([new THREE.Vector2(0.2, -0.5), new THREE.Vector2(1.15, -0.5), new THREE.Vector2(0.42, 0.75), new THREE.Vector2(0.26, 1.9)]);
     k.add(new THREE.ExtrudeGeometry(s, { depth: 0.09, bevelEnabled: false }), '#7d705c', { p: [Math.sin(a) * 0.045, 0, Math.cos(a) * -0.045], r: [0, a, 0], ao: 0.4 });
   }
-  for (let i = 0; i < 5; i++) { const a = i * 1.35; k.cyl(0.05, 0.11, 3.4, '#77705c', Math.cos(a) * 1.05, 8.2 + i * 0.75, -Math.sin(a) * 1.05, { r: [-Math.sin(a) * 0.85, 0, -Math.cos(a) * 0.85], seg: 6 }); }
-  for (let i = 0; i < 9; i++) k.ball(0.16, '#5f7d3c', Math.cos(i * 2.4) * 0.34, 0.3 + i * 0.32, Math.sin(i * 2.4) * 0.34, { seg: 7, seg2: 5, s: [1, 0.7, 1] });
-  root.add(instances(k.geometry(), MAT.solid, trees, { cast: true, receive: true }));
+  for (let i = 0; i < (simple ? 2 : 5); i++) { const a = i * 1.35; k.cyl(0.05, 0.11, 3.4, '#77705c', Math.cos(a) * 1.05, 8.2 + i * 0.75, -Math.sin(a) * 1.05, { r: [-Math.sin(a) * 0.85, 0, -Math.cos(a) * 0.85], seg: 4 }); }
+  for (let i = 0; i < (simple ? 0 : 7); i++) k.ball(0.12, '#5f7d3c', Math.cos(i * 2.4) * (0.37 - i * 0.006), 0.2 + i * 0.26, Math.sin(i * 2.4) * (0.37 - i * 0.006), { seg: 5, seg2: 3, s: [1, 1.3, 1] });
+  root.add(instances(k.geometry(), MAT.solid, trees, { cast, receive: !simple }));
   const list = [];
   for (const t of trees) for (let i = 0; i < crowns; i++) {
     const a = (i / Math.max(1, crowns - 1)) * 6.283 + t.p[0];
@@ -77,5 +78,5 @@ export function bigTrees(root, trees, r, { dark = '#1b4527', light = '#6f9f45', 
     const sy = t.s[1] ?? 1;
     list.push({ p: [t.p[0] + Math.cos(a) * d, t.p[1] + ((top ? 13.4 : 10.4 + (i % 2) * 1.3)) * sy, t.p[2] + Math.sin(a) * d], ry: r() * 6, s: r.range(0.85, 1.25) * (t.s[0] ?? 1), color: new THREE.Color().setHSL(0.27 + r() * 0.05, 0.25, r.range(0.75, 1)) });
   }
-  root.add(instances(leafCluster(r, { count: 70, size: 0.85, rx: 2.5, ry: 1.35, rz: 2.5, dark, light }), MAT.leaf, list, { cast: true }));
+  root.add(instances(leafCluster(r, { count: simple ? 40 : 64, size: simple ? 1.15 : 0.88, rx: 2.5, ry: 1.35, rz: 2.5, dark, light }), MAT.leaf, list, { cast }));
 }

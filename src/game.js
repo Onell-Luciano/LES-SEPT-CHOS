@@ -29,12 +29,12 @@ export class Game {
   constructor({ canvas, ui, audio, opt, debug }) {
     Object.assign(this, { canvas, ui, audio, opt, debug });
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(58, 1, 0.08, 900);
+    this.camera = new THREE.PerspectiveCamera(58, 1, 0.12, 900);
     this.sky = new Sky(this.scene);
     this.tasks = [];
     this.keys = new Set();
@@ -68,7 +68,7 @@ export class Game {
     this.levelName = name;
     this.sky.shadows(this.level.shadow, this.place?.shadowSpan ?? 16);
     this.renderer.shadowMap.needsUpdate = true;
-    this.renderer.toneMappingExposure = 0.92 * this.opt.bright;
+    this.renderer.toneMappingExposure = 1.12 * this.opt.bright;
     const post = this.level.post || this.opt.blur;
     if (post && !this.composer) {
       const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
@@ -200,6 +200,7 @@ export class Game {
     if (name !== 'title') this.save();
     this.ui.fade(1, 0);
     await new Promise((r) => setTimeout(r, 30));
+    if (token !== this.token) return null;
     const place = module.build(this);
     this.place = { solids: [], spots: [], humans: [], ground: () => 0, play: true, ...place };
     this.scene.add(place.root);
@@ -358,7 +359,7 @@ export class Game {
   inside(p) {
     if (p.y < this.place.ground(p.x, p.z) + 0.2) return true;
     if (this.place.seeThrough) return false;
-    return this.place.solids.some((s) => (s.h ?? 0) > 1.2 && p.y < this.place.ground(s.x, s.z) + s.h && this.hit(s, p.x, p.z, 0.12));
+    return this.place.solids.some((s) => (s.h ?? 0) > 1.2 && this.hit(s, p.x, p.z, 0.12) && p.y < (s.top ??= this.place.ground(s.x, s.z) + s.h));
   }
 
   /** Cadre de dialogue : par-dessus l'épaule, ou portrait si le personnage est seul. */
@@ -726,7 +727,8 @@ export class Game {
     if (!show) { this.ui.marker(null); return; }
     const q = this.screen(pos, 70);
     q.dist = Math.hypot(pos.x - this.nell.position.x, pos.z - this.nell.position.z);
-    this.ui.marker(this.spot && q.dist < 2.5 ? null : q);
+    if (q.edge) q.y = Math.min(q.y, innerHeight - 130);
+    this.ui.marker(q.dist < 1.6 || (this.spot && q.dist < 2.5) ? null : q);
   }
 
   // ------------------------------------------------------------ boucle

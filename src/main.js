@@ -1,0 +1,60 @@
+import '@fontsource/alegreya/latin-500.css';
+import '@fontsource/alegreya/latin-500-italic.css';
+import '@fontsource/alegreya/latin-700.css';
+import '@fontsource/alegreya-sans/latin-400.css';
+import '@fontsource/alegreya-sans/latin-500.css';
+import '@fontsource/alegreya-sans/latin-700.css';
+import '@fontsource/caveat/latin-600.css';
+import './style.css';
+import { Game } from './game.js';
+import { UI } from './ui.js';
+import { Sound } from './audio.js';
+import { loadOptions } from './options.js';
+import { fresh } from './core/state.js';
+import home from './places/home.js';
+import street from './places/street.js';
+import road from './places/road.js';
+import { forest, later } from './places/forest.js';
+import { title, dusk } from './places/viewpoint.js';
+
+const PLACES = { home, street, road, forest, later, dusk };
+const query = new URLSearchParams(location.search);
+const opt = loadOptions();
+const audio = new Sound(opt);
+const ui = new UI(opt, audio);
+ui.onTape = (id) => {
+  audio.start();
+  ({ signal: () => { for (let i = 0; i < 7; i++) setTimeout(() => audio.echo(i), i * 900); }, drop: () => { for (let i = 0; i < 3; i++) setTimeout(() => audio.drop(null), i * 800); }, bamboo: () => { for (let i = 0; i < 9; i++) setTimeout(() => audio.bamboo(null), i * 260); }, indri: () => audio.indri(null, 0.9), voice: () => { for (let i = 0; i < 12; i++) setTimeout(() => audio.murmur('Voix enregistrée'), i * 130); } })[id]?.();
+};
+const tape = ui.onTape;
+
+async function main() {
+  let G;
+  try {
+    G = new Game({ canvas: document.getElementById('view'), ui, audio, opt, debug: query.has('debug') });
+  } catch (e) {
+    ui.fade(1, 0);
+    ui.card('<h2>La 3D n’a pas pu démarrer</h2><p>Active l’accélération matérielle dans les réglages du navigateur, puis recharge la page.</p>');
+    throw e;
+  }
+  if (query.has('debug')) Object.assign(window, { G, PLACES });
+  await document.fonts?.ready;
+  for (;;) {
+    ui.onTape = tape;
+    G.begin(0, fresh());
+    const back = G.play(title, 'title').catch((e) => { console.error(e); });
+    const { slot, state } = await ui.menu({ onChange: () => G.quality() });
+    audio.start();
+    ui.fade(1, 0.6);
+    await new Promise((r) => setTimeout(r, 650));
+    G.leave();
+    await back;
+    G.begin(slot, state ?? fresh());
+    let scene = PLACES[G.state.scene] ? G.state.scene : 'home';
+    if (G.state.scene === 'end') scene = 'dusk';
+    G.lock();
+    while (scene) scene = await G.play(PLACES[scene], scene);
+    G.unlock();
+  }
+}
+main();

@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 
 const TIMES = {
-  dawn: { top: '#4b78a8', mid: '#e9b98a', low: '#ffdfae', sun: '#ffc98a', light: '#ffd3a0', power: 2.5, dir: [-0.8, 0.34, -0.45], hemi: ['#a9c6e6', '#8a6a52', 1.25], fog: '#e8c4a0', near: 40, far: 420, clouds: 0.55 },
-  morning: { top: '#3f86c4', mid: '#a9d2e6', low: '#f6e3bd', sun: '#fff0cc', light: '#ffeccb', power: 2.9, dir: [-0.55, 0.62, 0.35], hemi: ['#b8d8f0', '#9a7a5c', 1.35], fog: '#d9dccb', near: 50, far: 480, clouds: 0.5 },
-  road: { top: '#4f93c8', mid: '#b6d8e2', low: '#f1e6c4', sun: '#fff3d2', light: '#fff0d4', power: 2.8, dir: [0.4, 0.7, 0.55], hemi: ['#b9d6ea', '#8a7a55', 1.3], fog: '#cfdccf', near: 60, far: 420, clouds: 0.75 },
-  forest: { top: '#7fb0a8', mid: '#c9dcae', low: '#eef0c2', sun: '#fff6cf', light: '#fff0c0', power: 2.7, dir: [0.45, 0.8, 0.3], hemi: ['#bfe0c4', '#4a5a34', 1.25], fog: '#a9c4a0', near: 7, far: 92, clouds: 0.3 },
-  dusk: { top: '#2b2f63', mid: '#c4607a', low: '#ffb067', sun: '#ff9a4a', light: '#ff9d62', power: 1.9, dir: [-0.75, 0.16, -0.65], hemi: ['#8478b8', '#5a3c48', 1.05], fog: '#b0657a', near: 60, far: 520, clouds: 0.7 },
+  dawn: { top: '#4b78a8', mid: '#e9b98a', low: '#ffdfae', sun: '#ffc98a', light: '#ffd3a0', power: 2.5, dir: [-0.8, 0.34, -0.45], hemi: ['#a9c6e6', '#8a6a52', 2.19], fog: '#e8c4a0', near: 40, far: 420, clouds: 0.55 },
+  morning: { top: '#3f86c4', mid: '#a9d2e6', low: '#f6e3bd', sun: '#fff0cc', light: '#ffeccb', power: 2.9, dir: [-0.55, 0.62, 0.35], hemi: ['#b8d8f0', '#9a7a5c', 2.36], fog: '#d9dccb', near: 50, far: 480, clouds: 0.5 },
+  road: { top: '#4f93c8', mid: '#b6d8e2', low: '#f1e6c4', sun: '#fff3d2', light: '#fff0d4', power: 2.8, dir: [0.4, 0.7, 0.55], hemi: ['#b9d6ea', '#8a7a55', 2.27], fog: '#cfdccf', near: 60, far: 420, clouds: 0.75 },
+  forest: { top: '#7fb0a8', mid: '#c9dcae', low: '#eef0c2', sun: '#fff6cf', light: '#fff0c0', power: 2.7, dir: [0.45, 0.8, 0.3], hemi: ['#bfe0c4', '#4a5a34', 2.19], fog: '#a9c4a0', near: 7, far: 92, clouds: 0.3 },
+  dusk: { top: '#2b2f63', mid: '#c4607a', low: '#ffb067', sun: '#ff9a4a', light: '#ff9d62', power: 1.9, dir: [-0.75, 0.16, -0.65], hemi: ['#8478b8', '#5a3c48', 1.84], fog: '#b0657a', near: 60, far: 520, clouds: 0.7 },
 };
 
 /** Ciel dégradé, soleil, nuages, brume et lumière principale. */
@@ -55,7 +55,7 @@ export class Sky {
     this.hemi.color.set(t.hemi[0]); this.hemi.groundColor.set(t.hemi[1]);
     this.fogColor = new THREE.Color(t.fog);
     this.scene.fog.near = t.near; this.scene.fog.far = t.far;
-    this.dim = this.wantDim = 1;
+    this.dim = this.wantDim = this.lift = 1;
   }
 
   shadows(size, span) {
@@ -74,7 +74,7 @@ export class Sky {
     this.u.uTime.value += dt;
     this.u.uDim.value = d;
     this.sun.intensity = this.t.power * d;
-    this.hemi.intensity = this.t.hemi[2] * (0.35 + d * 0.65);
+    this.hemi.intensity = this.t.hemi[2] * (this.lift ?? 1) * (0.35 + d * 0.65);
     this.scene.fog.color.copy(this.fogColor).multiplyScalar(d);
     // l'ombre suit le joueur, calée sur sa grille pour ne pas scintiller
     const g = (this.span * 2) / this.sun.shadow.mapSize.x * 8;
