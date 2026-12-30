@@ -642,7 +642,20 @@ export class Swim {
   get riseName() { return this.rise === 'Space' ? 'Espace' : this.G.ui.key('crouch'); }
   get under() { return this.p.y < -0.55; }
   /** La caméra est dans l'eau, ou dehors. Jamais entre les deux. */
-  cam(pos) { pos.y = this.under ? Math.min(pos.y, -0.32) : Math.max(pos.y, 0.36); }
+  cam(pos) {
+    const { boat, p } = this;
+    if (boat && pos.y > -0.8) { // et jamais dans la coque : elle se rapproche de Nell
+      const c = Math.cos(boat.yaw);
+      const s = Math.sin(boat.yaw);
+      const [ox, oy, oz] = [pos.x, pos.y, pos.z];
+      for (let k = 0; k <= 0.85; k += 0.05) {
+        pos.set(ox + (p.x - ox) * k, oy + (p.y + 0.5 - oy) * k, oz + (p.z - oz) * k);
+        const [x, z] = [pos.x - boat.x, pos.z - boat.z];
+        if (Math.abs(x * c - z * s) > 1.35 || Math.abs(x * s + z * c) > 5.2) break;
+      }
+    }
+    pos.y = this.under ? Math.min(pos.y, -0.32) : Math.max(pos.y, 0.36);
+  }
   place(x, y, z, yaw) { this.p.set(x, y, z); this.v.set(0, 0, 0); this.yaw = yaw; this.tilt = 0; this.pose(0); }
   start() { const { G } = this; this.on = true; G.ride = this; G.nell.want = 'swim'; G.yaw = this.yaw + Math.PI; G.pitch = -0.12; G.camD = undefined; }
   stop() { this.on = false; this.G.ride = null; const n = this.G.nell; n.want = 'stand'; n.kick = undefined; n.body.rotation.set(0, 0, 0); n.body.position.set(0, 0, 0); }

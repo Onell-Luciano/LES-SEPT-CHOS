@@ -459,6 +459,7 @@ function reefPlace(G, { air: sky, wet, night }) {
   P.fx.push(lamp);
   P.mic = V(SCAR.x, y + 0.62, SCAR.z);
   P.swim = new Swim(G, { lagoon, floor: (a, b) => lagoon.read(a, b) + lagoon.read(a, b, 1) * 0.45, keep(p, v) { for (const [c, lo, hi] of [['x', -16, 92], ['z', -101, -46]]) { if (p[c] < lo) { p[c] = lo; v[c] = Math.max(0, v[c]); } if (p[c] > hi) { p[c] = hi; v[c] = Math.min(0, v[c]); } } } });
+  P.swim.boat = P.boat;
   P.swim.bubbles = (q) => P.bubbles.emit(q, 4);
   P.swim.flip = (under) => { if (!under && P.swim.rising && !P.hinted) { P.hinted = true; G.ui.toast('Tes poumons ont décidé pour toi', 'Ils ont raison. On remonte avant d’en avoir envie.'); } };
   P.diver = new Diver(G, P.dive, (a, b) => lagoon.read(a, b));
