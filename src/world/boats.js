@@ -24,12 +24,14 @@ export function hull({ L = 12, W = 3.6, H = 1.1, draft = 0.9, stern = 0.78, rise
     rows.push(Array.from({ length: S + 1 }, (_, j) => { const v = j / S; const y = top + (bot - top) * v; return [w * Math.max(0.02, 1 - v ** 3.2) * (1 - 0.1 * v), y, z - v * 0.09 * L * smooth(0.7, 1, u)]; }));
   }
   const C = [color, band, under].map((c) => new THREE.Color(c));
-  const put = (...q) => { for (const p of q) { pos.push(...p); (p[1] < 0.06 ? C[2] : p[1] > H - 0.3 && p[1] < H - 0.08 ? C[1] : C[0]).toArray(col, col.length); } };
+  let j0 = 0;
+  const put = (...q) => { for (const p of q) { pos.push(...p); (j0 === 1 ? C[1] : p[1] < 0.06 ? C[2] : C[0]).toArray(col, col.length); } };
   for (const s of [1, -1]) for (let i = 0; i < N; i++) for (let j = 0; j < S; j++) {
+    j0 = j;
     const [a, b, c, d] = [rows[i][j], rows[i + 1][j], rows[i + 1][j + 1], rows[i][j + 1]].map(([x, y, z]) => [x * s, y, z]);
     if (s > 0) put(a, d, b, b, d, c); else put(a, b, d, b, c, d);
   }
-  for (let j = 0; j < S; j++) { const [a, d] = [rows[0][j], rows[0][j + 1]]; const m = ([x, y, z]) => [-x, y, z]; put(a, m(a), d, m(a), m(d), d); }
+  for (let j = 0; j < S; j++) { const [a, d] = [rows[0][j], rows[0][j + 1]]; const m = ([x, y, z]) => [-x, y, z]; j0 = j; put(a, m(a), d, m(a), m(d), d); }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));

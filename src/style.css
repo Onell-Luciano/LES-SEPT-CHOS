@@ -333,7 +333,7 @@ body:not(.cine) #talk { bottom: 9vh; }
 #sign div { padding: 1em 1.1em 0.8em; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #f6ecd2, #d9c99c); box-shadow: 0 0 0 5px rgb(255 214 138 / 0.35), 0 10px 26px rgb(0 0 0 / 0.4); }
 #sign b { display: block; margin-bottom: 0.35em; font: 600 1.45em/1 var(--hand); color: #ffe0a6; text-shadow: 0 1px 6px #000; }
 #sign p { margin: 0.45em 0 0; white-space: nowrap; font: 700 calc(1.45em * var(--sub)) / 1 var(--serif); text-shadow: 0 2px 8px #000, 0 0 3px #000; }
-#choices.wide { width: min(46em, 94vw); }
+#choices.handy { width: min(46em, 94vw); }
 #choices .hands { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7em; }
 #choices .hands button { position: relative; display: block; padding: 0.7em 0.8em 0.8em; text-align: center; background: rgb(240 229 200 / 0.94); color: var(--ink); border-radius: 0.9em; }
 #choices .hands button.sel { background: #ffd68a; transform: translateY(-8px); }
@@ -346,3 +346,4 @@ body:not(.cine) #talk { bottom: 9vh; }
 .geste.signs .four kbd { position: absolute; left: 0.6em; top: 0.6em; } .geste.signs .four b { display: block; font: 700 1.25em/1.1 var(--serif); } .geste.signs .four small { display: block; margin-top: 0.35em; font-size: 0.95em; line-height: 1.2; opacity: 0.8; }
 .geste.signs .four .bad { background: #e2b49e; } .geste.signs .four .ok { background: #c6d99a; transform: scale(1.05); }
 .geste.signs footer { margin-top: 1.1em; text-align: center; }
+#ring.lung { left: 6.5em; bottom: 4.6em; width: 6em; height: 6em; } #ring.lung p { font-size: 1.15em; padding: 0.3em 0.8em; border-radius: 0.3em 0.9em 0.3em 0.9em; background: rgb(12 40 52 / 0.72); } #ring.lung[data-state='stop'] p { background: #a63a22; } #ring.lung[data-state='stop'] i { filter: drop-shadow(0 0 10px #ff8a5a); }

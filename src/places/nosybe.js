@@ -52,10 +52,16 @@ function bay(G, { air, wet = 'under', box, step = 1.6, reef, night = false, hill
     const g = new THREE.BufferGeometry().setFromPoints(fleet.flatMap(([kind, x, z, , o]) => [V(x, kind === 'motor' ? 3.4 : o.L * 1.15, z), V(x + 0.8, 1.7, z - 0.6)]));
     root.add(new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffe2a8', size: 5, sizeAttenuation: false, transparent: true, fog: false })));
   }
+  const pts = [];
+  const rs = rng(31);
+  for (let i = 0; i < 620; i++) { const a = rs() * 6.3; const y = 0.04 + rs() ** 1.5 * 0.96; const q = Math.sqrt(1 - y * y); pts.push(V(Math.cos(a) * q, y, Math.sin(a) * q).multiplyScalar(640)); }
+  const stars = new THREE.Points(new THREE.BufferGeometry().setFromPoints(pts), new THREE.PointsMaterial({ color: '#dfe9ff', size: 2, sizeAttenuation: false, transparent: true, opacity: night ? 0.85 : 0, fog: false, depthWrite: false }));
+  stars.frustumCulled = false;
+  root.add(stars);
   const pulses = new Pulses();
   const sit = [];
   const moored = [];
-  const S = { root, lagoon, water, garden, pulses, k: new Kit(), r: rng(77), boats, sit, moored, air, wet };
+  const S = { root, lagoon, water, garden, pulses, k: new Kit(), r: rng(77), boats, sit, moored, air, wet, stars };
   S.human = (o) => { const m = new Human(o); m.solid = false; root.add(m.root); m.root.visible = false; return m; };
   S.base = {
     root, lagoon, water, garden, pulses, later: [], solids: [], spots: [], humans: [], subjects: [], air, night, sit,
@@ -69,6 +75,7 @@ function bay(G, { air, wet = 'under', box, step = 1.6, reef, night = false, hill
         G.sky.set(u ? wet : this.air);
         water.uUnder.value = u ? 1 : 0;
         G.audio.dive(u ? 1 : 0);
+        stars.visible = !u;
         if (fx) for (const m of fx) m.visible = u;
         if (garden) garden.far = u ? (night ? 24 : 38) : 26;
       }
@@ -104,6 +111,9 @@ class Rest {
 
 const enter = (G, P, amb, { bag = false, fins = false } = {}) => { G.withBag = bag; G.withFins = fins; G.dress(); G.audio.ambience(amb); Object.assign(G.actors, { Mamy: P.mamy, Zaliha: P.zaliha, Tiana: P.tiana, ...(P.rado ? { Rado: P.rado } : {}) }); };
 const person = (P, h, x, y, z, yaw, want = 'stand') => { void P; h.position.set(x, y, z); h.yaw = h.root.rotation.y = yaw; h.want = want; h.speed = 0; h.root.visible = true; };
+const title = async (G, a, b, sec) => { await card(G, a, b, sec); await G.wait(0.8); };
+/** Une action guidée : la caméra est posée, mais l'objectif et les touches restent à l'écran. */
+const guided = (G, on) => { G.busy += on ? 1 : -1; if (!on) G.shot_ = null; };
 /** Attendre une touche en regardant autour : la caméra tourne, le corps reste. */
 const perch = (G, { eye = 1.5, dist = 5, hud = [] } = {}) => { G.ride = { free: true, camera: true, eye, dist, step() {}, keysHud: () => [['Souris', 'regarder autour'], ['photo', 'photo'], ...hud] }; };
 /** Des vies sous l'eau : bancs, plancton, rais, bulles. Seulement vus d'en dessous. */
@@ -203,7 +213,7 @@ function beach(G, { air, later = false, fleet }) {
   const [mamy, zaliha, tiana] = [MAMY, ZALIHA, TIANA].map(S.human);
   [mamy, zaliha, tiana].forEach((h) => { h.solid = true; });
   const P = {
-    ...S.base, mamy, zaliha, tiana, humans: [mamy, zaliha, tiana], boat, solids, birds, spawn: { x: -1, z: 100, yaw: Math.PI },
+    ...S.base, mamy, zaliha, tiana, humans: [mamy, zaliha, tiana], boat, solids, birds, fleet: S.boats, spawn: { x: -1, z: 100, yaw: Math.PI },
     outside: (x, z) => z > 104.5 || Math.abs(x) > 33,
     keep(p) { p.x = Math.max(-33, Math.min(33, p.x)); p.z = Math.min(104, p.z); for (let i = 0; i < 30 && lagoon.read(p.x, p.z) < -0.26; i++) p.z += 0.06; },
     step: (p) => (lagoon.read(p.x, p.z) < 0.03 ? 'splash' : G.withFins ? 'slapfoot' : 'sand'),
@@ -235,7 +245,7 @@ export const cove = {
     G.shot(V(-18, 19, 99), V(6, 0, 30), { to: V(-4, 9.5, 97), lookTo: V(5, 0, 50), time: 11, fov: 56 });
     ui.fade(0, 2.2);
     audio.music('wonder', [1, 30]);
-    await card(G, 'Nosy Be', 'Août, dans le nord-ouest. La mer est de toutes les couleurs, et chacune veut dire quelque chose.', 7);
+    await title(G, 'Nosy Be', 'Août, dans le nord-ouest. La mer est de toutes les couleurs, et chacune veut dire quelque chose.', 7);
     G.cine(false);
     G.goal('Parler à Mamy', 'Il est au bord de l’eau, près de la pirogue jaune à voile.', () => above(mamy, 2.1));
     await once('mamy', above(mamy), 'Parler à Mamy');
@@ -390,11 +400,12 @@ async function answer(G, P, title) {
   D.yaw = swim.yaw + Math.PI;
   D.sign = 'float'; swim.sign = 'float';
   const side = V(d.z, 0, -d.x);
-  const low = (v) => { v.y = Math.min(swim.under ? -0.35 : 9, v.y); return v; };
-  G.shot(low(D.p.clone().addScaledVector(d, -2.1).addScaledVector(side, 0.7).add(V(0, 0.1, 0))), D.p.clone().add(V(0, -0.35, 0)), { time: 20, fov: 46 });
+  const low = (v) => { v.y = swim.under ? Math.min(-0.35, v.y) : 0.5; return v; };
+  const face = (q) => V(q.x, swim.under ? q.y + 0.02 : 0.12, q.z);
+  G.shot(low(D.p.clone().addScaledVector(d, -2.5).addScaledVector(side, 0.9).add(V(0, 0.4, 0))), face(D.p), { time: 20, fov: 46 });
   const id = await G.ask(G.ui.hands(title));
   swim.sign = POSE[id];
-  G.shot(low(swim.p.clone().addScaledVector(d, 1.7).addScaledVector(side, -0.6).add(V(0, 0.05, 0))), nell.position.clone().add(V(0, -0.3, 0)), { time: 6, fov: 42 });
+  G.shot(low(swim.p.clone().addScaledVector(d, 2).addScaledVector(side, -0.7).add(V(0, 0.35, 0))), face(swim.p), { time: 6, fov: 44 });
   G.ui.sign(id, 'Toi');
   await G.wait(1.7);
   G.ui.sign(null);
@@ -414,7 +425,7 @@ async function lifted(G, P) {
   await G.wait(1);
   swim.hold = false;
 }
-const air = (G, P) => { const { swim } = P; if (!swim.under || G.busy) { G.ui.ring(null); return; } const v = swim.air; G.ui.ring({ v, high: true, state: v < 0.3 ? 'stop' : v > 0.6 ? 'go' : '', text: v <= 0.02 ? 'Tes poumons te remontent' : v < 0.3 ? `Remonte respirer : Espace` : 'Ton souffle' }); };
+const air = (G, P) => { const { swim } = P; if (!swim.under || G.busy) { if (P.lung) { P.lung = false; G.ui.ring(null); } return; } P.lung = true; const v = swim.air; G.ui.ring({ v, lung: true, state: v < 0.3 ? 'stop' : '', text: v <= 0.02 ? 'Tes poumons te remontent' : v < 0.3 ? `Remonte respirer : Espace` : 'Ton souffle' }); };
 
 function reefPlace(G, { air: sky, wet, night }) {
   const S = bay(G, { air: sky, wet, night, box: { x0: -26, x1: 100, z0: -112, z1: -30 }, step: 1.4, reef: { x0: -14, x1: 94, z0: -102, z1: -44, density: G.levelName === 'low' ? 0.8 : 1 } });
@@ -657,10 +668,10 @@ export const reef = {
     await G.until(() => !ui.endLine);
     await G.think('empty7');
     // --- il n'y a plus que soi
-    G.goal('Écouter', 'Ne fais rien. Laisse-toi flotter.');
+    G.goal('Écouter, sous l’eau', 'Ne fais rien. Laisse-toi flotter. Si tu es remonté, replonge.');
     let calm = 0;
     let beat = 0;
-    await G.until((dt) => { calm += dt; if ((beat -= dt) < 0) { beat = 1.72; audio.heart(2, 0.34); P.pulses.send(swim.p, { a: 0.28, speed: 3.4, far: 7 }); } return calm > 6; });
+    await G.until((dt) => { if (!swim.under) return false; calm += dt; if ((beat -= dt) < 0) { beat = 1.72; audio.heart(2, 0.34); P.pulses.send(swim.p, { a: 0.28, speed: 3.4, far: 7 }); } return calm > 6; });
     await G.think({ name: 'heartName7', kept: 'heartKept7' }[state.flags.heart] ?? 'heartNum7');
 
     // --- le micro
@@ -673,14 +684,16 @@ export const reef = {
     const dir = swim.p.clone().sub(m).setY(0).normalize();
     swim.place(m.x + dir.x * 1.15, m.y + 0.5, m.z + dir.z * 1.15, Math.atan2(-dir.x, -dir.z));
     swim.sign = 'float';
-    G.shot(m.clone().add(V(dir.z * 2.6 + dir.x, 0.8, -dir.x * 2.6 + dir.z)), m.clone().add(V(dir.x * 0.5, 0.1, dir.z * 0.5)), { to: m.clone().add(V(dir.z * 2 + dir.x, 0.6, -dir.x * 2 + dir.z)), time: 12, fov: 46 });
+    const near = () => G.shot(m.clone().add(V(dir.z * 3.1 + dir.x * 0.6, 0.75, -dir.x * 3.1 + dir.z * 0.6)), m.clone().add(V(dir.x * 0.6, 0.45, dir.z * 0.6)), { to: m.clone().add(V(dir.z * 2.5 + dir.x * 0.6, 0.6, -dir.x * 2.5 + dir.z * 0.6)), time: 14, fov: 50 });
+    near();
     await G.think('mic7');
     G.cine(false);
+    guided(G, true);
+    near();
     const tap = tapper(G);
     let n = 0;
     G.goal('Toquer sur le micro', `Appuie sur ${say}, deux fois. Quelqu’un écoute peut-être, là-haut.`);
     ui.ring({ v: 0, lo: 0.01, hi: 0.01, state: 'go', text: 'Toque' });
-    G.busy++;
     await G.until(() => { if (tap()) { n++; audio.fx('thud'); swim.sign = 'reach'; P.pulses.send(m, { a: 1, speed: 7, far: 24 }); ui.ring({ v: n / 2, lo: 0.01, hi: 0.01, state: 'go', text: n < 2 ? 'Encore' : '' }); } return n >= 2; });
     await G.wait(0.5);
     ui.ring(null);
@@ -693,7 +706,7 @@ export const reef = {
     ui.caption('Deux coups sur une coque, très loin au-dessus');
     P.pulses.send(V(m.x + 5, 0, m.z + 5), { a: 1, speed: 7, far: 26 });
     await G.wait(2.2);
-    G.busy--;
+    guided(G, false);
     bg(G.think('works7'));
     swim.sign = null; swim.hold = false;
     swim.air = Math.max(swim.air, 0.6);
@@ -792,8 +805,9 @@ export const silence = {
       P.puff.update(dt * 0.9, t);
       P.puff.p.forEach((_, i) => { if (i % 3 === 1 && P.puff.p[i] > 4.6) P.puff.p[i] = -999; });
       P.lamps.forEach((s, i) => { s.material.opacity = (P.dusk ?? 0.25) * (0.85 + 0.15 * Math.sin(t * 3 + i * 2)); });
-      P.lamp.intensity = (P.dusk ?? 0) * 9;
-      S.water.uDay.value = 0.75 - 0.45 * (P.dusk ?? 0);
+      P.lamp.intensity = (P.dusk ?? 0) * 30;
+      S.stars.material.opacity = (P.dusk ?? 0) * 0.85;
+      S.water.uDay.value = 0.75 - 0.55 * (P.dusk ?? 0);
     };
     P.puff.update = function up(dt, t) { this.a.forEach((b, j) => { if (b.t > 3) { this.p[j * 3 + 1] = -999; return; } b.t += dt; this.p[j * 3 + 1] += dt * 0.8; this.p[j * 3] += dt * 0.5 + Math.sin(t * 2 + b.x) * dt * 0.1; }); this.m.geometry.attributes.position.needsUpdate = true; };
     P.S = S;
@@ -815,7 +829,7 @@ export const silence = {
     G.shot(V(HOME.x + 24, 5, HOME.z - 22), V(HOME.x, 5.5, HOME.z), { to: V(HOME.x + 17, 3.6, HOME.z - 18), lookTo: V(HOME.x, 4, HOME.z), time: 9, fov: 50 });
     ui.fade(0, 1.8);
     ui.caption('Un moteur ronfle, très fort');
-    await card(G, 'Le « Silence »', 'En fin de journée', 5);
+    await title(G, 'Le « Silence »', 'En fin de journée', 5);
     G.cine(false);
     await G.say('aboard7');
     G.save();
@@ -957,8 +971,8 @@ export const nightsea = {
       if (swim.on) {
         const w = 0.35 + Math.min(1.2, s);
         P.stir.push([hand, 0.95, w], [swim.p.clone().addScaledVector(f, -1.1), 1.05, w * 1.2], [swim.p.clone().add(V(f.z * 0.5, -0.1, -f.x * 0.5)), 0.8, w], [P.diver.p, 1.2, 0.25 + P.diver.v]);
-        P.torch.intensity = 7; P.torch.position.copy(swim.p).addScaledVector(f, 1.6).add(V(0, 0.5, 0));
-      } else P.torch.intensity = 0;
+        P.torch.color.set('#cfe6ff'); P.torch.intensity = 7; P.torch.position.copy(swim.p).addScaledVector(f, 1.6).add(V(0, 0.5, 0));
+      } else { P.torch.color.set('#ffbe78'); P.torch.intensity = P.sub ? 0 : 9; P.torch.position.copy(P.boat.local(0.5, 1.75, -1.5)); } // la lampe de Mamy, au bout de son crochet
       const a = alive(at.x, at.z);
       const near = P.linked ? smooth(17, 4, far(at, ...HORN)) : 0;
       v += (Math.max(a, near * 0.8) - v) * Math.min(1, dt * 1.6);
@@ -984,7 +998,7 @@ export const nightsea = {
     G.cine(true);
     G.shot(V(30, 9, -36), V(54, 0, -66), { to: V(37, 4.6, -46), lookTo: V(48, 0.8, -59), time: 9, fov: 52 });
     ui.fade(0, 2);
-    await card(G, 'La même nuit', 'Les moteurs dorment. Les petits rentrent.', 5.5);
+    await title(G, 'La même nuit', 'Les moteurs dorment. Les petits rentrent.', 5.5);
     audio.fx('buzz');
     G.cine(false);
     await G.say('noro7', { phone: true, stay: true });
@@ -1140,8 +1154,9 @@ export const nightsea = {
 export const sails = {
   build(G) {
     const low = G.state.flags.reef7 === 'refuse';
-    const S = bay(G, { air: 'starsea', night: true, fleet: [] });
+    const S = bay(G, { air: 'starsea', night: true, fleet: [], hills: false });
     const { root } = S;
+    for (const [x, z, R, H, seed] of [[-210, -300, 90, 34, 6], [120, -380, 120, 44, 2], [-390, 60, 90, 26, 3], [330, 190, 60, 16, 5]]) { const h = hill({ R, H, seed, color: '#6f8f9a', dark: '#5b7a88' }); h.position.set(x, 0, z); root.add(h); }
     S.water.uGlow.value = 0;
     S.water.uMove.value.set(40, -190); // plus rien sous la coque que du bleu
     S.water.uSee.value = 0;
@@ -1163,7 +1178,7 @@ export const sails = {
     P.whale = new Whale(1.05);
     P.whale.root.visible = false;
     root.add(P.whale.root);
-    P.spray = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(90 * 3).fill(-99), 3)), new THREE.PointsMaterial({ map: glowTex(), color: '#fff4ea', size: 0.75, transparent: true, opacity: 0.55, depthWrite: false }));
+    P.spray = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(90 * 3).fill(-99), 3)), new THREE.PointsMaterial({ map: glowTex(), color: '#fff4ea', size: 1.25, transparent: true, opacity: 0.75, depthWrite: false }));
     P.spray.frustumCulled = false; P.spray.renderOrder = 4; root.add(P.spray);
     const drops = Array.from({ length: 90 }, () => ({ t: 9, v: V(0, 0, 0) }));
     const sp = P.spray.geometry.attributes.position;
@@ -1202,16 +1217,16 @@ export const sails = {
     G.cine(true);
     G.sky.blend('milk', 26);
     P.air = 'milk';
-    bg(ease(G, 24, (u) => { uDay.value = 0.35 + 0.65 * u; }));
+    bg(ease(G, 24, (u) => { uDay.value = 0.35 + 0.65 * u; P.S.stars.material.opacity = 0.85 * (1 - u) ** 2; }));
     G.shot(at(low ? 9 : 24, low ? 3 : 4, low ? 9 : 20), at(0, low ? 1.2 : 4, 0), { to: at(low ? 7 : 19, low ? 2.4 : 3, low ? 8 : 17), time: 9, fov: 50 });
     ui.fade(0, 2.4);
-    await card(G, 'L’aube', low ? 'Sur la pirogue de Mamy' : 'À bord du « Silence », qui n’a jamais navigué sans son moteur', 6);
+    await title(G, 'L’aube', low ? 'Sur la pirogue de Mamy' : 'À bord du « Silence », qui n’a jamais navigué sans son moteur', 6);
     G.cine(false);
     await G.say('dawn7', { stay: true });
     G.save();
 
     // --- hisser
-    G.cine(true);
+    guided(G, true);
     G.goal('Hisser la voile', `Appuie sur ${ui.key('use')} quand le cercle se ferme et que Mamy dit « Tire ! ».`);
     G.hint();
     G.shot(low ? at(4.6, 1.8, -3.4) : at(6.6, 2.6, -5.6), low ? at(0.6, 2.1, 1) : at(0.4, 6.4, 3), { to: low ? at(4, 1.7, -3.8) : at(6, 2.4, -6.6), lookTo: low ? at(0.6, 2.4, 1) : at(0.4, 7.4, 3), time: 26, fov: low ? 56 : 66 });
@@ -1247,7 +1262,7 @@ export const sails = {
     bg(ease(G, 6, (u) => { P.way = 4.2 * u; audio.gust(0.35 * u); }));
     G.shot(at(low ? 8 : 20, low ? 1.6 : 2.2, low ? 12 : 26), at(0, low ? 1.6 : 6.5, 0), { to: at(low ? 10 : 26, low ? 3 : 7, low ? 6 : 6), lookTo: at(0, low ? 1.8 : 7, 2), time: 10, fov: 54 });
     await G.wait(7.5);
-    G.cine(false);
+    guided(G, false);
 
     // --- et on se tait
     if (low) { perch(G, { eye: 1.5, dist: 4.8 }); G.yaw = Math.PI - 0.5; G.pitch = -0.08; } else { person(P, nell, 2.15, DECK, 4.6, 0.3); G.yaw = Math.PI + 0.35; }
@@ -1268,9 +1283,9 @@ export const sails = {
       const c = (t % 8.5) / 8.5; // elle respire, elle glisse, elle respire
       const last = z > 9;
       const dip = last ? smooth(9, 25, z) : 0;
-      w.position.set(X, -2.35 + Math.sin(c * Math.PI) * 1.05 - dip * dip * 5.5 + dip * 1.4, z);
+      w.position.set(X, -1.75 + Math.sin(c * Math.PI) * 1.5 - dip * dip * 5.8 + dip * 1.2, z);
       w.rotation.set((c - 0.5) * 0.16 + Math.sin(dip * Math.PI * 0.62) * 0.72, 0, 0);
-      if (!last && c > 0.3 && t - blown > 7) { blown = t; audio.fx('spout'); P.blow(V(X, 0.9, z + 4.6), 46, 0.55, 5.4); if (!P.saw) { P.saw = true; ui.caption('Un souffle, tout près'); G.apply({ species: 'baleine' }); if (!low) for (const h of [mamy, zaliha, tiana, rado]) h.lookAt = w.position; } }
+      if (!last && c > 0.3 && t - blown > 7) { blown = t; audio.fx('spout'); P.blow(V(X, 1.3, z + 4.6), 60, 0.6, 6.4); if (!P.saw) { P.saw = true; ui.caption('Un souffle, tout près'); G.apply({ species: 'baleine' }); if (!low) for (const h of [mamy, zaliha, tiana, rado]) h.lookAt = w.position; } }
       if (last && !dove && z > 22) { dove = true; audio.fx('slap'); P.blow(V(X, 0.2, z - 7), 40, 1.3, 3.4); }
       return z > 38;
     });
@@ -1337,7 +1352,7 @@ export const moorings = {
     G.shot(V(-22, 17, 106), V(4, 0, 30), { to: V(-30, 11, 100), lookTo: V(10, 0, 40), time: 11, fov: 58 });
     ui.fade(0, 2.2, '#f6e6d2');
     audio.music('calm', [1, 30]);
-    await card(G, 'Deux mois plus tard', 'Octobre, à Nosy Be', 6);
+    await title(G, 'Deux mois plus tard', 'Octobre, à Nosy Be', 6);
     G.cine(false);
     G.goal(`Retrouver ${name}`, 'Au bord de l’eau, devant la pirogue.', () => above(who, 2.1));
     await once('months', above(who), `Parler à ${name}`);
@@ -1414,6 +1429,7 @@ async function lay(G, P) {
   G.cine(true);
   await G.fade(1, 0.7);
   P.stack.forEach((b, i) => { b.visible = i === 3; });
+  P.fleet.forEach(({ b }) => { b.visible = false; }); // la place est libre, le temps de choisir
   const eye = V(2, 74, 22.02);
   G.shot(eye, V(2, 0, 22), { time: 1, fov: 50 });
   const ship = neighbour('sail', { L: 6.4, band: '#d8412c' });
@@ -1434,7 +1450,7 @@ async function lay(G, P) {
     const idx = [];
     for (let i = 0; i < N; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.setDrawRange(0, 0);
-    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false, fog: false }));
+    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false, fog: false }));
     mesh.renderOrder = 5; mesh.frustumCulled = false;
     root.add(mesh);
     return mesh;
@@ -1444,6 +1460,10 @@ async function lay(G, P) {
   root.add(float);
   const kept = [];
   G.goal('Choisir trois endroits pour les bouées', 'Tape un chiffre. Le bateau fera un tour complet : il ne doit jamais passer sur du brun. Le bleu et le vert clair, c’est bon.');
+  G.cine(false);
+  guided(G, true);
+  G.shot(eye, V(2, 0, 22), { time: 1, fov: 50 });
+  P.keysHud = [['1 à 5', 'choisir un endroit'], ['Souris', 'changer de numéro'], ['use', 'poser là']];
   ui.fade(0, 1);
   G.hint();
   let pick = null;
@@ -1452,7 +1472,6 @@ async function lay(G, P) {
   C.size = 17;
   bg(G.until(() => { if (P.laid) return true; C.update(); return false; }));
   while (kept.length < 3) {
-    ui.keys([['1 à 5', 'choisir un endroit'], ['use', 'poser'], ['hint', 'indice']]);
     await G.until(() => pick !== null);
     const i = pick;
     const m = MOORS[i];
@@ -1473,10 +1492,8 @@ async function lay(G, P) {
       miss++;
       audio.fx('bad');
       ui.toast('Ça touche', ['La partie rouge, c’est là où la coque passe au-dessus du brun. Une bouée, ça se déplace.', 'Encore du brun dans le tour. Regarde le rond entier, pas le numéro.', 'Zaliha te montre un endroit, du bout du crayon.'][Math.min(2, miss - 1)], 'bad');
-      await G.wait(2.4);
-      ring.geometry.setDrawRange(0, 0);
+      await G.wait(2.4); // le rond rouge reste : il montre pourquoi
       C.off.add(i); C.sel = -1;
-      after(P, 0.1, () => {});
       if (miss >= 2) C.hint = MOORS.findIndex((q, j) => q.ok && !C.off.has(j));
     }
     ship.visible = false; float.visible = false;
@@ -1487,12 +1504,13 @@ async function lay(G, P) {
   C.update();
   P.laid = true;
   C.close();
-  ui.keys([]);
+  P.keysHud = null;
   G.goal('');
   await G.wait(1.6);
   await G.fade(1, 0.9);
+  guided(G, false);
   rings.forEach((q) => { q.visible = false; });
   kept.forEach((b) => b.scale.setScalar(0.55));
+  [0, 2, 4].forEach((i) => { const o = P.fleet[P.fleet.length > 3 ? i : i / 2]; if (o) o.b.visible = true; });
   ui.fade(0, 1);
-  G.cine(false);
 }

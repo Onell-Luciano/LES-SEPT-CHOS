@@ -184,6 +184,7 @@ export class UI {
     e.style.setProperty('--hi', ((o.hi ?? 0) / 1.14).toFixed(3));
     e.dataset.state = o.state ?? '';
     e.classList.toggle('high', Boolean(o.high));
+    e.classList.toggle('lung', Boolean(o.lung));
     e.dataset.v = o.v.toFixed(3);
     this.html('ring', 'kbd', o.lo ? this.key('use') : '');
     this.html('ring', 'p', esc(o.text));
@@ -204,7 +205,7 @@ export class UI {
     const ids = Object.keys(SIGNS);
     const box = this.$.choices;
     box.innerHTML = `<h3>${esc(title)}</h3><div class="hands">${ids.map((id, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd>${handSVG(id)}<span>${esc(SIGNS[id].is)}</span></button>`).join('')}</div>`;
-    box.className = 'on wide';
+    box.className = 'on handy';
     const btn = [...box.querySelectorAll('button')];
     let sel = -1;
     let acc = 0;

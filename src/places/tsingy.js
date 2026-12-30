@@ -94,7 +94,7 @@ export function chooser(G, P, spots, hit) {
     x.fillStyle = '#fff4dc'; x.font = '700 54px "Alegreya Sans"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(i + 1), 48, 51);
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, fog: false }));
-    s.position.copy(pos); s.scale.setScalar(0.3); P.root.add(s);
+    s.position.copy(pos); s.scale.setScalar(0.3); s.renderOrder = 20; P.root.add(s); // par-dessus l'eau aussi
     return s;
   });
   const C = { size: 1, sel: -1, hint: -1, tags, off: new Set() };

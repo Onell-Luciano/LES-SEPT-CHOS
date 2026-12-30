@@ -326,7 +326,7 @@ export class Game {
     const other = Object.values(graph).map((n) => (n.who === 'Nell' ? null : this.actors[n.who])).find(Boolean);
     this.cine(true);
     const { nell } = this;
-    const sat = this.ride ? nell.want : null;
+    const sat = this.ride || nell.want === 'sit' ? nell.want : null;
     if (phone) { nell.want = sat ? 'sitphone' : 'phone'; nell.hold('phone'); }
     if (other) {
       if (!stay) this.stand(other);
@@ -814,7 +814,7 @@ export class Game {
         this.ui.photoFrame({ subject: this.subject, text: this.subject?.text ?? '' });
       }
       const m = this.place.mics;
-      const K = this.busy ? [] : [...(this.debug || document.pointerLockElement ? [] : [['Clic', 'regarder autour']]), ...(this.place.onUse && !this.spot ? [['use', this.place.useLabel ?? 'claquer la langue']] : []), ['book', 'carnet'], ['hint', 'indice'], ...(m ? [['record', this.recording ? 'ranger l’enregistreur' : 'enregistreur'], ['crouch', this.nell.crouch ? 'se relever' : 's’accroupir']] : []), ...(this.place.camera !== false ? [['photo', 'photo']] : [])];
+      const K = this.busy ? this.place.keysHud ?? [] : [...(this.debug || document.pointerLockElement ? [] : [['Clic', 'regarder autour']]), ...(this.place.onUse && !this.spot ? [['use', this.place.useLabel ?? 'claquer la langue']] : []), ['book', 'carnet'], ['hint', 'indice'], ...(m ? [['record', this.recording ? 'ranger l’enregistreur' : 'enregistreur'], ['crouch', this.nell.crouch ? 'se relever' : 's’accroupir']] : []), ...(this.place.camera !== false ? [['photo', 'photo']] : [])];
       this.ui.keys(this.ride && !this.busy ? this.ride.keysHud?.() ?? [['forward', 'avancer'], ['left', ''], ['right', 'tourner'], ['use', 'klaxon'], ['Espace', this.ride.auto ? 'reprendre le guidon' : 'conduite facile'], ['hint', 'indice']] : K);
     }
     this.sky.update(dt, this.shot_ && this.place.shadowOnShot !== false ? v1.copy(this.shot_.look).setY(this.nell?.position.y ?? 0) : this.nell?.position ?? this.look);
