@@ -37,6 +37,7 @@ export class Game {
     this.camera = new THREE.PerspectiveCamera(58, 1, 0.12, 900);
     this.sky = new Sky(this.scene);
     this.tasks = [];
+    this.asks = new Set();
     this.keys = new Set();
     this.token = 0;
     this.busy = 0;
@@ -170,7 +171,7 @@ export class Game {
     this.turned = Math.min(3, (this.turned ?? 0) + Math.abs(dx) * 0.004);
   }
 
-  lock() { if (!this.debug && this.place?.play && !document.pointerLockElement) this.canvas.requestPointerLock?.()?.catch?.(() => {}); }
+  lock(force) { if (!this.debug && (force || this.place?.play) && !document.pointerLockElement) this.canvas.requestPointerLock?.()?.catch?.(() => {}); }
   unlock() { if (document.pointerLockElement) { this.unlocking = true; document.exitPointerLock(); } }
 
   // ------------------------------------------------------------ déroulement
@@ -227,6 +228,8 @@ export class Game {
     const tasks = this.tasks;
     this.tasks = [];
     tasks.forEach((k) => k.reject(CANCEL));
+    this.asks.forEach((reject) => reject(CANCEL));
+    this.asks.clear();
     this.ui.endLine?.();
     this.ui.picker?.abort();
     this.ui.closePanel();
@@ -253,11 +256,12 @@ export class Game {
   wait(sec) { let t = 0; return this.until((dt) => (t += dt) >= sec); }
 
   /** Attend une promesse de l'interface, et s'interrompt si la scène a changé. */
-  async ask(promise) {
+  ask(promise) {
     const token = this.token;
-    const r = await promise;
-    if (token !== this.token) throw CANCEL;
-    return r;
+    return new Promise((resolve, reject) => {
+      this.asks.add(reject); // quitter la scène libère aussi ce qui n'arrivera jamais
+      promise.then((r) => (token === this.token ? resolve(r) : reject(CANCEL)), reject).finally(() => this.asks.delete(reject));
+    });
   }
 
   async fade(v, sec = 1, color) { this.ui.fade(v, sec, color); await this.wait(sec); }
@@ -774,7 +778,7 @@ export class Game {
         this.ui.photoFrame({ subject: this.subject, text: this.subject?.text ?? '' });
       }
       const m = this.place.mics;
-      const K = this.busy ? [] : [['book', 'carnet'], ['hint', 'indice'], ...(m ? [['record', this.recording ? 'ranger l’enregistreur' : 'enregistreur'], ['crouch', this.nell.crouch ? 'se relever' : 's’accroupir']] : []), ...(this.place.camera !== false ? [['photo', 'photo']] : [])];
+      const K = this.busy ? [] : [...(this.debug || document.pointerLockElement ? [] : [['Clic', 'regarder autour']]), ['book', 'carnet'], ['hint', 'indice'], ...(m ? [['record', this.recording ? 'ranger l’enregistreur' : 'enregistreur'], ['crouch', this.nell.crouch ? 'se relever' : 's’accroupir']] : []), ...(this.place.camera !== false ? [['photo', 'photo']] : [])];
       this.ui.keys(K);
     }
     this.sky.update(dt, this.shot_ && this.place.shadowOnShot !== false ? v1.copy(this.shot_.look).setY(this.nell?.position.y ?? 0) : this.nell?.position ?? this.look);

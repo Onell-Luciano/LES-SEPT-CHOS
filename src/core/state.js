@@ -51,7 +51,7 @@ export function bond(s, who) {
   const t = s.trust[who] ?? 0;
   if (t <= -2) return 'La confiance est abîmée.';
   if (t < 0) return 'Il y a une distance entre nous.';
-  if (t < 2) return 'On apprend à se connaître.';
+  if (t < 2) return who === 'noro' ? 'On se connaît assez pour se dire les choses.' : 'On apprend à se connaître.';
   if (t < 4) return 'Je crois qu’on peut compter l’un sur l’autre.';
   return 'Une vraie confiance.';
 }

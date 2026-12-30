@@ -31,7 +31,7 @@ const tape = ui.onTape;
 async function main() {
   let G;
   try {
-    G = new Game({ canvas: document.getElementById('view'), ui, audio, opt, debug: query.has('debug') });
+    G = new Game({ canvas: document.getElementById('view'), ui, audio, opt, debug: query.has('debug') && query.get('debug') !== 'real' });
   } catch (e) {
     ui.fade(1, 0);
     ui.card('<h2>La 3D n’a pas pu démarrer</h2><p>Active l’accélération matérielle dans les réglages du navigateur, puis recharge la page.</p>');
@@ -45,6 +45,7 @@ async function main() {
     const back = G.play(title, 'title').catch((e) => { console.error(e); });
     const { slot, state } = await ui.menu({ onChange: () => G.quality() });
     audio.start();
+    G.lock(true);
     ui.fade(1, 0.6);
     await new Promise((r) => setTimeout(r, 650));
     G.leave();
@@ -52,7 +53,6 @@ async function main() {
     G.begin(slot, state ?? fresh());
     let scene = PLACES[G.state.scene] ? G.state.scene : 'home';
     if (G.state.scene === 'end') scene = 'dusk';
-    G.lock();
     while (scene) scene = await G.play(PLACES[scene], scene);
     G.unlock();
   }

@@ -40,7 +40,7 @@ function build(G) {
     const a = Math.abs(x - cx(z));
     const f = smooth(-290, -390, z + r.range(-22, 22));
     if (a < 6) c.set(a > 4.4 ? '#a8603c' : '#a8603c');
-    else if (x < cx(z) - 8 && a > 9 && a < 84 && f < 0.5) c.set(n.getY(i) > 0.97 ? ['#a4bd4c', '#7fa846', '#c9b651', '#9cc3b6', '#8fb24a'][Math.abs(Math.round(y / STEP) + Math.floor(z / 34 + Math.sin(a * 0.2) * 0.4)) % 5] : '#96603c');
+    else if (x < cx(z) - 8 && a > 9 && a < 84 && f < 0.5) c.set(n.getY(i) > 0.97 ? ['#a4bd4c', '#7fa846', '#c9b651', '#9cc3b6', '#8fb24a'][Math.abs(Math.round(y / STEP) + Math.floor(z / 34 + Math.sin(a * 0.2) * 0.4)) % 5] : ['#7f8f42', '#8d8a45', '#75883f'][Math.floor(r() * 3)]);
     else c.set('#b7a354').lerp(new THREE.Color('#b0603a'), smooth(0.25, 0.6, relief(x * 1.6, z * 1.6) + r() * 0.12)).offsetHSL(0, 0, r.range(-0.02, 0.02));
     c.lerp(new THREE.Color(a < 6 ? '#8a5a3c' : '#3f6a34'), f * (a < 6 ? 0.6 : 1)).offsetHSL(0, 0, r.range(-0.018, 0.018));
     for (let j = 0; j < 3; j++) c.toArray(col, (i + j) * 3);
