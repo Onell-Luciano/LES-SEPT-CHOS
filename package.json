@@ -1,0 +1,22 @@
+{
+  "name": "les-sept-echos",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Madagascar, les Sept Échos : aventure narrative en 3D dans le navigateur.",
+  "scripts": {
+    "dev": "vite --open",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test/story.test.js"
+  },
+  "dependencies": {
+    "@fontsource/alegreya": "^6.0.1",
+    "@fontsource/alegreya-sans": "^6.0.1",
+    "@fontsource/caveat": "^6.0.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}

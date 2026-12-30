@@ -1,0 +1,117 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fresh, apply, bond, save, load } from '../src/core/state.js';
+import { Talk } from '../src/core/talk.js';
+import { Take, noiseOf } from '../src/core/recorder.js';
+import { TALKS, THOUGHTS } from '../src/content/dialogues.js';
+import { PEOPLE, CLUES, SPECIES } from '../src/content/notebook.js';
+
+const clone = (s) => structuredClone(s);
+
+/** Joue toutes les branches possibles d'un dialogue à partir d'un état. */
+function explore(id, state, visit = () => {}) {
+  const ends = [];
+  const walk = (path, seen) => {
+    const s = clone(state);
+    const talk = new Talk(TALKS[id], s);
+    for (const c of path) talk.next(c);
+    if (!talk.node) { ends.push(s); return; }
+    visit(talk.id, talk.node);
+    assert.ok(seen < 40, `${id} tourne en rond`);
+    const n = talk.node.choices?.length ?? 1;
+    assert.ok(n > 0, `${id}.${talk.id} : aucun choix disponible`);
+    for (let c = 0; c < n; c++) walk([...path, c], seen + 1);
+  };
+  walk([], 0);
+  return ends;
+}
+const variants = [
+  {}, { nenyTalked: true, ate: true }, { bedMade: true, heardNoro: true, jacket: true, water: true }, { tone: 'sceptique' },
+  { scared: true }, { station: 'public' }, { station: 'public', photo: 'public', repaired: true }, { station: 'zone', photo: 'guide', debt: 'gift' },
+  { station: 'zone', photo: 'public' }, { station: 'local', photo: 'nolocation', debt: 'lalao' },
+].map((flags) => ({ ...fresh(), flags }));
+
+test('tous les dialogues se terminent et toutes les répliques sont atteignables', () => {
+  for (const id of Object.keys(TALKS)) {
+    const seen = new Set();
+    const states = [...variants, { ...fresh(), sounds: { drop: 1 } }, { ...fresh(), sounds: { drop: 1, bamboo: 1 } }, { ...fresh(), sounds: { drop: 1, bamboo: 1, indri: 1 } }];
+    for (const s of states) {
+      explore(id, s, (node, n) => {
+        seen.add(node);
+        assert.ok(n.who && n.text.length > 2, `${id}.${node} est vide`);
+        assert.ok(n.text.length < 260, `${id}.${node} est trop long`);
+        assert.ok(!n.choices || n.choices.length <= 4);
+      });
+    }
+    for (const [k, n] of Object.entries(TALKS[id])) if (n.text) assert.ok(seen.has(k), `${id}.${k} n’est jamais joué`);
+  }
+});
+
+test('le carnet connaît tout ce que l’histoire lui donne', () => {
+  for (const g of Object.values(TALKS)) for (const n of Object.values(g)) {
+    for (const x of [n, ...(n.choices ?? [])]) {
+      if (typeof x.fx === 'function' || !x.fx) continue;
+      if (x.fx.met) assert.ok(PEOPLE[x.fx.met], x.fx.met);
+      if (x.fx.clue) assert.ok(CLUES[x.fx.clue], x.fx.clue);
+      if (x.fx.species) assert.ok(SPECIES[x.fx.species], x.fx.species);
+    }
+  }
+  assert.ok(Object.values(THOUGHTS).every((x) => x.length > 5));
+});
+
+test('le choix de la station a trois retombées différentes, immédiates puis différées', () => {
+  const after = new Set();
+  const noro = new Set();
+  for (const end of explore('stationVoice', fresh())) {
+    assert.ok(['public', 'zone', 'local'].includes(end.flags.station));
+    for (const s of explore('later', end)) {
+      const d = s.decisions.find((x) => x.id === 'station');
+      assert.ok(d.after, 'la conséquence doit apparaître dans le carnet');
+      after.add(d.after);
+      explore('dusk', s, (id, n) => id === 'station' && noro.add(n.text));
+    }
+  }
+  assert.equal(after.size, 4); // publié puis réparé, publié et assumé, zone, local
+  assert.equal(noro.size, 4);
+});
+
+test('une erreur se répare', () => {
+  const s = { ...fresh(), flags: { station: 'public' }, trust: { tsiory: -2 }, decisions: [{ id: 'station', text: '', after: '' }] };
+  const trust = explore('later', s).map((e) => e.trust.tsiory);
+  assert.ok(Math.max(...trust) >= 0 && Math.min(...trust) === -2);
+});
+
+test('la photo publiée a des conséquences même si la station est restée secrète', () => {
+  const s = apply({ ...fresh(), flags: { station: 'local', photo: 'public' } }, { decision: ['photo', 'x'] });
+  for (const e of explore('later', s)) assert.ok(e.decisions[0].after);
+});
+
+test('enregistreur : le calme et la distance comptent, la patience suffit', () => {
+  const run = (noise, dist, wide) => {
+    const t = new Take({ near: 5, far: 15, wide });
+    for (let i = 0; i < 60; i++) assert.equal(t.feed(1 / 60, { sounding: true, dist, noise }), null);
+    return t.feed(1 / 60, { sounding: false, dist, noise });
+  };
+  assert.ok(run(0, 3).ok && run(0, 3).quality > 0.99);
+  assert.ok(!run(1, 3).ok);
+  assert.equal(run(0, 14).why, 'loin');
+  assert.ok(!run(0, 10).ok && run(0, 10, true).ok);
+  assert.equal(new Take({ near: 1, far: 2 }).feed(1, { sounding: false, dist: 0, noise: 0 }), null);
+  assert.ok(noiseOf({ speed: 5 }) > noiseOf({ speed: 2 }) && noiseOf({ speed: 2 }) > noiseOf({ speed: 2, crouch: true }));
+  assert.equal(noiseOf({ speed: 0 }), 0);
+});
+
+test('sauvegarde : aller-retour, mémoire pleine, fichier abîmé', () => {
+  const box = new Map();
+  const store = { getItem: (k) => box.get(k) ?? null, setItem: (k, v) => { if (v.length > 5000) throw Error('plein'); box.set(k, v); }, removeItem: (k) => box.delete(k) };
+  const s = apply(fresh(), { flags: { station: 'zone' }, trust: { noro: 2 } });
+  assert.ok(save(1, s, store));
+  assert.equal(load(1, store).flags.station, 'zone');
+  s.photos = ['x'.repeat(9000)];
+  assert.ok(save(1, s, store));
+  assert.deepEqual(load(1, store).photos, []);
+  box.set('sept-echos-2', '{abîmé');
+  assert.equal(load(2, store), null);
+  assert.equal(load(3, store), null);
+  assert.notEqual(bond(s, 'noro'), bond(fresh(), 'noro'));
+});
