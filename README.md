@@ -4,7 +4,7 @@ Une aventure narrative en 3D dans le navigateur, avec three.js. On y joue Nell, 
 
 > Écoute avant de choisir.
 
-L'histoire complète est décrite dans [la bible narrative](MADAGASCAR_LES_SEPT_ECHOS_BIBLE_NARRATIVE_V2.md). Ce dépôt contient les **chapitres 1 et 2**, jouables du début à la fin.
+L'histoire complète est décrite dans [la bible narrative](MADAGASCAR_LES_SEPT_ECHOS_BIBLE_NARRATIVE_V2.md). Ce dépôt contient les **chapitres 1, 2 et 3**, jouables du début à la fin.
 
 ## Lancer le jeu
 
@@ -22,7 +22,7 @@ La page s'ouvre toute seule. `npm run build` prépare la version à publier dans
 | Touche | Action |
 | --- | --- |
 | Z Q S D ou flèches, souris | marcher, regarder |
-| E | parler, prendre, ouvrir, klaxonner en bajaj |
+| E | parler, prendre, ouvrir, klaxonner en bajaj ; à maintenir puis relâcher pour les gestes de la vanille |
 | Espace | en bajaj : conduite facile |
 | Molette ou flèches gauche et droite | régler le filtre de l'enregistreur (chapitre 2) |
 | Maj, C | courir, s'accroupir |
@@ -53,6 +53,18 @@ Les touches se changent dans Options, Commandes. La partie est sauvegardée auto
 
 Les choix du chapitre 1 changent l'accueil au chapitre 2. Une partie terminée au chapitre 1 continue avec « Continuer ».
 
+## Le chapitre 3 : le parfum des jours patients
+
+1. **La vanilleraie** : attendre qu'une fleur s'ouvre, puis en polliniser cinq à la main.
+2. **La cour** : ébouillanter les gousses à la bonne température, les trier, et voir arriver un 4x4.
+3. **La trace** : suivre les odeurs les yeux fermés jusqu'à l'endroit qui ne sent rien.
+4. **Le contrat, à la lampe** : le lire deux fois, écouter cinq avis, puis conseiller la coopérative.
+5. **Cinq semaines plus tard** : ce que ce conseil a changé, et l'orage à prendre de vitesse.
+
+Le nombre de voisins qui viennent aider avant l'orage dépend du contrat. Une partie terminée au chapitre 2 continue avec « Continuer ».
+
+Les gestes de la vanille suivent le [guide de la Banque mondiale sur la filière de la SAVA](https://documents1.worldbank.org/curated/en/099032424233017907/txt/P170274-9147ef41-0ea1-404f-8fe7-def8035a7296.txt). Les nœuds de raphia propres à chaque famille sont inventés pour le jeu.
+
 VATO et les Sept Échos sont une fiction. Ils ne représentent aucune tradition réelle.
 
 ## Dans le code
@@ -65,4 +77,4 @@ VATO et les Sept Échos sont une fiction. Ils ne représentent aucune tradition 
 | `src/world` | personnages, animaux, plantes, ville, ciel |
 | `src/game.js`, `src/ui.js`, `src/audio.js` | moteur, interface, son synthétisé |
 
-Pour corriger une réplique, il suffit de modifier `src/content/dialogues.js` (chapitre 1) ou `src/content/chapitre2.js` (chapitre 2).
+Pour corriger une réplique, il suffit de modifier `src/content/dialogues.js` (chapitre 1), `src/content/chapitre2.js` (chapitre 2) ou `src/content/chapitre3.js` (chapitre 3).

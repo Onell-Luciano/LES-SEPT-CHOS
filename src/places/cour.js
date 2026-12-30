@@ -528,7 +528,7 @@ export const trace = {
     await follow('cafe', 'Suivre le café. Il part d’ici, et il traverse la cour', V(COFFEE[0] + 0.6, 0.7, COFFEE[1]), 'Se pencher sur la poêle', 'Le café. « Ensuite, plus rien du tout. » Il faut chercher un trou, maintenant.');
     P.sniff = 'vide';
     G.goal('Trouver l’endroit qui ne sent rien', 'Arrête-toi et regarde l’or flotter partout. Quelque part, au bord de la cour, il y a un vide tout rond, sous un vieux grenier.', () => (G.hinted > 0 || G.opt.guide === 'none' ? V(bx + 0.5, 1.2, bz) : null));
-    (async () => { await G.wait(40); if (P.sniff === 'vide') ui.toast('Un vide, à l’ouest', `Vers les claies, sous le vieux grenier. ${ui.key('hint')} pour le voir.`); })().catch(() => {});
+    (async () => { await G.wait(28); if (P.sniff === 'vide') { ui.toast('Un vide, à l’ouest', 'Vers les claies, sous le vieux grenier. Suis le repère.'); G.hinted = 45; } })().catch(() => {});
     await once('malle', V(bx + 0.5, 0.6, bz), 'Ouvrir la malle sans odeur', 2.6);
     P.sniff = null;
 
