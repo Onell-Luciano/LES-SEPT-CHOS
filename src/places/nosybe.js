@@ -1272,12 +1272,12 @@ export const sails = {
     // --- et on se tait
     if (low) { perch(G, { eye: 1.5, dist: 4.8 }); G.yaw = Math.PI - 0.5; G.pitch = -0.08; } else { person(P, nell, 2.15, DECK, 4.6, 0.3); G.yaw = Math.PI + 0.35; }
     G.goal('Écouter le vent', low ? 'Il n’y a rien à faire. Regarde où tu veux.' : 'Il n’y a rien à faire. Marche sur le pont, regarde où tu veux.');
-    await G.wait(9);
+    await G.wait(6);
     const w = whale.root;
     const X = low ? 9 : 12.5;
     w.visible = true;
     w.rotation.order = 'YXZ';
-    let z = -46;
+    let z = -36;
     let blown = -99;
     let dove = false;
     let t = 0;
@@ -1392,6 +1392,7 @@ export const moorings = {
     G.goal('Mettre le casque de Mamy', 'Il est assis près de sa boîte rouge, au bord de l’eau.', () => above(mamy, 2.1));
     await once('hear', above(mamy), 'Prendre le casque', 3);
     await G.say('listen7', { on: async (id) => { if (!['three', 'zero'].includes(id)) return; ui.hush(); audio.music(null); audio.duck(true, 0.2); G.shot(nell.head().add(V(0.8, 0.1, -0.9)), nell.head(), { to: nell.head().add(V(0.6, 0.05, -0.7)), time: 8, fov: 36 }); nell.lookAt = null; if (id === 'zero') { await G.wait(4.4); audio.duck(false, 0.4); return; } for (const t of [0.9, 2, 2.35, 3.9]) after(P, t, () => { audio.fx('tok'); ui.caption('Tac'); }); await G.wait(5); audio.duck(false, 0.4); } });
+    if (buoyed(state)) { state.sounds.reef7 ??= 1; ui.toast('Le récif qui parle', 'Le côté vivant, rangé dans le carnet. Zaliha est d’accord, à condition qu’on ne note pas où.'); audio.fx('good'); await G.wait(1.6); }
     G.save();
 
     // --- le téléphone, la fin

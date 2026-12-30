@@ -4,7 +4,7 @@ Une aventure narrative en 3D dans le navigateur, avec three.js. On y joue Nell, 
 
 > Écoute avant de choisir.
 
-L'histoire complète est décrite dans [la bible narrative](MADAGASCAR_LES_SEPT_ECHOS_BIBLE_NARRATIVE_V2.md). Ce dépôt contient les **chapitres 1 à 6**, jouables du début à la fin.
+L'histoire complète est décrite dans [la bible narrative](MADAGASCAR_LES_SEPT_ECHOS_BIBLE_NARRATIVE_V2.md). Ce dépôt contient les **chapitres 1 à 7**, jouables du début à la fin.
 
 ## Lancer le jeu
 
@@ -22,8 +22,9 @@ La page s'ouvre toute seule. `npm run build` prépare la version à publier dans
 | Touche | Action |
 | --- | --- |
 | Z Q S D ou flèches, souris | marcher, regarder |
-| E | parler, prendre, ouvrir, klaxonner en bajaj ; à maintenir puis relâcher pour les gestes de la vanille ; à presser en rythme pour tirer la corde ; pour appeler les zébus ; pour claquer la langue et interroger la pierre |
-| Espace | en bajaj ou en charrette : conduite facile |
+| E | parler, prendre, ouvrir, klaxonner en bajaj ; à maintenir puis relâcher pour les gestes de la vanille ; à presser en rythme pour tirer la corde ; pour appeler les zébus ; pour claquer la langue et interroger la pierre ; à maintenir sous l'eau pour descendre ; à presser en rythme pour hisser la voile |
+| Espace | en bajaj, en charrette ou à la barre : conduite facile ; sous l'eau, à maintenir pour remonter |
+| 1 à 5, ou la souris | répondre avec les mains sous l'eau, choisir la place d'une bouée (chapitre 7) |
 | Molette ou flèches gauche et droite | régler le filtre de l'enregistreur (chapitre 2) ; tourner la tête derrière une vieille photo (chapitre 5) |
 | Maj, C | courir, s'accroupir |
 | R | enregistreur |
@@ -101,6 +102,20 @@ On ne peut ni tomber ni se perdre pour de bon. Le registre rappelle des promesse
 
 Ce qui est vrai : l'eau a taillé ces lames de calcaire, et « tsingy » désigne un endroit où l'on ne peut pas marcher pieds nus ([Wikipedia](https://en.wikipedia.org/wiki/Tsingy_de_Bemaraha_National_Park)). Beaucoup de canyons sont d'anciennes grottes effondrées ([NASA](https://earthobservatory.nasa.gov/images/41407/tsingy-de-bemaraha-national-park-madagascar)). La visite se fait avec un guide et un baudrier, surtout d'avril à novembre ([Rainbow Tours](https://www.rainbowtours.co.uk/madagascar/western-dry-forests/tsingy-de-bemaraha-national-park)). Le sifaka de Decken y vit, et il est en danger critique ([Wikipedia](https://en.wikipedia.org/wiki/Von_der_Decken%27s_sifaka)). La roussette de Madagascar dort dans des grottes et se repère en claquant la langue ([Animal Diversity Web](https://animaldiversity.org/accounts/Rousettus_madagascariensis/)) ; sa présence dans les Tsingy de Bemaraha n'est pas confirmée. La station, le registre, les pierres qui chantent, les règles de l'écho et la fente où boivent les sifakas sont inventés.
 
+## Le chapitre 7 : le bleu qui n'appartient à personne
+
+1. **La plage** : rencontrer Mamy, Zaliha et Tiana, et apprendre quatre signes de la main. Le pouce levé ne veut pas dire « super ».
+2. **L'eau bleue** : tenir la barre et lire la couleur de l'eau. Le bleu, on passe. Le brun, on contourne.
+3. **Le récif qui parle** : plonger, revenir respirer, et suivre le bruit des crevettes jusqu'à l'endroit où il s'arrête.
+4. **Le « Silence »** : faire éteindre le moteur d'un voilier qui porte mal son nom, puis décider avec tout le monde ce que devient le récif.
+5. **La nuit** : nager dans le plancton qui s'allume, et entendre Dera en direct.
+6. **L'aube** : hisser une voile, puis ne rien faire.
+7. **Deux mois plus tard** : ce que la décision a changé, et trois bouées à poser là où un bateau peut tourner sans toucher le corail.
+
+Nosy Be n'a pas de station, seulement un relais secondaire. On ne peut pas se noyer : à bout de souffle, on remonte tout seul. Une partie terminée au chapitre 6 continue avec « Continuer ».
+
+Ce qui est vrai : les crevettes claqueuses font un bruit de friture sur les récifs ([WHOI](https://www.whoi.edu/oceanus/feature/snap-chat-eavesdropping-on-snapping-shrimp-communication/)). Un récif abîmé est nettement plus silencieux ([James Cook University](https://researchonline.jcu.edu.au/53896/)), et diffuser le son d'un récif vivant sur du corail mort y attire davantage de jeunes poissons ([James Cook University](https://researchonline.jcu.edu.au/61219/)). La chaîne d'une ancre racle le fond en rond, un effet surtout décrit dans les herbiers ([Frontiers in Plant Science](https://www.frontiersin.org/articles/10.3389/fpls.2017.01309/full)). Des baleines à bosse passent autour de Nosy Be de juillet à octobre environ ([Marine Mammal Habitat](https://www.marinemammalhabitat.org/?p=3932)). Les quatre signes sont ceux des plongeurs ([Wikipedia](https://en.wikipedia.org/wiki/Diver_communications)). L'association, le rond parfait dans le corail, l'effet d'un groupe électrogène sur le récif et le micro de VATO sont inventés ou grossis pour le jeu.
+
 ## Les sept stations
 
 Il y a exactement sept stations VATO. Une région n'en a pas forcément une : les autres installations sont des relais secondaires, qui transmettent sans rien garder. L'onglet Carte du carnet montre celles que l'on a trouvées.
@@ -115,7 +130,7 @@ Il y a exactement sept stations VATO. Une région n'en a pas forcément une : le
 | 6 | Le Sud | se taire | à venir |
 | 7 | Hautes Terres | une voix mal copiée | à venir |
 
-Relais secondaires : l'armoire de Ranaivo à Tana (chapitre 1), l'oreille du géant creux dans le Menabe (chapitre 5), le micro sous l'eau à Nosy Be (à venir).
+Relais secondaires : l'armoire de Ranaivo à Tana (chapitre 1), l'oreille du géant creux dans le Menabe (chapitre 5), le micro sous l'eau à Nosy Be (chapitre 7).
 
 VATO et les Sept Échos sont une fiction. Ils ne représentent aucune tradition réelle.
 
@@ -129,4 +144,4 @@ VATO et les Sept Échos sont une fiction. Ils ne représentent aucune tradition 
 | `src/world` | personnages, animaux, plantes, ville, ciel |
 | `src/game.js`, `src/ui.js`, `src/audio.js` | moteur, interface, son synthétisé |
 
-Pour corriger une réplique, il suffit de modifier `src/content/dialogues.js` (chapitre 1), `src/content/chapitre2.js` (chapitre 2), `src/content/chapitre3.js` (chapitre 3), `src/content/chapitre4.js` (chapitre 4), `src/content/chapitre5.js` (chapitre 5) ou `src/content/chapitre6.js` (chapitre 6). La liste des stations et des relais est dans `src/content/stations.js`.
+Pour corriger une réplique, il suffit de modifier `src/content/dialogues.js` (chapitre 1), `src/content/chapitre2.js` (chapitre 2), `src/content/chapitre3.js` (chapitre 3), `src/content/chapitre4.js` (chapitre 4), `src/content/chapitre5.js` (chapitre 5), `src/content/chapitre6.js` (chapitre 6) ou `src/content/chapitre7.js` (chapitre 7). La liste des stations et des relais est dans `src/content/stations.js`.

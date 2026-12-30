@@ -476,7 +476,7 @@ export class UI {
     const p = this.$.panel;
     const draw = (view = 'main') => {
       const saves = Array.from({ length: SLOTS }, (_, i) => load(i + 1));
-      const last = saves.map((s, i) => [s, i + 1]).filter(([s]) => s && s.scene !== 'end6').sort((a, b) => b[0].date - a[0].date)[0];
+      const last = saves.map((s, i) => [s, i + 1]).filter(([s]) => s && s.scene !== 'end7').sort((a, b) => b[0].date - a[0].date)[0];
       p.className = 'on title';
       const when = (s) => new Date(s.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
       const body = {
