@@ -108,7 +108,7 @@ function build(G, mode) {
   root.add(cr.group);
   for (const x of [-2.4, 2.4]) for (const z of [-2, 2]) solids.push({ x: CRANE[0] + x, z: CRANE[1] + z, r: 0.5, h: 6 });
   const gulls = terns(root, 8, r, { x: -20, z: -26, R: 26, y: 13 });
-  const net = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.8, 24, 8), new THREE.MeshLambertMaterial({ color: '#4f8f8a', wireframe: true, side: THREE.DoubleSide }));
+  const net = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.8, 24, 8), new THREE.MeshStandardMaterial({ color: '#4f8f8a', wireframe: true, side: THREE.DoubleSide }));
   net.position.set(-33, 1.15, -13.35);
   root.add(net);
 

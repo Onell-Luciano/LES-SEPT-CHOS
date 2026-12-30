@@ -24,7 +24,7 @@ export function sign(text, { w = 2.4, h = 0.6, bg = '#f4e6c4', fg = '#a63d2a', f
   const map = new THREE.CanvasTexture(c);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
-  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map, transparent: !bg }));
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map, transparent: !bg }));
 }
 
 /** Maison de la côte : enduit coloré, galerie, tôle. Façade vers +z. `fine` reçoit les petits détails, masqués de loin. */
@@ -317,7 +317,7 @@ export function crane() {
 /** Quelques sternes qui planent. */
 export function terns(root, n, r, { x = 0, z = 0, y = 14, R = 22 } = {}) {
   const wing = (s) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.12, s * 0.75, 0.05, -0.02, 0, 0, -0.12, s * 0.35, 0.03, 0.09, s * 0.75, 0.05, -0.02, 0, 0, 0.12], 3)); g.computeVertexNormals(); return g; };
-  const mat = new THREE.MeshLambertMaterial({ color: '#f7f7f2', side: THREE.DoubleSide, emissive: '#777a7a' });
+  const mat = new THREE.MeshStandardMaterial({ color: '#f7f7f2', side: THREE.DoubleSide, emissive: '#777a7a' });
   const birds = Array.from({ length: n }, () => {
     const g = new THREE.Group();
     const w = [-1, 1].map((s) => { const m = new THREE.Mesh(wing(s), mat); g.add(m); return m; });
@@ -360,7 +360,7 @@ export function rainfall(root, r, N = 900) {
 /** Chaussée : sèche, puis mouillée jusqu'à devenir un miroir (le reflet est un vrai décor retourné dessous). */
 export function wetRoad(color = '#77736c') {
   const u = { uWet: { value: 0 } };
-  const m = new THREE.MeshLambertMaterial({ color, transparent: true });
+  const m = new THREE.MeshStandardMaterial({ color, transparent: true });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');

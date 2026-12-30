@@ -148,7 +148,7 @@ export const aqua = {
 /** Matière mouillée. `sway` : balance avec la houle ; `fish` : ondule en nageant. */
 export function wet({ sway = 0, fish = false, side = THREE.FrontSide, emissive = 0 } = {}) {
   aqua.uCaus.value ??= caustics();
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true, side });
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, side });
   m.customProgramCacheKey = () => `mouille-${sway}-${fish}-${emissive}`;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, aqua);

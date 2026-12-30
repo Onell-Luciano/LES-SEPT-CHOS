@@ -63,7 +63,7 @@ export function redEarth(root, { green = 0, worn = 0 } = {}) {
   g.setAttribute('aRoad', new THREE.Float32BufferAttribute(R, 1));
   g.setIndex(idx);
   g.computeVertexNormals();
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true });
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aRoad; varying float vR; varying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=aRoad; vW=(modelMatrix*vec4(position,1.)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
@@ -110,7 +110,7 @@ export function horizon(root, { gap = false, lo = '#6b4a3a', hi = '#9a7657', h =
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(P.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
-  root.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+  root.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide })));
 }
 
 // ------------------------------------------------------------ les géants
@@ -130,7 +130,7 @@ function limb(points, r0, r1, seg = 7, rad = 6) {
 
 /** L'écorce : lisse, un peu rose, avec de grands plis couchés et des taches de lichen. */
 const bark = () => {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true });
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vB; varying vec3 vO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvB=position; vO=(instanceMatrix*vec4(0.,0.,0.,1.)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
@@ -347,7 +347,7 @@ export function rice(root, r) {
 /** La mare : de l'eau fine, posée sur le reflet. */
 export function lilyPond(root, r) {
   const g = new THREE.CircleGeometry(1.06, 48).rotateX(-Math.PI / 2).scale(POND.a, 1, POND.b);
-  const water = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: '#7d8a74', transparent: true, opacity: 0.36, depthWrite: false }));
+  const water = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#7d8a74', transparent: true, opacity: 0.36, depthWrite: false }));
   water.position.set(POND.x, -0.17, POND.z);
   water.renderOrder = 1;
   root.add(water);
@@ -637,7 +637,7 @@ export class Past {
   constructor(root, r, centers, clear, statues = [], must = []) {
     this.root = new THREE.Group();
     this.k = 0;
-    const own = (side) => new THREE.MeshLambertMaterial({ vertexColors: true, side, alphaHash: true, opacity: 0 });
+    const own = (side) => new THREE.MeshStandardMaterial({ vertexColors: true, side, alphaHash: true, opacity: 0 });
     this.mats = [own(THREE.FrontSide), own(THREE.DoubleSide)];
     const trunks = [];
     const crowns = [];

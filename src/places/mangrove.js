@@ -69,7 +69,7 @@ function curtain(root, line, h, r) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(P.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
-  root.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+  root.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide })));
 }
 
 /** Vedette de promenade, posée ou à quai. */
@@ -382,7 +382,7 @@ const step = (line, c) => { const a = along(line, c.x, c.z); return a.i + a.u; }
 async function readLeaf(G, P) {
   const { ui, audio, state } = G;
   G.cine(true);
-  const m = new THREE.Mesh(new THREE.CircleGeometry(0.17, 7).rotateX(-Math.PI / 2).scale(1.7, 1, 0.75), new THREE.MeshLambertMaterial({ color: '#f0c04a', emissive: '#5a4210', side: THREE.DoubleSide }));
+  const m = new THREE.Mesh(new THREE.CircleGeometry(0.17, 7).rotateX(-Math.PI / 2).scale(1.7, 1, 0.75), new THREE.MeshStandardMaterial({ color: '#f0c04a', emissive: '#5a4210', side: THREE.DoubleSide }));
   m.renderOrder = 4;
   const halo = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.45, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fff3d6', transparent: true, opacity: 0.6, depthWrite: false }));
   halo.renderOrder = 4;

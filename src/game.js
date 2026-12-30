@@ -1,16 +1,13 @@
 import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { AfterimagePass } from 'three/addons/postprocessing/AfterimagePass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { apply, save } from './core/state.js';
 import { Talk } from './core/talk.js';
 import { noiseOf, describe, tuning } from './core/recorder.js';
 import { TALKS, THOUGHTS } from './content/dialogues.js';
 import { SOUNDS } from './content/notebook.js';
 import { Human, OUTFITS } from './world/human.js';
+import { Look } from './look.js';
 import { disposeTree, smooth, wind } from './world/kit.js';
+import { feet, lite, weather } from './world/surface.js';
 import { Sky } from './world/sky.js';
 
 const CANCEL = Symbol('scène interrompue');
@@ -19,23 +16,23 @@ const v1 = new THREE.Vector3();
 const v2 = new THREE.Vector3();
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const LEVELS = {
-  low: { dpr: 1, shadow: 1024, post: false, density: 0.6 },
-  medium: { dpr: 1, shadow: 1536, post: true, density: 0.85 },
-  high: { dpr: 2, shadow: 2048, post: true, density: 1 },
+  low: { dpr: 0.85, shadow: 1024, density: 0.6, msaa: 2, ao: true, taps: 6, glow: false },
+  medium: { dpr: 1, shadow: 2048, density: 0.85, msaa: 4, ao: true, taps: 10, glow: true },
+  high: { dpr: 2, shadow: 3072, density: 1, msaa: 4, ao: true, taps: 16, glow: true },
 };
 
 /** Moteur : boucle, joueur, caméra, interactions, mise en scène. */
 export class Game {
   constructor({ canvas, ui, audio, opt, debug }) {
     Object.assign(this, { canvas, ui, audio, opt, debug });
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.toneMapping = THREE.NeutralToneMapping;
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(58, 1, 0.12, 900);
-    this.sky = new Sky(this.scene);
+    this.sky = new Sky(this.scene, this.renderer);
+    this.finish = new Look(this.renderer);
     this.tasks = [];
     this.asks = new Set();
     this.keys = new Set();
@@ -67,24 +64,15 @@ export class Game {
     const name = this.opt.quality === 'auto' ? this.auto : this.opt.quality;
     this.level = LEVELS[name];
     this.levelName = name;
+    if (lite.on !== (name === 'low')) { // les matières se recompilent dans l'autre version
+      lite.on = name === 'low';
+      this.sky.stale = true;
+      this.scene.traverse((o) => [].concat(o.material ?? []).forEach((m) => { m.needsUpdate = true; }));
+    }
     this.sky.shadows(this.level.shadow, this.place?.shadowSpan ?? 16);
     this.renderer.shadowMap.needsUpdate = true;
-    this.renderer.toneMappingExposure = 1.12 * this.opt.bright;
-    const post = this.level.post || this.opt.blur;
-    if (post && !this.composer) {
-      const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
-      this.composer = new EffectComposer(this.renderer, rt);
-      this.composer.addPass(new RenderPass(this.scene, this.camera));
-      this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.35, 0.7, 0.82);
-      this.after = new AfterimagePass(0.55);
-      this.composer.addPass(this.bloom);
-      this.composer.addPass(this.after);
-      this.composer.addPass(new OutputPass());
-    }
-    this.post = post;
-    this.sky.flat = !post;
-    if (this.composer) { this.bloom.enabled = this.level.post && this.opt.effects > 0; this.bloom.strength = 0.4 * this.opt.effects; this.after.enabled = this.opt.blur; }
     this.resize();
+    this.finish.set(this.level, { blur: this.opt.blur, effects: this.opt.effects, bright: this.opt.bright });
   }
 
   resize() {
@@ -93,9 +81,7 @@ export class Game {
     const dpr = Math.min(devicePixelRatio, this.level.dpr) * this.scale;
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
-    this.composer?.setPixelRatio(dpr);
-    this.composer?.setSize(w, h);
-    this.bloom?.setSize((w * dpr) / 2, (h * dpr) / 2);
+    this.finish.resize();
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   }
@@ -225,6 +211,7 @@ export class Game {
     }
     this.sky.shadows(this.level.shadow, place.shadowSpan ?? 16);
     this.sky.sun.shadow.normalBias = place.bias ?? 0.05;
+    this.finish.aim(this.sky.t.grade, 99);
     this.placeCamera(1, true);
     try {
       return await module.script(this, this.place) ?? null;
@@ -255,6 +242,7 @@ export class Game {
     if (this.nell) this.nell.root.visible = true;
     this.vel.set(0, 0, 0);
     if (this.place) { this.nell?.root.removeFromParent(); disposeTree(this.place.root); this.place = null; }
+    weather.uWet.value = 0;
     this.audio.loopRain(0);
     this.audio.crackle(0);
     this.audio.motor(0);
@@ -821,7 +809,10 @@ export class Game {
     this.audio.listen(this.camera.position, this.camera.getWorldDirection(v1));
     this.odd = (this.odd ?? 0) + 1;
     if (this.levelName !== 'low' || this.odd % 2 === 0) this.renderer.shadowMap.needsUpdate = true;
-    if (this.post) this.composer.render(dt); else this.renderer.render(this.scene, this.camera);
+    feet.uFeet.value.copy(this.nell?.root.parent && !this.ride ? this.nell.position : feet.away);
+    this.finish.aim(this.sky.t.grade, this.sky.snap ? 99 : dt);
+    this.sky.snap = false;
+    this.finish.render(this.scene, this.camera, this.sky);
     if (this.snap) {
       const c = document.createElement('canvas');
       c.width = 360;

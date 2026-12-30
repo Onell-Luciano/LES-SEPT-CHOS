@@ -203,7 +203,7 @@ function plasticChair(k, x, y, z, ry, c) {
 function beach(G, { air, later = false, fleet }) {
   const S = bay(G, { air, box: { x0: -70, x1: 70, z0: later ? -40 : 34, z1: 118 }, step: later ? 2 : 1.5, fleet });
   const { root, lagoon } = S;
-  const land = new THREE.Mesh(new THREE.PlaneGeometry(900, 260).rotateX(-Math.PI / 2).translate(0, 2.35, 244), new THREE.MeshLambertMaterial({ color: '#7f9450' }));
+  const land = new THREE.Mesh(new THREE.PlaneGeometry(900, 260).rotateX(-Math.PI / 2).translate(0, 2.35, 244), new THREE.MeshStandardMaterial({ color: '#7f9450' }));
   root.add(land);
   const solids = shoreProps(S, { later });
   const birds = terns(root, 7, S.r, { x: 4, z: 66, y: 11, R: 24 });
@@ -295,7 +295,7 @@ export const blues = {
   build(G) {
     const S = bay(G, { air: 'lagoon', box: { x0: -110, x1: 110, z0: -92, z1: 118 }, step: 2.3 });
     const { root, lagoon } = S;
-    const land = new THREE.Mesh(new THREE.PlaneGeometry(900, 260).rotateX(-Math.PI / 2).translate(0, 2.35, 244), new THREE.MeshLambertMaterial({ color: '#7f9450' }));
+    const land = new THREE.Mesh(new THREE.PlaneGeometry(900, 260).rotateX(-Math.PI / 2).translate(0, 2.35, 244), new THREE.MeshStandardMaterial({ color: '#7f9450' }));
     root.add(land);
     palms(root, Array.from({ length: 22 }, (_, i) => { const x = -46 + i * 4.5 + S.r.range(-1.5, 1.5); const z = 98 + S.r.range(0, 9); return { p: [x, lagoon.read(x, z), z], ry: S.r() * 6.3, s: S.r.range(0.85, 1.2) }; }), S.r, { cast: false });
     const yacht = silenceYacht();
@@ -796,7 +796,7 @@ export const silence = {
     root.add(k.build());
     P.cups = [[-0.3, -0.5], [0.05, -0.56], [-0.42, 0.42], [0.42, 0.52]].map(([x, z]) => { const c = new Kit().cyl(0.035, 0.028, 0.09, '#cfe4e6', 0, 0, 0, { seg: 9 }).cyl(0.03, 0.026, 0.05, '#c98a4a', 0, 0.01, 0, { seg: 9 }).build(); c.position.copy(at(x, 0.745, z - 4.3)); root.add(c); return c; });
     // la bosse que tout le monde évite de regarder : le gros bouton
-    P.button = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.115, 0.07, 20).rotateX(Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#d8281c', emissive: '#a01208', emissiveIntensity: 0.6 }));
+    P.button = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.115, 0.07, 20).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#d8281c', emissive: '#a01208', emissiveIntensity: 0.6 }));
     P.button.position.copy(at(0, 0.49, -8.43)); root.add(P.button);
     P.puff = new Bubbles(root, 40);
     P.puff.m.material.map.dispose(); P.puff.m.material.map = glowTex(); P.puff.m.material.color.set('#4a4a4c'); P.puff.m.material.size = 0.5; P.puff.m.material.opacity = 0.4;

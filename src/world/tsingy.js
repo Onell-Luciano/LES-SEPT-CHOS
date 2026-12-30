@@ -35,7 +35,7 @@ export class Echo {
 
 /** Calcaire gris, strié par la pluie. `echo` : l'objet Echo de la scène. */
 export function stone(echo, { moss = 0, side = THREE.FrontSide, flat = true, warm = 0, deep = 0 } = {}) {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true, side, flatShading: flat });
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, side, flatShading: flat });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, echo.u);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -263,7 +263,7 @@ export function drape(root, echo, { x, z, ry = 0, w = 1.1, h = 2.6, y = 0.5, col
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.computeVertexNormals();
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: new THREE.Color(color), emissiveIntensity: 0.04 });
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: new THREE.Color(color), emissiveIntensity: 0.04 });
   const m = new THREE.Mesh(g, mat);
   m.position.set(x, y + h / 2, z);
   m.rotation.y = ry;

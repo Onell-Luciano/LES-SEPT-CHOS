@@ -170,9 +170,9 @@ function buildGate(G, later) {
   }
   needles(root, spots, rock, r, { o: { sides: 5 } });
   // le sol, et la plaine derrière nous
-  const soil = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const soil = new THREE.MeshStandardMaterial({ vertexColors: true });
   floor(root, maze, echo, { step: 1.3, mat: soil, dark: '#8a7448', light: '#b9a66c', margin: 3 });
-  const plain = new THREE.Mesh(new THREE.CircleGeometry(330, 40).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#93935a' }));
+  const plain = new THREE.Mesh(new THREE.CircleGeometry(330, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#93935a' }));
   plain.position.set(0, -0.14, 90);
   plain.receiveShadow = true;
   root.add(plain);
@@ -616,7 +616,7 @@ function buildHeights(G) {
   needles(root, midS, rock, r, { o: { levels: tall.slice(1), sides: 4 } });
   needles(root, farS, rock, r, { cast: false, o: { levels: [[0.55, 0.9], [0.84, 0.5], [1, 0]], sides: 4, n: 4 } });
   // en bas : la forêt du canyon, comme du persil
-  const down = new THREE.Mesh(new THREE.CircleGeometry(420, 40).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#4a5a38' })); down.position.y = -25; root.add(down);
+  const down = new THREE.Mesh(new THREE.CircleGeometry(420, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#4a5a38' })); down.position.y = -25; root.add(down);
   const herbs = [];
   for (let i = 0; i < 400 && herbs.length < 70; i++) { const [x, z] = [r.range(0, 40), r.range(-72, 16)]; if (gap.d(x, z) < -1.4) herbs.push({ p: [x, -25, z], ry: r() * 6, s: [0.95, r.range(0.6, 0.95), 0.95] }); }
   bigTrees(root, herbs, r, { simple: true, cast: false, dark: '#2c4a26', light: '#86a548' });

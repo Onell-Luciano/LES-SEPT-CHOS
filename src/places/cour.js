@@ -45,7 +45,7 @@ function poster() {
   x.font = '700 24px "Alegreya Sans"'; x.fillText('Maison Vasseur & Fils, desserts', 340, 380);
   const map = new THREE.CanvasTexture(c);
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
-  return new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.02), new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide }));
+  return new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.02), new THREE.MeshStandardMaterial({ map, side: THREE.DoubleSide }));
 }
 
 function build(G, mode) {
@@ -703,7 +703,7 @@ async function bringIn(G, P) {
     wind.uWind.value = 0.28 + (1 - Math.max(0, t) / time) * 0.75;
     if (rumble <= 0) { rumble = 13; audio.fx('thunder'); }
     if (mine) { nell.want = 'carry'; if (door()) { stack(mine); mine = null; nell.want = 'stand'; } }
-    if (t <= 0 && !over) { over = true; P.wet = 1; audio.loopRain(1); audio.fx('thunder'); for (const q of P.loads) if (q.state === 'out' || q.state === 'kept') { q.state = 'lost'; q.mesh.material = P.soaked ??= new THREE.MeshLambertMaterial({ vertexColors: true, color: '#7d8a94' }); } }
+    if (t <= 0 && !over) { over = true; P.wet = 1; audio.loopRain(1); audio.fx('thunder'); for (const q of P.loads) if (q.state === 'out' || q.state === 'kept') { q.state = 'lost'; q.mesh.material = P.soaked ??= new THREE.MeshStandardMaterial({ vertexColors: true, color: '#7d8a94' }); } }
     const s = text();
     if (s !== last) { last = s; G.goal_.text = s; ui.goal(s, G.hinted > 0 ? G.goal_.hint : ''); }
     if (over) return !mine && !P.loads.some((q) => q.state === 'hand');

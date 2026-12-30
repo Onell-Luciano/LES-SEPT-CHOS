@@ -122,7 +122,7 @@ export function groundMesh(root, G, shore, sea) {
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   geo.computeVertexNormals();
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true });
   const u = { uLand: { value: shore.map }, uSea: sea, uSky: G.sky.u.uMid, uSkyLow: G.sky.u.uLow, uDimG: G.sky.u.uDim };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
@@ -429,7 +429,7 @@ export class Egrets {
     const body = new Kit().ball(0.13, '#fbfaf4', 0, 0.27, 0, { s: [0.75, 0.8, 1.5], seg: 8, seg2: 6 }).cyl(0.02, 0.035, 0.3, '#fbfaf4', 0, 0.34, 0.17, { r: [0.25, 0, 0], seg: 5 }).ball(0.045, '#fbfaf4', 0, 0.65, 0.23, { s: [0.8, 0.8, 1.2], seg: 6, seg2: 4 }).cyl(0.004, 0.012, 0.15, '#e8b84a', 0, 0.565, 0.34, { r: [Math.PI / 2, 0, 0], seg: 4 });
     for (const s of [-1, 1]) body.cyl(0.008, 0.008, 0.2, '#2b2b26', s * 0.04, 0, 0, { seg: 3 });
     const wing = (s) => new Kit().add(new THREE.SphereGeometry(1, 7, 5), '#ffffff', { p: [s * 0.32, 0.31, -0.02], s: [0.36, 0.018, 0.13] }).geometry();
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#6a6f6c' });
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: '#6a6f6c' });
     this.sets = [body.geometry(), wing(-1), wing(1)].map((g) => { const m = new THREE.InstancedMesh(g, mat, perches.length); m.frustumCulled = false; m.castShadow = true; root.add(m); return m; });
     this.birds = perches.map((p) => ({ p: new THREE.Vector3(...p), ry: r() * 6.28, up: 0, wait: r() * 1.6, a: r.range(-0.7, 0.7), v: r.range(4.6, 6.6), ph: r() * 6 }));
     this.home = this.birds.map((b) => b.p.clone());
@@ -606,7 +606,7 @@ export function nets(root, k, x, y, z, ry = 0, w = 4.6) {
   const map = new THREE.CanvasTexture(c);
   map.wrapS = map.wrapT = THREE.RepeatWrapping;
   map.repeat.set(w * 6, 9);
-  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map, transparent: true, side: THREE.DoubleSide, alphaTest: 0.2 }));
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map, transparent: true, side: THREE.DoubleSide, alphaTest: 0.2 }));
   m.position.set(x, y + 1.02, z);
   m.rotation.y = ry;
   root.add(m);
@@ -615,7 +615,7 @@ export function nets(root, k, x, y, z, ry = 0, w = 4.6) {
 /** Feuilles et débris qui flottent : elles montrent où va l'eau. */
 export function floaters(root, shore, sea, r, n = 90) {
   const g = new THREE.CircleGeometry(0.11, 6).rotateX(-Math.PI / 2).scale(1.7, 1, 0.75);
-  const m = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, emissive: '#000000' }), n);
+  const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, emissive: '#000000' }), n);
   const C = ['#d9b84a', '#c9803c', '#9fb04c', '#e8d17a'].map((c) => new THREE.Color(c));
   const all = Array.from({ length: n }, (_, i) => { m.setColorAt(i, C[i % 4]); return { x: 0, z: 0, life: 0, ry: r() * 6, s: r.range(0.8, 1.35) }; });
   m.frustumCulled = false;

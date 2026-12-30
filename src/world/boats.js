@@ -70,7 +70,7 @@ export class Sail {
     for (let i = 0; i < g.attributes.position.count; i++) { const v = g.attributes.position.getY(i); (square ? Math.abs(v - 0.5) < 0.09 : v > 0.72 && v < 0.82) ? B.toArray(c, i * 3) : A.toArray(c, i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(c, 3));
     this.uv = g.attributes.uv;
-    this.m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: '#5a5344', emissiveIntensity: 0.35 }));
+    this.m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: '#5a5344', emissiveIntensity: 0.35 }));
     this.m.castShadow = true;
     parent.add(this.m);
     this.update(0);
@@ -112,7 +112,7 @@ export function sailCanoe() {
   const spar = new Kit();
   spar.cyl(0.03, 0.035, 3.3, '#a5825a', 1.55, -0.04, 0, { r: [0, 0, Math.PI / 2], seg: 6 }).box(0.5, 0.5, 0.01, '#8fb0b4', 0.7, 0.45, 0.16).box(0.42, 0.36, 0.01, '#d9a05a', 2.2, 1.7, 0.3);
   rig.add(spar.build());
-  const yard = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 3.3, 6).rotateZ(Math.PI / 2).translate(1.55, 0, 0), new THREE.MeshLambertMaterial({ color: '#a5825a' }));
+  const yard = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 3.3, 6).rotateZ(Math.PI / 2).translate(1.55, 0, 0), new THREE.MeshStandardMaterial({ color: '#a5825a' }));
   rig.add(yard);
   root.add(rig);
   root.userData = { sail: s, rig, tick(dt) { s.update(dt); yard.position.y = Math.max(0.04, s.up) * s.height; } };
@@ -161,7 +161,7 @@ export function silenceYacht({ lit = false, gen = true } = {}) {
   const mk = (o, x, y, z, ry) => { const a = new THREE.Group(); a.position.set(x, y, z); a.rotation.y = ry; root.add(a); const s = new Sail(a, o); return s; };
   const main = mk({ foot: 7.2, height: 15.2, color: '#fbf5e4', stripe: '#d9604a', side: 1 }, 0, DECK + 2.5, 3.3, Math.PI / 2);
   const jib = mk({ foot: 6, height: 15.6, color: '#fbf5e4', stripe: '#d9604a', side: 1 }, 0, DECK + 0.7, 9.9, Math.PI / 2 + 0.07);
-  const roll = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 7, 4, 9).rotateX(Math.PI / 2).translate(0, DECK + 2.6, -0.3), new THREE.MeshLambertMaterial({ color: '#e9dfc4' }));
+  const roll = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 7, 4, 9).rotateX(Math.PI / 2).translate(0, DECK + 2.6, -0.3), new THREE.MeshStandardMaterial({ color: '#e9dfc4' }));
   root.add(roll);
   const set = (u) => { for (const s of [main, jib]) { s.up = u; s.m.visible = u > 0.03; s.full = smooth(0.7, 1, u); } roll.visible = u < 0.5; };
   set(0);
