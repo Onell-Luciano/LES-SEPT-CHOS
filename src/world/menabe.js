@@ -89,7 +89,7 @@ export function redEarth(root, { green = 0, worn = 0 } = {}) {
 }
 
 /** Rideau lointain : ce qu'il reste de forêt, à l'horizon. */
-export function horizon(root, r, { lo = '#6b4a3a', hi = '#9a7657', h = 5 } = {}) {
+export function horizon(root, { gap = false, lo = '#6b4a3a', hi = '#9a7657', h = 5 } = {}) {
   const P = [];
   const C = [];
   const a = new THREE.Color(lo);
@@ -100,6 +100,7 @@ export function horizon(root, r, { lo = '#6b4a3a', hi = '#9a7657', h = 5 } = {})
   for (let i = 0; i < N; i++) {
     const [x0, z0] = at(i);
     const [x1, z1] = at(i + 1);
+    if (gap && z0 > 190) continue; // là, c'est la mer
     const [t0, t1] = [top(i), top((i + 1) % N)];
     for (const [x, y, z, k] of [[x0, -6, z0, a], [x1, -6, z1, a], [x1, t1, z1, b], [x0, -6, z0, a], [x1, t1, z1, b], [x0, t0, z0, b]]) { P.push(x, y, z); k.toArray(C, C.length); }
   }
@@ -177,7 +178,9 @@ export function giants(root, list, r, { leaf = 0, mirror = null } = {}) {
     t.y = groundAt(t.x, t.z);
     groups[t.kind].push({ p: [t.x, t.y, t.z], ry: t.ry, s: t.s, color: tones[i % 4] });
     const [c, s] = [Math.cos(t.ry), Math.sin(t.ry)];
+    t.tips = [];
     for (const [j, [a, b, d]] of kinds[t.kind].tips.entries()) {
+      t.tips.push(v3(t.x + (a * c + d * s) * t.s, t.y + b * t.s, t.z + (-a * s + d * c) * t.s));
       if (!leaf && (j * 7 + i) % 5 > 2) continue;
       tufts.push({ p: [t.x + (a * c + d * s) * t.s, t.y + (b + 0.1) * t.s, t.z + (-a * s + d * c) * t.s], ry: j, s: (leaf ? r.range(0.95, 1.35) : r.range(0.45, 0.75)) * t.s, near: mirror?.(t) });
     }
@@ -594,7 +597,7 @@ export class Thread {
 /** La forêt d'avant : elle apparaît grain par grain, comme une photo dans son bain. */
 export class Past {
   /** `clear(x, z)` : vrai s'il ne faut rien planter là. */
-  constructor(root, r, centers, clear, statues = []) {
+  constructor(root, r, centers, clear, statues = [], must = []) {
     this.root = new THREE.Group();
     this.k = 0;
     const own = (side) => new THREE.MeshLambertMaterial({ vertexColors: true, side, alphaHash: true, opacity: 0 });
@@ -603,6 +606,7 @@ export class Past {
     const crowns = [];
     const low = [];
     const R = 33;
+    for (const [px, pz] of must) { const y = groundAt(px, pz); trunks.push({ p: [px, y - 0.2, pz], ry: r() * 6, s: [2.6, 1.15, 2.6] }); crowns.push({ p: [px, y + 8.6, pz], ry: r() * 6, s: 1.7 }); }
     for (const [cx, cz] of centers) for (let x = -R; x <= R; x += 3.5) for (let z = -R; z <= R; z += 3.5) {
       const px = cx + x + r.range(-1.4, 1.4);
       const pz = cz + z + r.range(-1.4, 1.4);
