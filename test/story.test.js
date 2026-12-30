@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fresh, apply, bond, save, load } from '../src/core/state.js';
 import { Talk } from '../src/core/talk.js';
-import { Take, noiseOf } from '../src/core/recorder.js';
+import { Take, noiseOf, tuning } from '../src/core/recorder.js';
 import { TALKS, THOUGHTS } from '../src/content/dialogues.js';
+import { cold, TRAIL, TRAIL_ORDER } from '../src/content/chapitre2.js';
 import { PEOPLE, CLUES, SPECIES } from '../src/content/notebook.js';
 
 const clone = (s) => structuredClone(s);
@@ -28,7 +29,8 @@ function explore(id, state, visit = () => {}) {
 const variants = [
   {}, { nenyTalked: true, ate: true }, { bedMade: true, heardNoro: true, jacket: true, water: true }, { tone: 'sceptique' },
   { scared: true }, { station: 'public' }, { station: 'public', photo: 'public', repaired: true }, { station: 'zone', photo: 'guide', debt: 'gift' },
-  { station: 'zone', photo: 'public' }, { station: 'local', photo: 'nolocation', debt: 'lalao' },
+  { station: 'zone', photo: 'public' }, { cut: 'guess' }, { cut: 'guess', accused: true }, { accused: true, tRandria: true, cut: 'guess' },
+  { tRandria: true, tSolo: true, coco: true, crate: 'accuse', credit: 'name' }, { crate: 'quiet', credit: 'quay' }, { crate: 'meet' }, { station: 'local', photo: 'nolocation', debt: 'lalao' },
 ].map((flags) => ({ ...fresh(), flags }));
 
 test('tous les dialogues se terminent et toutes les répliques sont atteignables', () => {
@@ -114,4 +116,36 @@ test('sauvegarde : aller-retour, mémoire pleine, fichier abîmé', () => {
   assert.equal(load(2, store), null);
   assert.equal(load(3, store), null);
   assert.notEqual(bond(s, 'noro'), bond(fresh(), 'noro'));
+});
+
+test('chapitre 2 : chaque façon de reprendre la caisse laisse une trace, et les torts se réparent', () => {
+  const after = new Set();
+  for (const end of explore('decide2', fresh())) {
+    assert.ok(['accuse', 'quiet', 'meet'].includes(end.flags.crate));
+    for (const s of explore('week', end)) after.add(s.decisions.find((d) => d.id === 'crate').after);
+  }
+  assert.equal(after.size, 5); // dénoncé et caché : réparé ou non ; réunion
+  assert.ok(![...after].includes(''));
+});
+
+test('chapitre 2 : ce que Nell a fait dans l’Est change l’accueil à Toamasina', () => {
+  const first = (id, flags) => { let text; explore(id, { ...fresh(), flags }, (k, n) => { text ??= n.text; }); return text; };
+  assert.notEqual(first('cutMessage', { station: 'public' }), first('cutMessage', { station: 'zone' }));
+  assert.notEqual(first('vola', { station: 'public' }), first('vola', { station: 'local' }));
+  assert.ok(cold({ ...fresh(), flags: { station: 'public' } }) && !cold({ ...fresh(), flags: { station: 'public', repaired: true } }));
+});
+
+test('chapitre 2 : une accusation trop rapide ferme une porte, sans bloquer l’enquête', () => {
+  let states = [{ ...fresh(), flags: { cut: 'guess' } }];
+  states = states.flatMap((s) => explore('solo', s));
+  assert.ok(states.every((s) => !s.flags.tSolo && s.trust.solo < 0));
+  states = states.flatMap((s) => explore('randria', s)).flatMap((s) => explore('solo', s));
+  assert.ok(states.every((s) => s.flags.tSolo));
+  assert.deepEqual([...TRAIL_ORDER].sort(), Object.keys(TRAIL).sort());
+});
+
+test('le filtre : mal réglé, la prise échoue même tout près et sans bruit', () => {
+  const run = (tuned) => { const k = new Take({ near: 5, far: 15 }); for (let i = 0; i < 60; i++) k.feed(1 / 60, { sounding: true, dist: 2, noise: 0, tuned }); return k.feed(1 / 60, { sounding: false, dist: 2, noise: 0, tuned }); };
+  assert.ok(run(tuning(0.3, 0.3)).ok && run(tuning(0.36, 0.3)).ok);
+  assert.equal(run(tuning(0.6, 0.3)).why, 'filtre');
 });

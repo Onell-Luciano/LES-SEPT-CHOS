@@ -7,12 +7,26 @@ export const PEOPLE = {
   ranaivo: ['Ranaivo', 'Répare les radios. Il a rallumé une armoire « juste pour voir ».'],
   tsiory: ['Tsiory', 'Guide dans l’Est. Il ne donne pas les réponses, il montre où regarder.'],
   aina: ['Aina', 'Productrice. Elle raconte bien. Elle va vite.'],
+  bako: ['Bako', 'Conduit un bajaj à Toamasina. Quand son poignet est d’accord.'],
+  randria: ['Randria', 'Chef de quai. Il n’a jamais un moment, et il en trouve toujours un.'],
+  solo: ['Solo', 'Manutentionnaire. Quarante caisses par jour, un seul feutre.'],
+  vola: ['Vola', 'Répare tout ce qui a un fil. Elle a entendu la caisse chanter.'],
+  soa: ['Mme Soa', 'Tient les tables sous le banian. Elle a connu le port quand il chantait.'],
+  tojo: ['Tojo', 'Va à l’école par le port. C’est un détour.'],
 };
 export const CLUES = {
   relay: 'L’armoire de Ranaivo s’est éteinte seule après le signal. Une vieille synchronisation, déclenchée par le courant ?',
   vato: 'VATO : sept stations d’écoute installées par un collectif, il y a des années. Des pages manquent.',
   eighth: '« Le huitième n’a jamais été installé. » Pourquoi le noter ?',
   threeSounds: 'La station de l’Est attend trois sons de la forêt : une goutte dans la pierre, le bambou, un indri au loin.',
+  sender: 'La caisse V-2 a été expédiée par une seule lettre : « D ».',
+  label: 'Solo a recopié une mauvaise destination : l’étiquette était trempée, le bureau fermé.',
+  rain: 'Bako a transporté la caisse mardi, sous la pluie. Sa bâche a un trou.',
+  module: 'Le module VATO chante quand on le branche. Il devait rester au port jusqu’à ce que quelqu’un le demande.',
+  song: 'Autrefois, on chantait au port pour lever les charges ensemble.',
+  quaySong: 'Le chanteur demande qu’on dise que la chanson est au quai, pas à lui.',
+  envelope: '« Pour la personne qui aura demandé avant d’ouvrir. » D. savait que quelqu’un viendrait.',
+  dera: 'Dera gardait les archives de VATO. Est-ce lui qui a réveillé le réseau ?',
   voice: 'Une femme parle dans la station. Elle accepte qu’on garde sa voix, pas son nom.',
 };
 export const SOUNDS = {
@@ -21,6 +35,7 @@ export const SOUNDS = {
   bamboo: ['Bambou dans le vent', 'Forêt de l’Est'],
   indri: ['Chant d’indri, au loin', 'Forêt de l’Est'],
   voice: ['Voix de la station', 'Anonyme, à sa demande'],
+  quay: ['La chanson du quai', 'Port de Toamasina'],
 };
 export const SPECIES = {
   indri: ['Indri (babakoto)', 'Le plus grand lémurien vivant. Presque pas de queue. Les familles chantent surtout le matin, et leur chant porte à plus d’un kilomètre. En danger critique d’extinction.'],
@@ -34,4 +49,4 @@ export const COAST = [
   [44.2, -18.6], [44.02, -17.9], [44.4, -16.9], [44.45, -16.2], [45.35, -16.05], [46.3, -15.75], [47.0, -15.3], [47.45, -14.7],
   [47.95, -13.75], [48.75, -13.2], [48.95, -12.5],
 ];
-export const PLACES = { tana: ['Antananarivo', 47.52, -18.9], est: ['Forêt de l’Est', 48.45, -18.8] };
+export const PLACES = { tana: ['Antananarivo', 47.52, -18.9], est: ['Forêt de l’Est', 48.45, -18.8], toamasina: ['Toamasina', 49.4, -18.15] };

@@ -28,19 +28,23 @@ export class Take {
   }
 
   /** Renvoie null, ou { ok, quality, why } quand le son vient de se terminer. */
-  feed(dt, { sounding, dist, noise }) {
+  feed(dt, { sounding, dist, noise, tuned = 1 }) {
     if (sounding) {
       this.heard += dt;
-      this.clean += dt * this.reach(dist) * Math.max(0, 1 - noise * 1.6);
+      this.clean += dt * this.reach(dist) * Math.max(0, 1 - noise * 1.6) * tuned;
       this.far_ = this.reach(dist) < 0.5;
+      this.off = tuned < 0.6;
       return null;
     }
     if (!this.heard) return null;
     const quality = this.clean / this.heard;
-    const result = { ok: quality >= this.need, quality, why: this.far_ ? 'loin' : 'bruit' };
+    const result = { ok: quality >= this.need, quality, why: this.off ? 'filtre' : this.far_ ? 'loin' : 'bruit' };
     this.reset();
     return result;
   }
 }
+
+/** Netteté du motif selon l'écart entre le filtre et la bonne fréquence (0 à 1 chacun). */
+export const tuning = (at, target) => Math.max(0, 1 - (Math.abs(at - target) / 0.16) ** 2);
 
 export const describe = (q) => (q > 0.92 ? 'limpide' : q > 0.75 ? 'claire' : 'un peu voilée');
