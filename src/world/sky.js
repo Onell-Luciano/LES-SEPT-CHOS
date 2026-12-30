@@ -11,7 +11,7 @@ const TIMES = {
   storm: { top: '#56666f', mid: '#8b9b9f', low: '#b3bdb9', sun: '#8b9797', light: '#c9d6d8', power: 0.75, dir: [0.3, 0.85, -0.3], hemi: ['#aebfc6', '#6a675c', 2.2], fog: '#93a3a5', near: 12, far: 120, clouds: 1.3 },
   after: { top: '#3f7fb8', mid: '#f2c79a', low: '#ffe3a6', sun: '#ffcf80', light: '#ffd9a0', power: 2.9, dir: [-0.3, 0.3, -0.9], hemi: ['#b9d3ea', '#a07a58', 2.2], fog: '#f0d3a6', near: 50, far: 380, clouds: 0.75 },
   evening: { top: '#2f4a86', mid: '#e08a6e', low: '#ffc27a', sun: '#ffa858', light: '#ffc08a', power: 2.1, dir: [-0.8, 0.26, -0.5], hemi: ['#a9b4dc', '#8a6a5a', 2], fog: '#d79a80', near: 60, far: 420, clouds: 0.7 },
-  predawn: { top: '#1c2f5e', mid: '#6d7fa8', low: '#f0b184', sun: '#ffb27a', light: '#c9b4c4', power: 1.35, dir: [0.55, 0.2, -0.75], hemi: ['#93a6d6', '#5c5a58', 2.15], fog: '#8f97b0', near: 14, far: 125, clouds: 0.5 },
+  predawn: { top: '#1c2f5e', mid: '#6d7fa8', low: '#d3a396', sun: '#dfe4ee', light: '#c9b4c4', power: 1.35, dir: [0.55, 0.2, -0.75], hemi: ['#93a6d6', '#5c5a58', 2.15], fog: '#8f97b0', near: 14, far: 125, clouds: 0.5 },
   ebb: { top: '#5b95bd', mid: '#c4d8d2', low: '#ffe2b0', sun: '#ffe0a6', light: '#ffe4b8', power: 2.6, dir: [0.6, 0.4, -0.62], hemi: ['#c2dbe4', '#7d7a5a', 2.3], fog: '#d5d6bf', near: 22, far: 150, clouds: 0.45 },
   silver: { top: '#4a93c9', mid: '#b9dbe4', low: '#f4efdc', sun: '#fffbe6', light: '#fff4dc', power: 2.95, dir: [0.35, 0.72, -0.5], hemi: ['#c6e0ee', '#8f8468', 2.35], fog: '#d3e0de', near: 45, far: 260, clouds: 0.7 },
   tamarin: { top: '#3f7fae', mid: '#e7cfa0', low: '#ffdf9e', sun: '#ffd68a', light: '#ffdca4', power: 2.75, dir: [-0.72, 0.38, -0.35], hemi: ['#bcd6e2', '#94805a', 2.25], fog: '#e4d3a8', near: 28, far: 190, clouds: 0.55 },

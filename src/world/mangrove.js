@@ -142,7 +142,9 @@ export function groundMesh(root, G, shore, sea) {
         vec3 eye=normalize(cameraPosition-vG);
         float fr=pow(1.-clamp(eye.y,0.,1.),2.5);
         float film=smoothstep(.35,.75,n1(vG.xz*.55)+L.a*.25-firm*rib*.12);
-        outgoingLight+=mix(uSkyLow,uSky,.5)*uDimG*wet*(.05+fr*.75)*film;
+        float soft=L.a*step(vG.z,-110.);
+        outgoingLight*=1.-soft*.28;
+        outgoingLight+=mix(uSkyLow,uSky,.6)*uDimG*wet*(.05+fr*.62)*film*(1.-soft*.62);
         #include <opaque_fragment>`);
   };
   const land = new THREE.Mesh(geo, m);
@@ -249,6 +251,7 @@ export function mangroves(root, list, r) {
       const s = t.s;
       const tint = () => new THREE.Color().setHSL(0.23 + r() * 0.07, 0.22, r.range(0.72, 1));
       crowns.push({ p: [t.p[0], t.p[1] + 4.6 * s, t.p[2]], ry: r() * 6, s: s * r.range(0.9, 1.15), color: tint() });
+      if (t.edge > 8.5) crowns.push({ p: [t.p[0], t.p[1] + 2.1 * s, t.p[2]], ry: r() * 6, s: s * 1.15, color: tint().multiplyScalar(0.62) }); // le fond du bois est sombre
       if (!far) for (let i = 0; i < 2; i++) { const a = r() * 6.28; crowns.push({ p: [t.p[0] + Math.cos(a) * 1.3 * s, t.p[1] + r.range(3.5, 4.2) * s, t.p[2] + Math.sin(a) * 1.3 * s], ry: r() * 6, s: s * r.range(0.65, 0.9), color: tint() }); }
     }
     root.add(instances(leaf, MAT.leaf, crowns, { cast: !far }));

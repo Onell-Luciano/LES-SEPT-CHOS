@@ -49,16 +49,18 @@ function curtain(root, line, h, r) {
   const hi = new THREE.Color('#5c8246');
   const c = new THREE.Color();
   const put = (x, y, z, k) => { P.push(x, y, z); c.lerpColors(lo, hi, k).toArray(C, C.length); };
-  let top = h;
+  let s = r() * 50;
+  const top = () => h * (1 + 0.1 * Math.sin(s * 0.45) + 0.09 * Math.sin(s * 1.3 + 1) + 0.05 * Math.sin(s * 3.1));
   for (let i = 0; i < line.length - 1; i++) {
     const [a, b] = [line[i], line[i + 1]];
-    const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.9);
+    const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.8);
     for (let j = 0; j < n; j++) {
       const [x0, z0, x1, z1] = [a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n, a[0] + ((b[0] - a[0]) * (j + 1)) / n, a[1] + ((b[1] - a[1]) * (j + 1)) / n];
-      const t2 = h * r.range(0.8, 1.15);
-      put(x0, -4, z0, 0); put(x1, -4, z1, 0); put(x1, t2, z1, 0.9);
-      put(x0, -4, z0, 0); put(x1, t2, z1, 0.9); put(x0, top, z0, 0.75);
-      top = t2;
+      const t0 = top();
+      s += 0.8;
+      const t1 = top();
+      put(x0, -4, z0, 0); put(x1, -4, z1, 0); put(x1, t1, z1, 0.6);
+      put(x0, -4, z0, 0); put(x1, t1, z1, 0.6); put(x0, t0, z0, 0.6);
     }
   }
   const g = new THREE.BufferGeometry();
@@ -224,7 +226,6 @@ function build(G, mode) {
     for (const s of [-1, 1]) k.cyl(0.025, 0.025, 0.9, '#8d9a9c', 39.4 + s * 0.45, ground(39.4, -132.2) - 0.05, -132.2, { seg: 5 });
     // les sandales de Nirina : onze gauches
     for (let i = 0; i < 11; i++) k.box(0.1, 0.03, 0.24, ['#2f7f86', '#c8472f', '#e8b84a', '#4f7f52'][i % 4], 6.1 + (i % 4) * 0.2, ground(6.4, -152.8) + 0.02, -153 + Math.floor(i / 4) * 0.34, { r: [0, 0.1 * (i % 3), 0] });
-    root.add(instances(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#b9d3da', transparent: true, opacity: 0.35 }), Array.from({ length: 24 }, () => { const [x, z] = [r.range(-40, 44), r.range(-168, -124)]; return { p: [x, ground(x, z) + 0.05, z], s: [r.range(0.6, 2.2), 1, r.range(0.4, 1)], ry: r() * 3 }; })));
   }
 
   // --- sous le tamarinier : tout le village, assis
