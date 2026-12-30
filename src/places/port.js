@@ -566,7 +566,7 @@ export const tendays = {
 
     // --- le départ
     await G.fade(1, 0.5);
-    place(P.bako, 7.4, -14.6, 0.4);
+    place(P.bako, 11.8, -14.3, 0.2);
     if (nell.position.distanceTo(P.bako.position) < 4) nell.position.set(4, 0, -9);
     await G.fade(0, 0.5);
     G.goal('Rejoindre Bako à la passerelle du Soavina', 'Le bateau est au bord du quai, tout droit depuis l’entrée. La passerelle est à côté d’elle.', above(P.bako, 2.1));
@@ -580,7 +580,7 @@ export const tendays = {
     nell.position.set(9.4, 1.35, -20.6); nell.yaw = nell.root.rotation.y = 0;
     nell.want = 'wave';
     P.bako.want = 'wave'; P.bako.yaw = Math.PI;
-    if (!(f.crate === 'accuse' && !f.repaired2)) { place(P.solo, 5.4, -14.4, Math.PI); P.solo.want = 'wave'; }
+    if (!(f.crate === 'accuse' && !f.repaired2)) { place(P.solo, 13.2, -14.4, Math.PI); P.solo.want = 'wave'; }
     const x0 = P.ship.position.x;
     let v = 0;
     P.more = (dt) => { v = Math.min(3.2, v + dt * 0.34); P.ship.position.x += v * dt; P.ship.position.z -= v * dt * 0.42; nell.position.set(P.ship.position.x - x0 + 9.4, 1.35 + Math.sin(G.t * 0.6) * 0.07, P.ship.position.z + 2.8); };

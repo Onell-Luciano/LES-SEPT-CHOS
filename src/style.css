@@ -218,6 +218,7 @@ body:not(.cine) #talk { bottom: 9vh; }
 #panel.trail .slots, #panel.trail .tapes { grid-template-columns: repeat(5, 1fr); }
 #panel.trail .slots span { background: rgb(90 60 30 / 0.14); box-shadow: inset 0 0 0 2px rgb(90 60 30 / 0.25); min-height: 6.4em; }
 #panel.trail .slots .full { background: #fffaf0; } #panel.trail .slots .right, #panel.trail .cover.open .slots span { background: #cfe0a6; }
+#panel.trail .engraved { color: #5a2f1c; text-shadow: none; font: 700 1.9em/1.1 var(--serif); }
 #panel.trail .slots i { color: #a63d2a; } #panel.trail .tapes button { background: linear-gradient(#2f7f86, #246a70); color: #fff7e4; align-content: start; }
 #pull { position: absolute; left: 50%; top: 58%; width: 11em; height: 11em; translate: -50% -50%; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
 #pull.on { opacity: 1; } #pull i, #pull b { position: absolute; inset: 0; border-radius: 50%; }
