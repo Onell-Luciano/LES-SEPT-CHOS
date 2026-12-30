@@ -6,6 +6,7 @@ import { Take, noiseOf, tuning } from '../src/core/recorder.js';
 import { TALKS, THOUGHTS } from '../src/content/dialogues.js';
 import { cold, TRAIL, TRAIL_ORDER } from '../src/content/chapitre2.js';
 import { closed, PODS, BINS, SMELLS, CLAUSES, BUNDLES, FAMILIES } from '../src/content/chapitre3.js';
+import { closed4, CRABS, NOTCH, ROUTE, TIDE, levelAt, passable } from '../src/content/chapitre4.js';
 import { PEOPLE, CLUES, SPECIES } from '../src/content/notebook.js';
 
 const clone = (s) => structuredClone(s);
@@ -33,6 +34,7 @@ const variants = [
   { station: 'zone', photo: 'public' }, { cut: 'guess' }, { cut: 'guess', accused: true }, { accused: true, tRandria: true, cut: 'guess' },
   { tRandria: true, tSolo: true, coco: true, crate: 'accuse', credit: 'name' }, { crate: 'quiet', credit: 'quay' }, { crate: 'meet' }, { guarded: true }, { station: 'local', photo: 'nolocation', debt: 'lalao' },
   { restless: true, sortMiss: 2, contract: 'exclusive', tale: 'stolen', lost: 1 }, { sortMiss: 6, contract: 'exclusive', repaired3: true, tale: 'kept', lost: 7 }, { contract: 'refuse', lost: 2 }, { contract: 'collective' },
+  { slack4: 'late', birds: 'fled', crabMiss: 2, channel: 'open', place4: 'exact', unheard: 'tovo', frag4: 'half' }, { channel: 'block', place4: 'vague', unheard: 'zaina', repaired4: true, frag4: 'whole' }, { channel: 'study', place4: 'asked', unheard: 'lanto' }, { channel: 'open', repaired4: false, unheard: 'nirina' },
 ].map((flags) => ({ ...fresh(), flags }));
 
 test('tous les dialogues se terminent et toutes les répliques sont atteignables', () => {
@@ -177,4 +179,44 @@ test('chapitre 3 : les petits jeux ont toujours une bonne réponse', () => {
   assert.ok(SMELLS.every((s) => s.list[s.ok] && s.words.length === 4));
   assert.equal(CLAUSES.filter((c) => c.trap).length, 3);
   assert.ok(BUNDLES.every((b) => FAMILIES[b - 1]));
+});
+
+test('chapitre 4 : trois tours de parole pour quatre personnes, et quelqu’un n’a pas été entendu', () => {
+  const quiet = new Set();
+  const ends = explore('palaver', fresh());
+  for (const s of ends) {
+    const spoke = ['tovo', 'zaina', 'lanto', 'nirina'].filter((k) => s.flags[`h_${k}`]);
+    assert.equal(spoke.length, 3);
+    assert.ok(!spoke.includes(s.flags.unheard));
+    quiet.add(s.flags.unheard);
+    assert.ok(['open', 'block', 'study'].includes(s.flags.channel));
+  }
+  assert.equal(quiet.size, 4);
+});
+
+test('chapitre 4 : chaque décision reçoit une suite, et décider à la place des autres se répare', () => {
+  const after = new Set();
+  const doors = new Set();
+  const one = Object.values(Object.fromEntries(explore('palaver', fresh()).map((s) => [s.flags.channel, s])));
+  assert.equal(one.length, 3);
+  for (const a of one) for (const b of explore('coords', a)) for (const s of explore('spring', b)) {
+    for (const id of ['chenal', 'lieu4']) assert.ok(s.decisions.find((d) => d.id === id).after, id);
+    after.add(s.decisions.find((d) => d.id === 'chenal').after);
+    doors.add(`${s.flags.channel}/${closed4(s)}`);
+    for (const e of explore('ripple4', s)) assert.ok(e.clues.includes('giants') && e.met.includes('saholy')); // la route reste ouverte
+  }
+  assert.equal(after.size, 5);
+  assert.deepEqual([...doors].sort(), ['block/false', 'block/true', 'open/false', 'open/true', 'study/false']);
+});
+
+test('chapitre 4 : l’heure du passage existe, les crabes suivent la règle, le dessin a une réponse', () => {
+  const ok = [];
+  for (let m = TIDE.from * 12; m <= TIDE.to * 12; m++) if (passable(m / 12) === 'ok') ok.push(m);
+  assert.ok(ok.length >= 5 && ok.at(-1) - ok[0] === ok.length - 1, 'une seule fenêtre, assez large');
+  assert.equal(passable(TIDE.start), 'touch');
+  assert.equal(passable(TIDE.to), 'bump');
+  assert.ok(levelAt(22.8) > levelAt(19) && levelAt(19) > levelAt(17));
+  for (const c of CRABS) { assert.equal(c.keep, c.cm >= NOTCH && !c.eggs && !c.soft); assert.ok(c.note); }
+  assert.equal(CRABS.filter((c) => c.keep).length, 1);
+  assert.ok(ROUTE.every((q) => q.options[q.ok] && q.no && q.yes));
 });

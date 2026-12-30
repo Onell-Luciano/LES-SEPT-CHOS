@@ -15,7 +15,7 @@ const TIMES = {
   ebb: { top: '#5b95bd', mid: '#c4d8d2', low: '#ffe2b0', sun: '#ffe0a6', light: '#ffe4b8', power: 2.6, dir: [0.6, 0.4, -0.62], hemi: ['#c2dbe4', '#7d7a5a', 2.3], fog: '#d5d6bf', near: 22, far: 150, clouds: 0.45 },
   silver: { top: '#4a93c9', mid: '#b9dbe4', low: '#f4efdc', sun: '#fffbe6', light: '#fff4dc', power: 2.95, dir: [0.35, 0.72, -0.5], hemi: ['#c6e0ee', '#8f8468', 2.35], fog: '#d3e0de', near: 45, far: 260, clouds: 0.7 },
   tamarin: { top: '#3f7fae', mid: '#e7cfa0', low: '#ffdf9e', sun: '#ffd68a', light: '#ffdca4', power: 2.75, dir: [-0.72, 0.38, -0.35], hemi: ['#bcd6e2', '#94805a', 2.25], fog: '#e4d3a8', near: 28, far: 190, clouds: 0.55 },
-  moonwater: { top: '#070f26', mid: '#17304c', low: '#3c5f70', sun: '#c4d8ea', light: '#a4c2ea', power: 1.5, dir: [0.5, 0.5, -0.45], hemi: ['#7fa3cc', '#3f4c4c', 2.05], fog: '#142a38', near: 12, far: 95, clouds: 0.3 },
+  moonwater: { top: '#070f26', mid: '#17304c', low: '#3c5f70', sun: '#c4d8ea', light: '#a4c2ea', power: 1.5, dir: [0.5, 0.5, -0.45], hemi: ['#6f8fd6', '#33404f', 1.95], fog: '#142a38', near: 12, far: 95, clouds: 0.3 },
   night: { top: '#0b1430', mid: '#1d3156', low: '#3f5674', sun: '#9fb8d8', light: '#a9c0ee', power: 1.35, dir: [0.45, 0.55, -0.6], hemi: ['#7f9ad0', '#4c5262', 2.3], fog: '#20304a', near: 25, far: 230, clouds: 0.4 },
   dusk: { top: '#2b2f63', mid: '#c4607a', low: '#ffb067', sun: '#ff9a4a', light: '#ffb27c', power: 2, dir: [-0.75, 0.16, -0.65], hemi: ['#b0a6d2', '#80606c', 1.84], fog: '#b0657a', near: 60, far: 520, clouds: 0.7 },
 };

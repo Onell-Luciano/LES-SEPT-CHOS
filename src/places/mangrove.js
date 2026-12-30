@@ -102,6 +102,7 @@ function build(G, mode) {
 
   // --- la forêt
   const reach = { ebb: () => true, mud: (z) => z < -74, flood: (z, x) => z < 12 && z > -78 && x > -12, palaver: (z) => z > -34, spring: (z) => z > -96 }[mode];
+  if (night) { water.uDeep.value.set('#143a55'); water.uClear.value.set('#2f5f70'); }
   const list = plant(shore, r, (x, z, edge) => !reach(z, x) || (after === 'open' && edge < 3 && z > -80 && z < 4 && r() < 0.5));
   mangroves(root, list, r);
   if (!night) {
@@ -377,7 +378,11 @@ async function readLeaf(G, P) {
   G.cine(true);
   const m = new THREE.Mesh(new THREE.CircleGeometry(0.17, 7).rotateX(-Math.PI / 2).scale(1.7, 1, 0.75), new THREE.MeshLambertMaterial({ color: '#f0c04a', emissive: '#5a4210', side: THREE.DoubleSide }));
   m.renderOrder = 4;
+  const halo = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.45, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fff3d6', transparent: true, opacity: 0.6, depthWrite: false }));
+  halo.renderOrder = 4;
+  m.add(halo);
   P.root.add(m);
+  P.leaves.visible = false; // une seule feuille à suivre
   let z = 25.2;
   P.canoe.place(-1.5, 28.4, Math.PI + 0.12);
   let t = 0;
@@ -385,7 +390,7 @@ async function readLeaf(G, P) {
   const at = tap(G);
   const speed = () => Math.cos(Math.min(1, t / 21) * Math.PI) * 0.34; // elle monte, hésite, repart
   G.nell.face(V(0.4, 0, 26)); P.fara.face(V(0.4, 0, 26));
-  G.shot(V(1.9, 1.85, 31.4), V(0.9, 0.62, 26.4), { to: V(1.7, 1.75, 31), lookTo: V(0.9, 0.62, 26.9), time: 20, fov: 44 });
+  G.shot(V(1.9, 1.85, 31.4), V(0.9, 0.62, 26.4), { to: V(1.7, 1.75, 31), lookTo: V(0.9, 0.62, 26.9), time: 20, fov: 34 });
   ui.caption('L’eau pousse vers le village');
   await G.until((dt) => {
     t += dt;
@@ -411,6 +416,7 @@ async function readLeaf(G, P) {
   await G.wait(1.3);
   ui.ring(null);
   m.removeFromParent();
+  P.leaves.visible = true;
   G.cine(false);
 }
 
@@ -481,6 +487,7 @@ export const ebb = {
     if (canoe.v < 2.2) canoe.v = 2.2;
     P.flowTo = 1.35;
     canoe.quiet = true;
+    canoe.tilt = 0.1; // les oiseaux sont en haut
     G.goal('Glisser devant le dortoir, sans pagayer', `Ne touche plus à ${ui.key('forward')}. Tu peux encore tourner : c’est silencieux.`, null);
     let fear = 0;
     let zone = false;
@@ -494,6 +501,7 @@ export const ebb = {
     });
     ui.ring(null);
     canoe.quiet = false;
+    canoe.tilt = undefined;
     f.birds = fear >= 1 ? 'fled' : 'calm';
     P.flowTo = 0.9;
     if (f.birds === 'fled') { birds.scare(); audio.fx('flock'); ui.caption('Tout le dortoir s’envole'); canoe.hold = true; G.cine(true); const e = [canoe.x, canoe.z]; G.shot(V(e[0] + 2, P.sea.value + 1.3, e[1] + 5), V(ROOST[0], 7, ROOST[1]), { lookTo: V(ROOST[0] - 9, 15, ROOST[1] - 4), time: 5, fov: 56 }); await G.wait(4.2); G.cine(false); }
@@ -857,7 +865,7 @@ export const palaver = {
     let turns = 0;
     const root = async (sec) => {
       ui.hush();
-      G.shot(V(-7.6, 1.95, 29.6), V(-9.7, 0.75, 31.6), { to: V(-7.9, 1.85, 29.9), time: 5, fov: 40 });
+      G.shot(V(-6.2, 2.5, 32.4), V(-9.9, 0.55, 30.1), { to: V(-6.6, 2.35, 32.2), time: 5, fov: 44 });
       await G.wait(sec);
     };
     await G.say('palaver', {
@@ -955,7 +963,7 @@ export const spring = {
     look('bed', V(-3, -1, 0), 'Regarder les racines, d’en bas', 4.6);
 
     G.cine(true);
-    if (f.channel === 'open') { G.shot(V(-1, 2.6, 26), V(4, 1.4, 34), { to: V(-3, 3.4, 22), lookTo: V(3, 1, 30), time: 9, fov: 52 }); } else if (f.channel === 'block') G.shot(V(1, 2.2, 29.6), V(4, 1.5, 35), { to: V(-1.4, 2.8, 27), lookTo: V(3.4, 1.5, 35), time: 9, fov: 50 }); else G.shot(V(-1, -0.6, 10), V(6, 0.6, 5), { to: V(1, 1.4, 17), lookTo: V(1, -1, 0), time: 9, fov: 50 });
+    if (f.channel === 'open') { G.shot(V(-2.4, 2.6, 30.5), V(3, -0.4, 19), { to: V(-2.6, 2.9, 31.4), lookTo: V(5, 2, 32), time: 9, fov: 54 }); } else if (f.channel === 'block') G.shot(V(1, 2.2, 29.6), V(4, 1.5, 35), { to: V(-1.4, 2.8, 27), lookTo: V(3.4, 1.5, 35), time: 9, fov: 50 }); else G.shot(V(-1, -0.6, 10), V(6, 0.6, 5), { to: V(1, 1.4, 17), lookTo: V(1, -1, 0), time: 9, fov: 50 });
     ui.fade(0, 2);
     await card(G, 'Vingt-neuf jours plus tard', 'La plus basse mer de l’année', 6.4);
     G.cine(false);
@@ -992,11 +1000,11 @@ export const spring = {
     // --- ce que la boîte disait
     await G.fade(1, 0.7);
     const rest = crew.filter((h) => h !== P.fara);
-    rest.forEach((h, i) => place(h, -8.8 + i * 1.15, -55.9 + (i % 2) * 0.5, -0.5));
+    rest.forEach((h, i) => place(h, -8 + i * 0.95, -54.6 + (i % 2) * 0.7, -1.4));
     P.box.position.set(-10.6, P.home(-10.6, -54.2) + 0.32, -54.2);
     P.box.rotation.set(0, 0.6, 0);
     place(P.fara, -9.7, -52.9, -2.4); nell.position.set(-11.5, P.home(-11.5, -52.9), -52.9); nell.face(P.fara.position, true);
-    P.voiceShot = [V(-9.2, P.box.position.y + 1.15, -52.2), P.box.position.clone().add(V(0, 0.3, 0)), { to: V(-9.5, P.box.position.y + 1.05, -52.5), time: 10, fov: 36 }];
+    P.voiceShot = [V(-12.9, P.box.position.y + 1.25, -56), P.box.position.clone().add(V(0, 0.35, 0)), { to: V(-12.6, P.box.position.y + 1.1, -55.7), time: 10, fov: 40 }];
     await G.fade(0, 0.8);
     G.cine(false);
     audio.fx('radio');
@@ -1043,7 +1051,7 @@ export const spring = {
     G.save();
     G.cine(true);
     nell.want = 'stand';
-    G.shot(V(-5, 3, 38.5), V(0, 1.6, 26), { to: V(-9, 8, 46), lookTo: V(1, 1, 14), time: 15, fov: 48 });
+    G.shot(V(1.6, 3.1, 40), V(0, 1.5, 27), { to: V(1.2, 7.6, 46.5), lookTo: V(0.6, 0.6, 14), time: 15, fov: 48 });
     await G.wait(4.5);
     audio.fx('title');
     ui.card(`${waveMark()}<h1>À suivre</h1><h2>Chapitre 5, Menabe : les géants n’ont pas besoin de parler</h2>`);

@@ -144,7 +144,7 @@ export function groundMesh(root, G, shore, sea) {
         float film=smoothstep(.35,.75,n1(vG.xz*.55)+L.a*.25-firm*rib*.12);
         float soft=L.a*step(vG.z,-110.);
         outgoingLight*=1.-soft*.28;
-        outgoingLight+=mix(uSkyLow,uSky,.6)*uDimG*wet*(.05+fr*.62)*film*(1.-soft*.62);
+        outgoingLight+=mix(uSkyLow,uSky,.6)*uDimG*wet*(.05+fr*mix(.36,.62,step(vG.z,-110.)))*film*(1.-soft*.62);
         #include <opaque_fragment>`);
   };
   const land = new THREE.Mesh(geo, m);
@@ -375,7 +375,7 @@ export class Canoe {
     this.keep(dt);
     this.pose();
     this.look = Math.max(0, (this.look ?? 0) - dt);
-    if (!this.look) { G.yaw += wrap(this.yaw + Math.PI - G.yaw) * Math.min(1, dt * 1.9); G.pitch += (-0.1 - G.pitch) * Math.min(1, dt * 2); }
+    if (!this.look) { G.yaw += wrap(this.yaw + Math.PI - G.yaw) * Math.min(1, dt * 1.9); G.pitch += ((this.tilt ?? -0.1) - G.pitch) * Math.min(1, dt * 2); }
   }
 
   /** La coque glisse le long de la vase au lieu de s'y arrêter. */
