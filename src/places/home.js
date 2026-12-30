@@ -155,7 +155,7 @@ function build(G) {
   const place = {
     root, humans: [neny], neny, shut, coat, ring, phone, duvet, made, lamp,
     spawn: { x: -2.45, z: -1.7, yaw: 1.2 }, seeThrough: true, camDist: 2.5, ceil: 2.55, pace: 1.7, run: false, shadowSpan: 11, view: 'La maison, un matin', step: () => 'wood',
-    solids: [{ x: -3.45, z: -1.98, w: 1.3, d: 2.2 }, { x: -2.45, z: -2.8, w: 0.46, d: 0.5 }, { x: -3.3, z: 2.75, w: 1.4, d: 0.7 }, { x: -1.75, z: 2.9, w: 0.7, d: 0.5 }, { x: -4.02, z: 0.75, w: 0.4, d: 1.3 }, { x: 0.7, z: 0.75, w: 1.5, d: 0.95 }, { x: 0.45, z: 0.02, w: 0.4, d: 0.4 }, { x: 1.05, z: 1.52, w: 0.4, d: 0.4 }, { x: 2.95, z: -2.75, w: 2.4, d: 0.75 }, { x: 4, z: -0.75, w: 0.45, d: 0.85 }, { x: 2.05, z: 2.75, w: 1.6, d: 0.75 }],
+    solids: [{ x: -3.45, z: -1.98, w: 1.3, d: 2.2 }, { x: -2.45, z: -2.8, w: 0.46, d: 0.5 }, { x: -3.3, z: 2.75, w: 1.4, d: 0.7 }, { x: -1.75, z: 2.9, w: 0.7, d: 0.5 }, { x: -4.02, z: 0.75, w: 0.4, d: 1.3 }, { x: 0.7, z: 0.75, w: 1.5, d: 0.95 }, { x: 0.45, z: 0.02, r: 0.22 }, { x: 1.05, z: 1.52, r: 0.22 }, { x: 2.95, z: -2.75, w: 2.4, d: 0.75 }, { x: 4, z: -0.75, w: 0.45, d: 0.85 }, { x: 2.05, z: 2.75, w: 1.6, d: 0.75 }],
     keep(p) { p.x = Math.min(W / 2 - 0.3, Math.max(-W / 2 + 0.3, p.x)); p.z = Math.min(D / 2 - 0.3, Math.max(-D / 2 + 0.3, p.z)); },
     outside: (x, z) => Math.abs(x) > W / 2 - 0.25 || Math.abs(z) > D / 2 - 0.25,
     subjects: [{ id: 'neny', text: 'Neny à la cuisine', pos: () => neny.head(), range: 8 }],
