@@ -1,0 +1,353 @@
+// Tout le son du jeu est synthétisé : ambiances, faune, valiha, sept échos.
+const BUS = ['music', 'ambience', 'dialogue', 'effects', 'nature'];
+const rand = (a, b) => a + Math.random() * (b - a);
+const SCALE = [146.83, 164.81, 185, 220, 246.94, 293.66, 329.63, 369.99, 440, 493.88, 587.33, 659.26]; // ré majeur pentatonique, aigu et clair
+
+export class Sound {
+  constructor(opt) {
+    this.opt = opt;
+    this.beds = [];
+    this.timers = [];
+    this.muffle = 1;
+    this.cache = new Map();
+  }
+
+  start() {
+    if (this.ctx) { this.ctx.resume(); return; }
+    const c = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const lim = c.createDynamicsCompressor();
+    lim.threshold.value = -10;
+    lim.ratio.value = 8;
+    this.out = c.createGain();
+    this.out.connect(lim).connect(c.destination);
+    this.wet = c.createConvolver();
+    const len = c.sampleRate * 2.6;
+    const ir = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = ir.getChannelData(ch);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2.6;
+    }
+    this.wet.buffer = ir;
+    const wg = c.createGain();
+    wg.gain.value = 0.32;
+    this.wet.connect(wg).connect(this.out);
+    this.bus = Object.fromEntries(BUS.map((b) => { const g = c.createGain(); g.connect(this.out); return [b, g]; }));
+    // la ville peut être étouffée (événement des sept secondes)
+    this.veil = c.createBiquadFilter();
+    this.veil.type = 'lowpass';
+    this.veil.frequency.value = 18000;
+    this.veil.connect(this.bus.ambience);
+    this.noise = c.createBuffer(1, c.sampleRate * 4, c.sampleRate);
+    const n = this.noise.getChannelData(0);
+    let b = 0;
+    for (let i = 0; i < n.length; i++) { const w = Math.random() * 2 - 1; b = b * 0.97 + w * 0.03; n[i] = w * 0.5 + b * 2; }
+    this.volumes();
+    if (this.pending) { const p = this.pending; this.pending = null; this.ambience(p); }
+  }
+
+  volumes() {
+    if (!this.ctx) return;
+    const o = this.opt;
+    const t = this.ctx.currentTime;
+    this.out.gain.setTargetAtTime(this.paused ? o.vMaster * 0.25 : o.vMaster, t, 0.1);
+    for (const b of BUS) this.bus[b].gain.setTargetAtTime(o[`v${b[0].toUpperCase()}${b.slice(1)}`], t, 0.1);
+  }
+
+  duck(v, time = 1.2) { if (this.ctx) this.veil.frequency.setTargetAtTime(v ? 260 : 18000, this.ctx.currentTime, time / 3); this.quiet = v; }
+
+  /** Sortie spatialisée. */
+  at(pos, bus = 'nature', { ref = 4, roll = 1, wet = 0.5 } = {}) {
+    const c = this.ctx;
+    const p = c.createPanner();
+    p.panningModel = 'equalpower';
+    p.refDistance = ref;
+    p.rolloffFactor = roll;
+    if (pos) { p.positionX.value = pos.x; p.positionY.value = pos.y; p.positionZ.value = pos.z; } else p.rolloffFactor = 0;
+    p.connect(this.bus[bus]);
+    if (wet) { const g = c.createGain(); g.gain.value = wet; p.connect(g); g.connect(this.wet); }
+    return p;
+  }
+
+  listen(cam, dir) {
+    if (!this.ctx) return;
+    const l = this.ctx.listener;
+    if (l.positionX) {
+      l.positionX.value = cam.x; l.positionY.value = cam.y; l.positionZ.value = cam.z;
+      l.forwardX.value = dir.x; l.forwardY.value = dir.y; l.forwardZ.value = dir.z;
+    } else { l.setPosition(cam.x, cam.y, cam.z); l.setOrientation(dir.x, dir.y, dir.z, 0, 1, 0); }
+  }
+
+  env(out, t, a, peak, d, sustain = 0) {
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + a);
+    if (sustain) g.gain.setValueAtTime(peak, t + a + sustain);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + a + sustain + d);
+    g.connect(out);
+    return g;
+  }
+
+  tone(out, { f = 440, f2, type = 'sine', t = 0, a = 0.01, d = 0.3, s = 0, g = 0.2, vib = 0, vf = 6 }) {
+    const c = this.ctx;
+    const at = c.currentTime + t;
+    const o = c.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(f, at);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, at + a + s + d * 0.8);
+    if (vib) {
+      const l = c.createOscillator();
+      const lg = c.createGain();
+      l.frequency.value = vf;
+      lg.gain.value = vib;
+      l.connect(lg).connect(o.frequency);
+      l.start(at);
+      l.stop(at + a + s + d + 0.05);
+    }
+    o.connect(this.env(out, at, a, g, d, s));
+    o.start(at);
+    o.stop(at + a + s + d + 0.05);
+  }
+
+  hiss(out, { f = 1000, q = 1, type = 'bandpass', t = 0, a = 0.01, d = 0.2, s = 0, g = 0.2, f2 }) {
+    const c = this.ctx;
+    const at = c.currentTime + t;
+    const n = c.createBufferSource();
+    n.buffer = this.noise;
+    n.loop = true;
+    const fl = c.createBiquadFilter();
+    fl.type = type;
+    fl.Q.value = q;
+    fl.frequency.setValueAtTime(f, at);
+    if (f2) fl.frequency.exponentialRampToValueAtTime(f2, at + a + s + d);
+    n.connect(fl).connect(this.env(out, at, a, g, d, s));
+    n.start(at, Math.random() * 3);
+    n.stop(at + a + s + d + 0.05);
+  }
+
+  /** Corde pincée (Karplus-Strong), esprit valiha. */
+  pluck(f, t = 0, g = 0.3, bus = 'music', bright = 0.5) {
+    if (!this.ctx) return;
+    const c = this.ctx;
+    const key = `${f.toFixed(1)}/${bright}`;
+    let buf = this.cache.get(key);
+    if (!buf) {
+      const n = Math.round(c.sampleRate * 2.2);
+      buf = c.createBuffer(1, n, c.sampleRate);
+      const d = buf.getChannelData(0);
+      const p = Math.round(c.sampleRate / f);
+      for (let i = 0; i < p; i++) d[i] = Math.random() * 2 - 1;
+      for (let i = 1; i < p; i++) d[i] = d[i] * bright + d[i - 1] * (1 - bright);
+      for (let i = p; i < n; i++) d[i] = (d[i - p] + d[i - p + 1]) * 0.4985;
+      this.cache.set(key, buf);
+    }
+    const s = c.createBufferSource();
+    s.buffer = buf;
+    const v = c.createGain();
+    v.gain.value = g;
+    const pan = c.createStereoPanner();
+    pan.pan.value = rand(-0.35, 0.35);
+    s.connect(v).connect(pan).connect(this.bus[bus]);
+    const w = c.createGain();
+    w.gain.value = 0.6;
+    pan.connect(w).connect(this.wet);
+    s.start(c.currentTime + t);
+  }
+
+  // ------------------------------------------------------------ musique : des phrases, puis du silence
+  phrase(mood = 'calm') {
+    const M = { calm: [0.34, 9], bright: [0.24, 14], grave: [0.62, 7], wonder: [0.42, 12] }[mood];
+    let i = mood === 'grave' ? 2 : Math.floor(rand(4, 8));
+    let t = 0.1;
+    for (let n = 0; n < M[1]; n++) {
+      this.pluck(SCALE[i], t, rand(0.13, 0.24), 'music', mood === 'grave' ? 0.3 : 0.55);
+      if (n % 4 === 0) this.pluck(SCALE[Math.max(0, i - 5)] / 2, t, 0.16, 'music', 0.3);
+      i = Math.min(SCALE.length - 1, Math.max(0, i + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)]));
+      t += M[0] * [1, 1, 0.5, 1.5][Math.floor(Math.random() * 4)];
+    }
+    return t;
+  }
+
+  music(mood, gap = [14, 30]) {
+    this.timers = this.timers.filter((x) => x.kind !== 'music');
+    if (mood) this.every('music', gap, () => this.phrase(mood), 1.5);
+  }
+
+  every(kind, gap, run, first) { this.timers.push({ kind, gap, run, t: first ?? rand(0, gap[1]) }); }
+
+  // ------------------------------------------------------------ ambiances
+  bed({ f, q = 0.6, type = 'bandpass', g, lfo = 0, rate = 0.1, bus }) {
+    const c = this.ctx;
+    const s = c.createBufferSource();
+    s.buffer = this.noise;
+    s.loop = true;
+    const fl = c.createBiquadFilter();
+    fl.type = type;
+    fl.frequency.value = f;
+    fl.Q.value = q;
+    const v = c.createGain();
+    v.gain.value = 0;
+    v.gain.setTargetAtTime(g, c.currentTime, 1.2);
+    if (lfo) {
+      const l = c.createOscillator();
+      const lg = c.createGain();
+      l.frequency.value = rate;
+      lg.gain.value = g * lfo;
+      l.connect(lg).connect(v.gain);
+      l.start();
+      v.stopLfo = () => l.stop(c.currentTime + 2);
+    }
+    s.connect(fl).connect(v).connect(bus ?? this.veil);
+    s.start();
+    this.beds.push({ s, v });
+    return v;
+  }
+
+  ambience(name) {
+    this.name = name;
+    if (!this.ctx) { this.pending = name; return; }
+    const now = this.ctx.currentTime;
+    for (const { s, v } of this.beds) { v.gain.cancelScheduledValues(now); v.gain.setTargetAtTime(0, now, 0.5); s.stop(now + 2.5); v.stopLfo?.(); }
+    this.beds = [];
+    this.timers = [];
+    this.duck(false, 0.1);
+    const amb = () => this.veil;
+    const nat = () => this.bus.nature;
+    const chirp = (g = 0.05) => {
+      const p = this.at(null, 'nature', { wet: 0.7 });
+      const f = rand(2100, 4200);
+      const n = Math.floor(rand(2, 6));
+      for (let i = 0; i < n; i++) this.tone(p, { f, f2: f * rand(0.75, 1.3), t: i * rand(0.09, 0.2), a: 0.01, d: 0.09, g });
+    };
+    if (name === 'home' || name === 'street' || name === 'dusk') {
+      const k = name === 'home' ? 0.35 : name === 'dusk' ? 0.7 : 1;
+      this.bed({ f: 190, type: 'lowpass', g: 0.2 * k, lfo: 0.35, rate: 0.07 });
+      this.bed({ f: 900, q: 0.4, g: 0.035 * k, lfo: 0.5, rate: 0.05 });
+      this.every('horn', [6, 17], () => { const f = rand(330, 470); for (let i = 0; i < (Math.random() < 0.5 ? 2 : 1); i++) for (const m of [1, 1.26]) this.tone(amb(), { f: f * m, type: 'square', t: i * 0.22, a: 0.02, d: 0.05, s: 0.1, g: 0.007 * k }); });
+      this.every('moto', [9, 24], () => this.tone(amb(), { f: 74, f2: 118, type: 'sawtooth', a: 1.2, s: 0.6, d: 2, g: 0.035 * k }));
+      this.every('bird', [4, 10], () => chirp(0.028 * k + 0.008));
+      this.every('voices', [3, 8], () => { let t = 0; for (let i = 0; i < rand(3, 9); i++) { const f = rand(130, 260); this.tone(amb(), { f, f2: f * rand(0.8, 1.2), type: 'triangle', t, a: 0.03, d: 0.13, g: 0.018 * k }); t += rand(0.12, 0.25); } });
+      this.every('dog', [18, 45], () => { for (let i = 0; i < 2; i++) this.tone(amb(), { f: 420, f2: 210, type: 'sawtooth', t: i * 0.3, a: 0.01, d: 0.12, g: 0.018 * k }); });
+      if (name !== 'dusk') this.every('rooster', [22, 60], () => [620, 760, 980, 700].forEach((f, i) => this.tone(amb(), { f, f2: f * 0.92, type: 'sawtooth', t: i * 0.2, a: 0.03, s: i === 2 ? 0.3 : 0, d: 0.18, g: 0.009 * k })), 5);
+      if (name === 'dusk') this.bed({ f: 4300, q: 9, g: 0.012, lfo: 0.8, rate: 3, bus: nat() });
+    }
+    if (name === 'road') {
+      this.bed({ f: 95, type: 'lowpass', g: 0.6, lfo: 0.2, rate: 0.4 });
+      this.bed({ f: 520, q: 0.4, g: 0.07, lfo: 0.4, rate: 0.13 });
+      this.every('rattle', [1.5, 5], () => { for (let i = 0; i < 4; i++) this.hiss(amb(), { f: 2300, q: 3, t: i * 0.06, d: 0.04, g: 0.03 }); });
+    }
+    if (name === 'forest') {
+      this.bed({ f: 380, q: 0.4, g: 0.045, lfo: 0.6, rate: 0.06, bus: nat() });
+      this.bed({ f: 5200, q: 11, g: 0.018, lfo: 0.7, rate: 5.3, bus: nat() });
+      this.bed({ f: 6900, q: 14, g: 0.011, lfo: 0.9, rate: 0.21, bus: nat() });
+      this.windBed = this.bed({ f: 700, q: 0.3, g: 0.001, bus: nat() });
+      this.every('bird', [1.6, 5], () => chirp(rand(0.012, 0.045)));
+      this.every('frog', [5, 12], () => { const p = this.at(null, 'nature'); const f = rand(900, 1300); for (let i = 0; i < 5; i++) this.tone(p, { f, t: i * 0.16, a: 0.004, d: 0.05, g: 0.022 }); });
+      this.every('call', [11, 26], () => { const p = this.at(null, 'nature', { wet: 1 }); this.tone(p, { f: 1500, f2: 900, a: 0.05, s: 0.12, d: 0.35, g: 0.03 }); this.tone(p, { f: 1500, f2: 900, t: 0.6, a: 0.05, s: 0.12, d: 0.35, g: 0.022 }); });
+    }
+  }
+
+  gust(v) { if (this.windBed && this.ctx) this.windBed.gain.setTargetAtTime(0.004 + v * 0.16, this.ctx.currentTime, 0.4); }
+
+  loopRain(g) {
+    if (!this.ctx) return;
+    this.rain ??= null;
+    if (g && !this.rain) this.rain = this.bed({ f: 2600, q: 0.3, g: 0.001, bus: this.bus.nature });
+    this.rain?.gain.setTargetAtTime(g * 0.2, this.ctx.currentTime, 0.8);
+  }
+
+  update(dt) {
+    if (!this.ctx || this.paused) return;
+    for (const x of this.timers) {
+      x.t -= dt;
+      if (x.t > 0) continue;
+      const len = this.quiet && x.kind !== 'music' ? 0 : x.run() ?? 0;
+      x.t = rand(...x.gap) + len;
+    }
+  }
+
+  // ------------------------------------------------------------ nature
+  drop(pos) {
+    if (!this.ctx) return;
+    const p = this.at(pos, 'nature', { ref: 3, roll: 1.1, wet: 0.9 });
+    const f = rand(820, 1080);
+    this.tone(p, { f, f2: f * 1.9, a: 0.003, d: 0.12, g: 0.4 });
+    this.tone(p, { f: f * 0.5, f2: f * 0.8, t: 0.05, a: 0.004, d: 0.2, g: 0.16 });
+  }
+
+  bamboo(pos, power = 1) {
+    if (!this.ctx) return;
+    const p = this.at(pos, 'nature', { ref: 5, roll: 1.1, wet: 0.7 });
+    if (Math.random() < 0.5) this.tone(p, { f: rand(190, 330), f2: rand(160, 380), type: 'sawtooth', a: 0.12, s: 0.1, d: 0.35, g: 0.05 * power, vib: 14, vf: 23 });
+    else for (const m of [1, 2.7]) this.tone(p, { f: rand(420, 780) * m, a: 0.002, d: 0.13, g: 0.2 * power / m });
+  }
+
+  /** Chant d'indri : longues notes tenues qui descendent, reprises en famille. */
+  indri(pos, far = 1) {
+    if (!this.ctx) return;
+    const p = this.at(pos, 'nature', { ref: 22, roll: 0.9, wet: 1.1 });
+    const song = [[0, 720, 760, 0.7], [0.9, 980, 900, 1.5], [2.3, 860, 640, 1.6], [3.4, 1080, 980, 1.5], [4.7, 960, 700, 1.7], [6.0, 780, 560, 1.6], [7.2, 1120, 1000, 1.5], [8.5, 940, 660, 1.8], [10.0, 700, 480, 1.7]];
+    for (const [t, a, b, len] of song) {
+      const j = rand(0.98, 1.02);
+      this.tone(p, { f: a * j, f2: b * j, t, a: 0.16, s: len * 0.5, d: len * 0.5, g: 0.3 * far, vib: 7, vf: 5.2 });
+      this.tone(p, { f: a * j * 2, f2: b * j * 2, t, a: 0.2, s: len * 0.4, d: len * 0.4, g: 0.055 * far, type: 'triangle' });
+    }
+  }
+
+  // ------------------------------------------------------------ les sept échos
+  echo(i) {
+    if (!this.ctx) return;
+    const p = this.at(null, 'nature', { wet: 1.2 });
+    [
+      () => { this.tone(p, { f: 960, f2: 690, a: 0.12, s: 0.3, d: 0.7, g: 0.3, vib: 7 }); },
+      () => { for (let k = 0; k < 4; k++) this.tone(p, { f: rand(800, 1300), f2: 2100, t: k * 0.22, a: 0.003, d: 0.12, g: 0.3 }); },
+      () => { this.hiss(p, { f: 420, f2: 1300, q: 1.4, a: 0.2, d: 0.5, g: 0.5 }); this.tone(p, { f: 210, f2: 420, t: 0.35, a: 0.02, d: 0.2, g: 0.2 }); },
+      () => { this.hiss(p, { f: 1500, f2: 600, q: 4, a: 0.4, d: 0.7, g: 0.5 }); },
+      () => { this.hiss(p, { f: 300, f2: 2600, q: 0.4, a: 0.5, d: 0.7, g: 0.55 }); },
+      () => { for (let k = 0; k < 12; k++) this.tone(p, { f: rand(160, 420), type: 'triangle', t: rand(0, 0.8), a: 0.02, d: 0.14, g: 0.12 }); for (let k = 0; k < 3; k++) this.tone(p, { f: 2400, t: 0.2 + k * 0.2, d: 0.08, g: 0.1 }); },
+      () => { this.tone(p, { f: 220, a: 0.35, s: 0.2, d: 0.8, g: 0.16 }); this.hiss(p, { f: 640, q: 6, a: 0.4, d: 0.8, g: 0.35 }); },
+    ][i]?.();
+  }
+
+  // ------------------------------------------------------------ petits gestes
+  fx(name) {
+    if (!this.ctx) return;
+    const e = this.bus.effects;
+    const k = this.opt.soft ? 0.5 : 1;
+    ({
+      step: () => this.hiss(e, { f: rand(240, 380), q: 0.8, a: 0.004, d: 0.08, g: 0.09 }),
+      leaf: () => { this.hiss(e, { f: rand(1300, 2300), q: 0.8, a: 0.01, d: 0.12, g: 0.075 }); this.hiss(e, { f: 260, a: 0.004, d: 0.07, g: 0.06 }); },
+      wood: () => this.tone(e, { f: rand(95, 125), f2: 60, a: 0.003, d: 0.09, g: 0.15 }),
+      splash: () => this.hiss(e, { f: 1100, f2: 2600, a: 0.02, d: 0.25, g: 0.14 }),
+      tick: () => this.tone(e, { f: 1300, a: 0.002, d: 0.04, g: 0.05 }),
+      ok: () => { this.pluck(440, 0, 0.18, 'effects'); this.pluck(587.33, 0.09, 0.16, 'effects'); },
+      paper: () => { for (let i = 0; i < 3; i++) this.hiss(e, { f: rand(2400, 4200), q: 0.6, t: i * 0.07, a: 0.02, d: 0.09, g: 0.09 }); },
+      shutter: () => { this.hiss(e, { f: 3200, q: 0.7, d: 0.03, g: 0.3 }); this.hiss(e, { f: 1800, q: 0.7, t: 0.08, d: 0.04, g: 0.22 }); },
+      rec: () => { this.tone(e, { f: 660, d: 0.07, g: 0.09 }); this.tone(e, { f: 990, t: 0.08, d: 0.09, g: 0.09 }); },
+      recoff: () => { this.tone(e, { f: 990, d: 0.07, g: 0.08 }); this.tone(e, { f: 660, t: 0.08, d: 0.09, g: 0.08 }); },
+      good: () => [440, 587.33, 739.99, 880].forEach((f, i) => this.pluck(f, i * 0.1, 0.26, 'effects')),
+      bad: () => { this.tone(e, { f: 196, f2: 174, type: 'triangle', d: 0.4, g: 0.14 }); },
+      crackle: () => { for (let i = 0; i < 9; i++) this.hiss(e, { f: rand(900, 4000), q: 2, t: rand(0, 0.7), d: 0.03, g: 0.18 * k }); },
+      alarm: () => { for (let i = 0; i < 3; i++) this.tone(e, { f: 880, t: i * 0.17, a: 0.01, d: 0.1, g: 0.09 * k }); },
+      buzz: () => { for (let i = 0; i < 2; i++) this.tone(e, { f: 150, type: 'square', t: i * 0.4, a: 0.02, s: 0.2, d: 0.05, g: 0.05 * k }); },
+      door: () => { this.hiss(e, { f: 500, f2: 260, q: 5, a: 0.1, d: 0.35, g: 0.14 }); this.tone(e, { f: 90, f2: 50, t: 0.42, d: 0.15, g: 0.35 * k }); },
+      shutters: () => { this.hiss(e, { f: 700, f2: 340, q: 7, a: 0.15, d: 0.3, g: 0.13 }); this.tone(e, { f: 130, f2: 80, t: 0.4, d: 0.1, g: 0.2 }); },
+      cloth: () => this.hiss(e, { f: 900, f2: 1900, q: 0.5, a: 0.08, d: 0.25, g: 0.13 }),
+      cup: () => { this.tone(e, { f: 1750, d: 0.18, g: 0.07 }); this.tone(e, { f: 2630, d: 0.12, g: 0.04 }); },
+      water: () => this.hiss(e, { f: 1600, f2: 900, q: 0.8, a: 0.1, s: 0.5, d: 0.5, g: 0.14 }),
+      keys: () => { for (let i = 0; i < 5; i++) this.tone(e, { f: rand(3000, 5200), t: i * 0.05, d: 0.09, g: 0.035 }); },
+      radio: () => { this.hiss(e, { f: 1400, q: 1, a: 0.05, s: 1, d: 0.3, g: 0.06 }); [392, 440, 493.88, 440, 392, 329.63].forEach((f, i) => this.tone(e, { f, type: 'triangle', t: 0.25 + i * 0.2, d: 0.2, g: 0.05 })); },
+      leap: () => { this.hiss(e, { f: 700, f2: 2400, q: 0.6, a: 0.1, d: 0.35, g: 0.1 }); },
+      title: () => { [146.83, 220, 293.66, 369.99, 440, 587.33, 739.99].forEach((f, i) => this.pluck(f, i * 0.24, 0.32, 'music', 0.6)); this.tone(this.bus.music, { f: 73.4, a: 1.2, s: 1.4, d: 3, g: 0.14 }); },
+    })[name]?.();
+  }
+
+  /** Murmure de voix : une hauteur par personnage, jamais un vrai mot. */
+  murmur(who) {
+    if (!this.ctx) return;
+    const f = { Neny: 235, Noro: 262, 'Noro (message)': 262, 'Mme Lalao': 220, Tahina: 175, Ranaivo: 118, Nell: 150, Tsiory: 132, Aina: 285, 'Voix enregistrée': 205 }[who] ?? 160;
+    const j = f * rand(0.9, 1.14);
+    const far = who.startsWith('Voix') || who.includes('message');
+    this.tone(this.bus.dialogue, { f: j, f2: j * rand(0.88, 1.08), type: 'triangle', a: 0.02, d: 0.09, g: far ? 0.07 : 0.11 });
+    this.hiss(this.bus.dialogue, { f: rand(500, 1500), q: 6, a: 0.015, d: 0.06, g: far ? 0.09 : 0.05 });
+  }
+}
