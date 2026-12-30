@@ -460,7 +460,7 @@ export const arrive = {
     P.bako.want = 'wave';
     let go;
     const talked = new Promise((x) => { go = x; });
-    spot('bako', V(4.4, 1.4, 34.5), 'Parler à la conductrice', async () => { gone('bako'); P.bako.want = 'stand'; await G.say('bakoMeet'); go(); }, { r: 2.6 });
+    spot('bako', V(4.4, 1.4, 34.5), 'Parler à la conductrice', async () => { gone('bako'); P.bako.want = 'stand'; await G.say('bakoMeet'); go(); }, { r: 3.3 });
     await G.ask(talked);
     await mount(lane(FIRST));
     ui.toast('Conduire le bajaj', `${ui.key('forward')} pour avancer, ${ui.key('left')} et ${ui.key('right')} pour tourner. ${ui.key('use')} pour klaxonner.`);

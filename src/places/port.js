@@ -185,7 +185,7 @@ function build(G, mode) {
     guard.solid = false;
     G.actors.Gardien = guard;
     const g = new THREE.CircleGeometry(8.4, 20, Math.PI / 2 - 0.46, 0.92).rotateX(-Math.PI / 2);
-    beam = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#ffe08a', transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }));
+    beam = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#ffe08a', transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide }));
     beam.visible = false;
     root.add(beam);
   }
@@ -466,7 +466,7 @@ async function patrol(G, P) {
   let calm = 0;
   await G.until((dt) => {
     if (P.off) { g.speed = 0; return true; }
-    P.beam.position.set(g.position.x, 0.04, g.position.z);
+    P.beam.position.set(g.position.x, 0.06, g.position.z);
     P.beam.rotation.y = g.root.rotation.y + Math.PI;
     if (G.busy) { g.speed = 0; return false; }
     const [x, z] = path[i];
@@ -585,7 +585,7 @@ export const tendays = {
     let v = 0;
     P.more = (dt) => { v = Math.min(3.2, v + dt * 0.34); P.ship.position.x += v * dt; P.ship.position.z -= v * dt * 0.42; nell.position.set(P.ship.position.x - x0 + 9.4, 1.35 + Math.sin(G.t * 0.6) * 0.07, P.ship.position.z + 2.8); };
     G.nell.scripted = true;
-    G.shot(V(-7, 2.6, -8), V(9, 1.6, -19), { to: V(-9, 7.5, -5), lookTo: V(34, 1.5, -34), time: 17, fov: 46 });
+    G.shot(V(-2.6, 2.3, -10.5), V(9.4, 1.9, -19.4), { to: V(-3, 6.8, -5), lookTo: V(34, 1.5, -34), time: 17, fov: 46 });
     audio.music('wonder', [6, 10]);
     await G.fade(0, 1.2);
     ui.caption('La sirène du Soavina');

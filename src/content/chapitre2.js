@@ -216,7 +216,7 @@ export const TALKS2 = {
       who: 'Solo', text: 'Le chef m’a dit « lundi ». Lundi, il a dit « lundi prochain ». En attendant, je vends le poisson de ma sœur. Je le vends mal.',
       choices: [
         { tone: 'Sincère', text: 'J’ai raconté la moitié de l’histoire. Je vais raconter l’autre au chef, devant tout le monde.', fx: { flags: { repaired2: true }, trust: { solo: 2 }, world: { autonomy: 1 }, after: ['crate', 'Solo a perdu sa place. J’ai raconté au chef la pluie, le toit et le bureau fermé. Il reprend lundi, mais il ne m’a pas encore pardonné.'] }, go: 'a3' },
-        { tone: 'Direct', text: 'L’étiquette était fausse quand même.', fx: { flags: { repaired2: false }, after: ['crate', 'Solo a perdu sa place. Il vend du poisson sur la plage et ne veut plus me parler.'] }, go: 'a4' },
+        { tone: 'Direct', text: 'L’étiquette était fausse quand même.', fx: { flags: { repaired2: false }, after: ['crate', 'Solo a perdu sa place. Il vend du poisson à l’entrée du port et ne veut plus me parler.'] }, go: 'a4' },
       ],
     },
     a3: { who: 'Solo', text: 'Dis-le aussi fort que la première fois. Après, on verra. Je ne te promets rien.' },
