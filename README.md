@@ -4,7 +4,7 @@ Une aventure narrative en 3D dans le navigateur, avec three.js. On y joue Nell, 
 
 > Écoute avant de choisir.
 
-L'histoire complète est décrite dans [la bible narrative](MADAGASCAR_LES_SEPT_ECHOS_BIBLE_NARRATIVE_V2.md). Ce dépôt contient le **chapitre 1**, jouable du début à la fin.
+L'histoire complète est décrite dans [la bible narrative](MADAGASCAR_LES_SEPT_ECHOS_BIBLE_NARRATIVE_V2.md). Ce dépôt contient les **chapitres 1 et 2**, jouables du début à la fin.
 
 ## Lancer le jeu
 
@@ -22,7 +22,9 @@ La page s'ouvre toute seule. `npm run build` prépare la version à publier dans
 | Touche | Action |
 | --- | --- |
 | Z Q S D ou flèches, souris | marcher, regarder |
-| E | parler, prendre, ouvrir |
+| E | parler, prendre, ouvrir, klaxonner en bajaj |
+| Espace | en bajaj : conduite facile |
+| Molette ou flèches gauche et droite | régler le filtre de l'enregistreur (chapitre 2) |
 | Maj, C | courir, s'accroupir |
 | R | enregistreur |
 | F | appareil photo |
@@ -41,6 +43,16 @@ Les touches se changent dans Options, Commandes. La partie est sauvegardée auto
 5. **Trois semaines plus tard** : la même forêt, changée par tes choix.
 6. **Le soir à Tana** : ce que l'île a retenu.
 
+## Le chapitre 2 : la chanson du quai
+
+1. **L'arrivée à Toamasina** : conduire le bajaj de Bako jusqu'au port, et recevoir un message coupé.
+2. **Le quai** : retrouver qui a touché la caisse V-2, et comprendre au lieu d'accuser.
+3. **L'averse** : le banian, la pluie sous les cocotiers, l'atelier de Vola, puis la route devenue miroir.
+4. **La nuit au port** : dénoncer, rester discret ou réunir, puis trouver la caisse à l'oreille.
+5. **Dix jours plus tard** : ce que le quai en a gardé, et le départ vers la SAVA.
+
+Les choix du chapitre 1 changent l'accueil au chapitre 2. Une partie terminée au chapitre 1 continue avec « Continuer ».
+
 VATO et les Sept Échos sont une fiction. Ils ne représentent aucune tradition réelle.
 
 ## Dans le code
@@ -53,4 +65,4 @@ VATO et les Sept Échos sont une fiction. Ils ne représentent aucune tradition 
 | `src/world` | personnages, animaux, plantes, ville, ciel |
 | `src/game.js`, `src/ui.js`, `src/audio.js` | moteur, interface, son synthétisé |
 
-Pour corriger une réplique, il suffit de modifier `src/content/dialogues.js`.
+Pour corriger une réplique, il suffit de modifier `src/content/dialogues.js` (chapitre 1) ou `src/content/chapitre2.js` (chapitre 2).
