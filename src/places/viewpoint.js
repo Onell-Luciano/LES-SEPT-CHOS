@@ -118,8 +118,7 @@ export const dusk = {
     await G.wait(5.5);
     state.scene = 'end';
     G.save();
-    const lines = state.decisions.map((d) => `<li>${d.text}${d.after ? `<small>${d.after}</small>` : ''}</li>`).join('');
-    ui.card(`<h2>Ce que l’île a retenu</h2><ul>${lines}</ul><p>Ton carnet reste ouvert. D’autres choix auraient laissé d’autres traces.</p>`, 'end');
+    ui.recap(state.decisions, 'Ton carnet reste ouvert.');
     await G.wait(1);
     const i = await G.ask(ui.choose([{ text: 'Partir pour Toamasina (chapitre 2)' }, { text: 'Relire mon carnet' }, { text: 'Revenir au menu' }]));
     if (i === 1) { ui.card(''); await G.ask(ui.notebook(state, 'choix')); }

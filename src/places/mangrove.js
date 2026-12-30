@@ -268,7 +268,7 @@ function build(G, mode) {
     if (after === 'block') {
       const b = laka('#3f86a0', '#f1e3c4'); b.position.set(3.8, ground(3.8, 34) + 0.02, 34.6); b.rotation.set(0, 0.6, 0); root.add(b);
       solids.push({ x: 3.8, z: 34.6, w: 1.2, d: 5.4, ry: 0.6, h: 0.8 });
-      const s = sign('À VENDRE', { w: 0.8, h: 0.26, bg: '#f4ecd8', fg: '#3a332c' }); s.position.set(3.4, ground(3.8, 34) + 0.85, 34.2); s.rotation.y = 0.6; root.add(s);
+      const s = sign('À VENDRE', { w: 0.8, h: 0.26, bg: '#f4ecd8', fg: '#3a332c' }); s.position.set(3.4, ground(3.8, 34) + 0.85, 34.2); s.rotation.y = 0.6; s.material.side = THREE.DoubleSide; root.add(s);
     }
     if (after === 'study') {
       const bun = [];
@@ -909,7 +909,8 @@ async function pullBox(G, P, crew) {
   let lift = 0;
   let up = 0;
   const tie = () => { const a = P.box.position.clone().add(V(0, 0.6, 0)); const b = men.at(-1).position.clone().add(V(0, 0.95, 0)); rope.position.lerpVectors(a, b, 0.5); rope.scale.y = a.distanceTo(b); rope.quaternion.setFromUnitVectors(V(0, 1, 0), b.sub(a).normalize()); };
-  G.shot(B.clone().add(V(-1.2, 1.7, 5.4)), B.clone().add(V(1.1, 0.6, 0.6)), { to: B.clone().add(V(-0.4, 1.8, 6)), time: 26, fov: 48 });
+  const over = (dx, dz, h) => V(B.x + dx, Math.max(B.y + h, P.home(B.x + dx, B.z + dz) + 1.1), B.z + dz); // jamais sous la vase
+  G.shot(over(-1.6, 5, 1.7), B.clone().add(V(1.1, 0.5, 0.6)), { to: over(-0.8, 5.5, 1.8), time: 26, fov: 48 });
   ui.toast('Tirer ensemble', `Appuie sur ${ui.key('use')} quand l’anneau se referme.`);
   const wet = P.home(BOX[0], BOX[1]) + 0.42; // au-dessus, la boîte est noyée
   P.seaTo = wet + 0.25;
@@ -963,7 +964,7 @@ export const spring = {
     look('bed', V(-3, -1, 0), 'Regarder les racines, d’en bas', 4.6);
 
     G.cine(true);
-    if (f.channel === 'open') { G.shot(V(-2.4, 2.6, 30.5), V(3, -0.4, 19), { to: V(-2.6, 2.9, 31.4), lookTo: V(5, 2, 32), time: 9, fov: 54 }); } else if (f.channel === 'block') G.shot(V(1, 2.2, 29.6), V(4, 1.5, 35), { to: V(-1.4, 2.8, 27), lookTo: V(3.4, 1.5, 35), time: 9, fov: 50 }); else G.shot(V(-1, -0.6, 10), V(6, 0.6, 5), { to: V(1, 1.4, 17), lookTo: V(1, -1, 0), time: 9, fov: 50 });
+    if (f.channel === 'open') { G.shot(V(-2.4, 2.6, 30.5), V(3, -0.4, 19), { to: V(-2.6, 2.9, 31.4), lookTo: V(5, 2, 32), time: 9, fov: 54 }); } else if (f.channel === 'block') G.shot(V(1, 2.2, 29.6), V(4, 1.5, 35), { to: V(-1.4, 2.8, 27), lookTo: V(3.4, 1.5, 35), time: 9, fov: 50 }); else G.shot(V(1.2, 0.6, 20), V(3.4, 0.2, 6), { to: V(1.4, 1.9, 24), lookTo: V(2, -0.2, 4), time: 9, fov: 50 });
     ui.fade(0, 2);
     await card(G, 'Vingt-neuf jours plus tard', 'La plus basse mer de l’année', 6.4);
     G.cine(false);
@@ -1059,8 +1060,7 @@ export const spring = {
     nell.scripted = false;
     state.scene = 'end4';
     G.save();
-    const lines = state.decisions.map((d) => `<li>${d.text}${d.after ? `<small>${d.after}</small>` : ''}</li>`).join('');
-    ui.card(`<h2>Ce que l’île a retenu</h2><ul>${lines}</ul><p>L’eau remonte. D’autres choix auraient laissé d’autres traces.</p>`, 'end');
+    ui.recap(state.decisions, 'L’eau remonte.');
     G.unlock();
     await G.wait(1);
     const i = await G.ask(ui.choose([{ text: 'Relire mon carnet' }, { text: 'Revenir au menu' }]));

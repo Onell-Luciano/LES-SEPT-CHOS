@@ -203,6 +203,13 @@ export class UI {
   fade(v, sec = 1, color = '#0d1412') { const f = this.$.fade; f.style.transition = `opacity ${sec}s ease`; f.style.background = color; f.style.opacity = v; }
   skip(text) { this.html('skip', '', text ? `<kbd>${text[0]}</kbd> ${esc(text[1])}` : ''); this.on('skip', Boolean(text)); }
 
+  /** Le bilan d'un chapitre : les quatre derniers choix, les plus anciens restent dans le carnet. */
+  recap(decisions, words) {
+    const old = decisions.length - 4;
+    const lines = decisions.slice(-4).map((d) => `<li>${d.text}${d.after ? `<small>${d.after}</small>` : ''}</li>`).join('');
+    const more = old > 0 ? `<em>${old === 1 ? 'Un choix plus ancien est dans ton carnet.' : `${old} choix plus anciens sont dans ton carnet.`}</em>` : '';
+    this.card(`<h2>Ce que l’île a retenu</h2><ul>${lines}</ul>${more}<p>${words} D’autres choix auraient laissé d’autres traces.</p>`, 'end');
+  }
   card(html, cls = '') {
     this.$.card.className = `${html ? 'on' : ''} ${cls}`;
     if (html) this.$.card.innerHTML = html;

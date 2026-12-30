@@ -6,7 +6,7 @@ import { dot } from './city.js';
 // ------------------------------------------------------------ le plan : chenaux [x, z, demi-largeur, fond]
 export const MAIN = [[0, 31, 2.4, -0.2], [1, 24, 3.2, -1.5], [3, 12, 3.8, -2.5], [-9, -10, 4, -2.9], [6, -34, 4.4, -2.9], [-14, -58, 4, -2.95], [-4, -84, 4.6, -2.9], [10, -106, 6, -2.8], [8, -128, 8, -2.7]];
 export const OLD = [[6, -34, 3, -2.6], [24, -41, 2.7, -2], [40, -30, 2.7, -2], [58, -38, 2.8, -2], [72, -24, 2.9, -2], [78, -10, 5, -2.2]];
-export const DEAD = [[[24, -41, 2.6, -2], [35, -57, 2.4, -1.7], [36, -66, 2.8, -1.5]], [[40, -30, 2.6, -2], [45, -12, 2.4, -1.7], [42, -4, 2.8, -1.5]], [[58, -38, 2.6, -2], [75, -48, 2.4, -1.7], [84, -51, 2.8, -1.5]]];
+export const DEAD = [[[24, -41, 2.6, -2], [35, -57, 3, -2], [36, -66, 3.8, -2.1]], [[40, -30, 2.6, -2], [45, -12, 3, -2], [42, -4, 3.8, -2.1]], [[58, -38, 2.6, -2], [75, -48, 3, -2], [84, -51, 3.8, -2.1]]];
 export const LOW = -2.35; // basse mer ordinaire
 export const HIGH = 0.72; // pleine mer
 const [X0, X1, Z0, Z1, NX, NZ] = [-78, 104, -192, 66, 146, 206];
@@ -396,7 +396,7 @@ export class Canoe {
       const push = Math.min(2.6, (min - d) * 5 + 0.5) * dt;
       this.x += gx * push;
       this.z += gz * push;
-      if (q > 0) this.yaw += wrap(Math.atan2(gx, gz) - this.yaw) * Math.min(1, dt * 0.9);
+      if (q > 0 && this.v > 0.5) this.yaw += wrap(Math.atan2(gx, gz) - this.yaw) * Math.min(1, dt * 0.9);
     }
     if (hit) { this.v *= Math.exp(-dt * 0.9); this.touch = Math.min(1, (this.touch ?? 0) + dt * 2); } else this.touch = Math.max(0, (this.touch ?? 0) - dt);
   }

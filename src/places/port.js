@@ -598,8 +598,7 @@ export const tendays = {
     G.nell.scripted = false;
     state.scene = 'end2';
     G.save();
-    const lines = state.decisions.map((d) => `<li>${d.text}${d.after ? `<small>${d.after}</small>` : ''}</li>`).join('');
-    ui.card(`<h2>Ce que l’île a retenu</h2><ul>${lines}</ul><p>Le quai aussi a de la mémoire. D’autres choix auraient laissé d’autres traces.</p>`, 'end');
+    ui.recap(state.decisions, 'Le quai aussi a de la mémoire.');
     G.unlock();
     await G.wait(1);
     const i = await G.ask(ui.choose([{ text: 'Partir pour la SAVA (chapitre 3)' }, { text: 'Relire mon carnet' }, { text: 'Revenir au menu' }]));
