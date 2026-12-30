@@ -283,7 +283,7 @@ function build(G, mode) {
     scent = {
       clou: ribbon(root, [[CLOVE[0], 0.2, CLOVE[1]], [13.5, 1.4, 6.6], [9, 1.9, 4.6], [5, 1.3, 1.4], [2.5, 1.6, -2], [1.6, 1.3, -6.6]], '#ff7a45', 340),
       cafe: ribbon(root, [[COFFEE[0], 0.5, COFFEE[1]], [-11.5, 1.6, 9.4], [-5, 2, 8], [2, 1.4, 6.6], [8, 1.9, 5.2], [14.6, 1.3, 5.4]], '#d99a55', 380),
-      vide: haze(root, { x: CHEST[0], z: CHEST[1], r: 3 }, [-19, 17, -9, 17], '#ffd27a', r, 1100),
+      vide: haze(root, { x: CHEST[0], z: CHEST[1], r: 3 }, [-19, 17, -9, 17], '#ffd27a', r, 1900),
     };
     for (const q of Object.values(scent)) q.mesh.visible = false;
   }
@@ -462,7 +462,7 @@ async function smell(G, s) {
   ui.fade(0.9, 0.9, s.color);
   nell.want = 'stand';
   await G.wait(0.9);
-  for (const [i, w] of s.words.entries()) { ui.echoWord(i, w); await G.wait(0.8); }
+  for (const [i, w] of s.words.entries()) { ui.echoWord([0, 1, 4, 3][i], w); await G.wait(0.8); }
   for (;;) {
     const i = await G.ask(ui.choose(s.list.map((text) => ({ text })), { quote: s.ask }));
     if (i === s.ok) break;
@@ -621,7 +621,7 @@ export const lamps = {
       if (n >= talk.length) { done(); return; }
       G.goal(`Écouter chacun avant de conseiller (${n} sur ${talk.length})`, 'Perline est à la grande table, Hery devant le séchoir, Rivo près de la cuve, Aina et Mme Vasseur au milieu de la cour.', () => talk.filter(([, k2]) => !f[k2]).map(([,, h]) => above(h, 2.1)).sort((a, b) => a.distanceTo(nell.position) - b.distanceTo(nell.position))[0]);
     };
-    for (const [id, , h, label] of talk) { const yaw = h.yaw; spot(id, above(h), label, async () => { gone(id); await G.say(id, { stay: true }); h.yaw = yaw; n++; refresh(); }, { r: 3 }); }
+    for (const [id, , h, label] of talk) { const yaw = h.yaw; spot(id, above(h), label, async () => { gone(id); await G.say(id, { stay: true }); h.yaw = yaw; n++; refresh(); }, { r: 3.7 }); }
     refresh();
     await G.ask(all);
     await G.until(() => !G.busy);
