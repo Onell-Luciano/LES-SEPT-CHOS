@@ -210,7 +210,7 @@ export function crabSVG({ cm, eggs, soft }, belly, pressed) {
   let rule = '';
   for (let i = 0; i <= 17; i++) rule += `<path d="M${x0 + i * S} 236v${i % 5 ? 12 : 20}" stroke="#5a3a20" stroke-width="2.5"/>${i % 5 ? '' : `<text x="${x0 + i * S}" y="276">${i}</text>`}`;
   const nx = x0 + NOTCH * S;
-  return `<svg viewBox="0 0 690 286"><g>${legs}${claws}${shell}${top}</g><path d="M${x0} 60V236M${x0 + w} 60V236" stroke="#7a2e22" stroke-width="2" stroke-dasharray="5 6" opacity=".75"/><rect x="58" y="236" width="600" height="46" rx="5" fill="#d9b377"/><g class="rule">${rule}</g><path d="M${nx - 13} 232h26l-13 22z" fill="#c8472f"/><text x="${nx}" y="277" class="notch">${NOTCH} cm</text></svg>`;
+  return `<svg viewBox="0 -46 690 332"><g>${legs}${claws}${shell}${top}</g><path d="M${x0} 60V236M${x0 + w} 60V236" stroke="#7a2e22" stroke-width="2" stroke-dasharray="5 6" opacity=".75"/><rect x="58" y="236" width="600" height="46" rx="5" fill="#d9b377"/><g class="rule">${rule}</g><path d="M${nx - 13} 232h26l-13 22z" fill="#c8472f"/><text x="${nx}" y="277" class="notch">${NOTCH} cm</text></svg>`;
 }
 
 /** Mesurer, retourner, appuyer, puis décider. Renvoie le nombre d'erreurs (0 ou 1). */

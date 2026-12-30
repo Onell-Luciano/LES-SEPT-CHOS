@@ -48,11 +48,11 @@ function curtain(root, line, h, r) {
   const P = [];
   const C = [];
   const lo = new THREE.Color('#1d3526');
-  const hi = new THREE.Color('#5c8246');
+  const hi = new THREE.Color('#52735a');
   const c = new THREE.Color();
   const put = (x, y, z, k) => { P.push(x, y, z); c.lerpColors(lo, hi, k).toArray(C, C.length); };
   let s = r() * 50;
-  const top = () => h * (1 + 0.1 * Math.sin(s * 0.45) + 0.09 * Math.sin(s * 1.3 + 1) + 0.05 * Math.sin(s * 3.1));
+  const top = () => h * (1 + 0.08 * Math.sin(s * 0.21) + 0.05 * Math.sin(s * 0.63 + 1) + 0.025 * Math.sin(s * 1.9));
   for (let i = 0; i < line.length - 1; i++) {
     const [a, b] = [line[i], line[i + 1]];
     const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.8);
@@ -109,11 +109,11 @@ function build(G, mode) {
     for (const t of list) if (!t.far && air.length < 190 && r() < 0.6) { const a = r() * 6; const [x, z] = [t.p[0] + Math.cos(a) * 1.7, t.p[2] + Math.sin(a) * 1.7]; if (ground(x, z) > -0.9) air.push({ p: [x, ground(x, z), z], ry: a, s: r.range(0.8, 1.3) }); }
     pencils(root, air, r);
   }
-  curtain(root, [[-70, 66], [-72, -60], [-76, -192]], 7.5, r);
-  curtain(root, [[100, 66], [102, -60], [103, -192]], 7.5, r);
+  curtain(root, [[-70, 66], [-72, -60], [-76, flats ? -128 : -192]], flats ? 4.4 : 7.5, r);
+  curtain(root, [[100, 66], [102, -60], [103, flats ? -128 : -192]], flats ? 4.4 : 7.5, r);
   curtain(root, [[-72, 62], [100, 62]], 11, r);
-  if (flats) curtain(root, [[-72, -110], [-30, -106.5]], 6, r);
-  if (flats) curtain(root, [[33, -107], [101, -111]], 6, r);
+  if (flats) curtain(root, [[-76, -112], [-30, -106.5]], 4.6, r);
+  if (flats) curtain(root, [[33, -107], [103, -112]], 4.6, r);
 
   // --- le village
   const village = !flats;
@@ -144,7 +144,7 @@ function build(G, mode) {
   const P = {};
   P.fara = human({ skin: '#6b422c', hair: 'chignon', hairColor: '#6f6963', top: '#c8472f', bottom: '#2c4653', dress: true, shoes: '#5a3826', height: 0.97, lamba: '#e8b84a' }, 3.6, 32.2, 3.3);
   P.zaina = human({ skin: '#5f3a28', hair: 'long', hairColor: '#8f8a84', top: '#e9c46a', bottom: '#7a3b52', dress: true, hat: '#e0c88e', shoes: '#5f3a28', height: 0.94 }, -21, -140.6, 1);
-  P.tovo = human({ skin: '#70442d', hair: 'court', top: '#3f86a0', bottom: '#6a5a45', shorts: true, shoes: '#70442d', build: 1.06 }, 14, -136.6, 0.4);
+  P.tovo = human({ skin: '#70442d', hair: 'court', top: '#8f3d4c', bottom: '#6a5a45', shorts: true, shoes: '#70442d', build: 1.08, beard: '#1d1512' }, 14, -136.6, 0.4);
   P.lanto = human({ skin: '#8a5a3e', hair: 'court', top: '#f4f1e6', over: '#ef8a2e', bottom: '#46566a', shoes: '#e8c23c', hat: '#f3f0e8', band: '#ef8a2e', height: 1.02 }, 38, -133.4, -1.2);
   P.nirina = human({ skin: '#754a31', hair: 'tresses', top: '#7fc4aa', bottom: '#e8893c', dress: true, shoes: '#754a31', height: 0.72 }, 5, -152.2, 0);
   const away = (h) => { h.root.visible = false; h.position.set(60, 0, 80); };
@@ -155,7 +155,7 @@ function build(G, mode) {
   const boat = laka();
   root.add(boat);
   const canoe = new Canoe(G, { mesh: boat, shore, sea, mate: P.fara });
-  canoe.place(...{ ebb: [0.1, 27.4, Math.PI], mud: [8.6, -118.4, Math.PI - 0.2], flood: [0.1, 27.4, Math.PI], palaver: [0.1, 27.4, Math.PI - 0.3], spring: [0.4, 28.2, Math.PI] }[mode]);
+  canoe.place(...{ ebb: [-1.5, 28.4, Math.PI + 0.12], mud: [8.6, -118.4, Math.PI - 0.2], flood: [0.1, 27.4, Math.PI], palaver: [0.1, 27.4, Math.PI - 0.3], spring: [0.4, 28.2, Math.PI] }[mode]);
 
   // --- piquets du projet
   if (mode === 'ebb' || flats) {
@@ -286,7 +286,7 @@ function build(G, mode) {
   const free = {
     mud: (x, z) => Math.abs(x) < 47 && z < -116.5 && z > -168 && deep(x, z) < 0.75 && !(z > -120 && Math.abs(x - 8.5) < 1.4),
     spring: (x, z) => (z > 17 ? x > -27 && x < 24 && z < 52 : along(MAIN, x, z).d < (after === 'open' ? 6 : 3.4) && z > -66) && deep(x, z) < 0.8,
-  }[mode] ?? ((x, z) => x > -27 && x < 24 && z < 52 && z > 24 && deep(x, z) < 0.3);
+  }[mode] ?? ((x, z) => x > -27 && x < 24 && z < 52 && z > 24 && deep(x, z) < (z > 29.6 && Math.abs(x) < 3 ? 1.02 : 0.3)) // on peut se mouiller les genoux à l'embarcadère;
   const last = V(0, 0, 0);
   let ok = false;
   const keep = (p) => {
@@ -297,7 +297,7 @@ function build(G, mode) {
   };
 
   Object.assign(P, {
-    root, solids, humans, spots: [], ground: (x, z) => ground(x, z) - (place.sunk ?? 0) * (Math.hypot(x - G.nell.position.x, z - G.nell.position.z) < 0.3 ? 0.34 : 0), keep,
+    root, solids, humans, spots: [], ground: (x, z) => ground(x, z) - (G.place?.sunk ?? 0) * (Math.hypot(x - G.nell.position.x, z - G.nell.position.z) < 0.3 ? 0.34 : 0), keep,
     outside: (x, z) => !free(x, z), run: true, view: 'La mangrove',
     shadowSpan: 17, sea, shore, water, canoe, boat, birds, leaves, crabs, dera, box, eagle, fid, skip, spk, seaTo: sea.value, seaRate: 0.02, flow: 0, flowTo: 0, glow: 0, glowTo: 0, ring: 99, home: ground, after, reach: 15, fryAt: [-5.2, -11.5], land,
     spawn: { ebb: { x: 1.4, z: 39.5, yaw: Math.PI }, mud: { x: 5.6, z: -124, yaw: Math.PI + 0.3 }, flood: { x: -0.4, z: 38, yaw: Math.PI }, palaver: { x: 1.6, z: 37.4, yaw: -1.6 }, spring: { x: 0.6, z: 40, yaw: Math.PI } }[mode],
@@ -308,6 +308,7 @@ function build(G, mode) {
       ...(birds && after !== 'open' ? [{ id: 'egret', text: 'Le dortoir des aigrettes', range: 60, pos: () => (birds.fly ? null : V(ROOST[0], 5, ROOST[1])), fx: { species: 'aigrette' } }] : []),
     ],
     update(dt, t) {
+      const { place } = G; // la copie que le moteur donne aux scènes
       const who = G.shot_ && !canoe.on ? G.look : canoe.on ? canoe : G.nell.position;
       const d = place.seaTo - sea.value;
       sea.value += Math.sign(d) * Math.min(Math.abs(d), place.seaRate * dt);
@@ -347,8 +348,7 @@ function build(G, mode) {
       }
     },
   });
-  const place = P;
-  return place;
+  return P;
 }
 
 
@@ -379,19 +379,20 @@ async function readLeaf(G, P) {
   m.renderOrder = 4;
   P.root.add(m);
   let z = 25.2;
+  P.canoe.place(-1.5, 28.4, Math.PI + 0.12);
   let t = 0;
   let done = null;
   const at = tap(G);
   const speed = () => Math.cos(Math.min(1, t / 21) * Math.PI) * 0.34; // elle monte, hésite, repart
   G.nell.face(V(0.4, 0, 26)); P.fara.face(V(0.4, 0, 26));
-  G.shot(V(2.5, 1.75, 30.6), V(0.5, 0.62, 26.6), { to: V(2.2, 1.6, 30), lookTo: V(0.5, 0.62, 27), time: 20, fov: 44 });
+  G.shot(V(1.9, 1.85, 31.4), V(0.9, 0.62, 26.4), { to: V(1.7, 1.75, 31), lookTo: V(0.9, 0.62, 26.9), time: 20, fov: 44 });
   ui.caption('L’eau pousse vers le village');
   await G.until((dt) => {
     t += dt;
     const v = speed();
     z += v * dt;
     P.flow = P.flowTo = -v * 1.6;
-    m.position.set(0.5 + Math.sin(t * 0.6) * 0.1, P.sea.value + 0.03, z);
+    m.position.set(1 + Math.sin(t * 0.6) * 0.1, P.sea.value + 0.03, z);
     m.rotation.y = t * 0.25;
     const k = 1 - Math.abs(v) / 0.34;
     const zone = k > 0.8;
@@ -441,8 +442,8 @@ export const ebb = {
     await readLeaf(G, P);
     await G.say('tideRead', { stay: true });
     G.save();
-    G.goal('Monter dans la pirogue', 'Elle est posée au bord de l’eau, juste devant.', V(0.1, 1.7, 28.6));
-    await once('boat', V(0.2, 1, 29), 'Prendre la pagaie', 3.4);
+    G.goal('Monter dans la pirogue', 'Elle est posée au bord de l’eau, juste devant.', V(-1.4, 1.7, 29.4));
+    await once('boat', V(-1.3, 1, 30), 'Prendre la pagaie', 3.4);
     G.goal('');
     P.spots = [];
     G.cine(true);
@@ -607,7 +608,7 @@ export const mud = {
     G.until((dt) => {
       if (G.busy) return false;
       if ((P.sunk ?? 0) > 0.6 && nell.speed > 0.2) deep += dt;
-      if (deep > 1.6 && !f.sandal) { f.sandal = true; audio.fx('mud'); G.think('sandal'); } else if (deep > 5 && !told) { told = true; G.think('sink'); return true; }
+      if (deep > 0.7 && !f.sandal) { f.sandal = true; audio.fx('mud'); G.think('sandal'); } else if (deep > 5 && !told) { told = true; G.think('sink'); return true; }
       return false;
     }).catch(() => {});
 
@@ -672,6 +673,7 @@ export const mud = {
     P.fara.solid = false;
     await once('back', V(8.4, -1, -119.4), 'Remonter dans la pirogue', 4.6);
     G.goal('');
+    if (!f.sandal) { f.sandal = true; audio.fx('mud'); await G.think('sandal'); }
     G.cine(true);
     await G.fade(1, 0.7);
     canoe.place(8.6, -116.5, 0.1);
