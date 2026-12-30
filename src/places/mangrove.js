@@ -298,6 +298,7 @@ function build(G, mode) {
   const keep = (p) => {
     if (free(p.x, p.z)) { last.copy(p); ok = true; return; }
     if (!ok) return;
+    if (!free(last.x, last.z) && deep(p.x, p.z) < deep(last.x, last.z)) { last.copy(p); return; } // l'eau est montée autour : on peut toujours remonter
     if (free(p.x, last.z)) p.z = last.z; else if (free(last.x, p.z)) p.x = last.x; else p.copy(last);
     last.copy(p);
   };
@@ -684,7 +685,13 @@ export const mud = {
     G.goal('Revenir à la pirogue', 'Elle est restée au bord du chenal, à l’entrée des arbres. Suis les rides claires.', V(8.6, 0.2, -119));
     G.walk(P.fara, [[4, -127], [6.4, -121.6]], { speed: 2.4 }).then(() => { P.fara.face(P.nell_ ?? nell.position); }).catch(() => {});
     P.fara.solid = false;
-    await once('back', V(8.4, -1, -119.4), 'Remonter dans la pirogue', 4.6);
+    let safe = false;
+    await Promise.race([
+      once('back', V(8.4, -1, -119.4), 'Remonter dans la pirogue', 5.4),
+      // rattrapé par l'eau : Fara n'attend pas qu'on nage
+      G.until(() => safe || P.sea.value - P.ground(nell.position.x, nell.position.z) > 0.72).then(() => { if (safe) return; gone('back'); audio.fx('water'); ui.caption('Fara te tire par la main jusqu’à la pirogue'); }),
+    ]);
+    safe = true;
     G.goal('');
     if (!f.sandal) { f.sandal = true; audio.fx('mud'); await G.think('sandal'); }
     G.cine(true);

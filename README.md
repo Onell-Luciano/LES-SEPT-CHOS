@@ -4,7 +4,7 @@ Une aventure narrative en 3D dans le navigateur, avec three.js. On y joue Nell, 
 
 > Écoute avant de choisir.
 
-L'histoire complète est décrite dans [la bible narrative](MADAGASCAR_LES_SEPT_ECHOS_BIBLE_NARRATIVE_V2.md). Ce dépôt contient les **chapitres 1, 2, 3 et 4**, jouables du début à la fin.
+L'histoire complète est décrite dans [la bible narrative](MADAGASCAR_LES_SEPT_ECHOS_BIBLE_NARRATIVE_V2.md). Ce dépôt contient les **chapitres 1 à 5**, jouables du début à la fin.
 
 ## Lancer le jeu
 
@@ -22,9 +22,9 @@ La page s'ouvre toute seule. `npm run build` prépare la version à publier dans
 | Touche | Action |
 | --- | --- |
 | Z Q S D ou flèches, souris | marcher, regarder |
-| E | parler, prendre, ouvrir, klaxonner en bajaj ; à maintenir puis relâcher pour les gestes de la vanille ; à presser en rythme pour tirer la corde |
-| Espace | en bajaj : conduite facile |
-| Molette ou flèches gauche et droite | régler le filtre de l'enregistreur (chapitre 2) |
+| E | parler, prendre, ouvrir, klaxonner en bajaj ; à maintenir puis relâcher pour les gestes de la vanille ; à presser en rythme pour tirer la corde ; pour appeler les zébus |
+| Espace | en bajaj ou en charrette : conduite facile |
+| Molette ou flèches gauche et droite | régler le filtre de l'enregistreur (chapitre 2) ; tourner la tête derrière une vieille photo (chapitre 5) |
 | Maj, C | courir, s'accroupir |
 | R | enregistreur |
 | F | appareil photo |
@@ -77,6 +77,34 @@ Le nombre de personnes qui viennent tirer la corde dépend du palabre. Une parti
 
 Ce qui est vrai : on relâche les crabes de moins de onze centimètres, les femelles qui portent des œufs et les crabes à carapace molle ([Mongabay](https://news.mongabay.com/2020/07/an-export-boom-threatens-to-put-madagascars-mud-crabs-in-hot-water/)). Sur la côte ouest, la mer monte et descend deux fois par jour, jusqu'à environ quatre mètres ([ODINAFRICA](https://fust.iode.org/sites/fust.iode.org/files/public/images/odinafrica/Chapter_7_10_Madagascar.pdf)). Le crépitement des crevettes claqueuses suit la marée ([Frontiers in Marine Science](https://www.frontiersin.org/articles/10.3389/fmars.2023.1029003/full)). Le silence complet à l'étale est inventé pour le jeu.
 
+## Le chapitre 5 : les géants n'ont pas besoin de parler
+
+1. **La piste rouge** : mener la charrette de Ravo et ses deux zébus, puis suivre une clochette dans la poussière.
+2. **Trois géants** : superposer trois vieilles photos au paysage. La forêt disparue revient un instant, et trois fils rouges désignent un même point.
+3. **Là où il n'y a rien** : lire le vent, ouvrir le bon côté d'un baobab creux, et l'enregistrer. Une fleur s'ouvre à la tombée de la nuit.
+4. **La veillée** : demander à chacun ce qu'il accepte de montrer, trier six images, puis décider comment les publier.
+5. **Les premières pluies** : ce que cette publication a changé cinq mois plus tard, et de jeunes arbres à planter là où la forêt se tenait.
+
+Le Menabe n'a pas de station, seulement un relais secondaire. Une partie terminée au chapitre 4 continue avec « Continuer ».
+
+Ce qui est vrai : le baobab *Adansonia grandidieri* s'appelle renala, « la mère de la forêt ». Il fleurit de mai à août, ses fleurs s'ouvrent vers le crépuscule et des sphinx les pollinisent. L'écorce prélevée pour faire des cordes laisse une cicatrice sans tuer l'arbre, et les jeunes arbres manquent ([Wikipedia](https://en.wikipedia.org/wiki/Adansonia_grandidieri)). L'allée des baobabs est le reste d'une forêt dense, défrichée pour l'agriculture ([Wikipedia](https://en.wikipedia.org/wiki/Avenue_of_the_Baobabs)). Les cicatrices à sept traits, l'arbre creux qui chante et la plantation du jeu sont inventés. L'âge des arbres donné par les personnages est une façon de parler.
+
+## Les sept stations
+
+Il y a exactement sept stations VATO. Une région n'en a pas forcément une : les autres installations sont des relais secondaires, qui transmettent sans rien garder. L'onglet Carte du carnet montre celles que l'on a trouvées.
+
+| Station | Lieu | Ce qu'elle attend | Chapitre |
+| --- | --- | --- | --- |
+| 1 | Forêt de l'Est | trois sons, du sol à la canopée | 1 |
+| 2 | Quai de Toamasina | un filtre à régler derrière les moteurs | 2 |
+| 3 | SAVA | une odeur à suivre jusqu'à son absence | 3 |
+| 4 | Mangrove de l'Ouest | l'étale, quand l'eau ne va nulle part | 4 |
+| 5 | Tsingy | une faille étroite et l'écho de la pierre | à venir |
+| 6 | Le Sud | se taire | à venir |
+| 7 | Hautes Terres | une voix mal copiée | à venir |
+
+Relais secondaires : l'armoire de Ranaivo à Tana (chapitre 1), l'oreille du géant creux dans le Menabe (chapitre 5), le micro sous l'eau à Nosy Be (à venir).
+
 VATO et les Sept Échos sont une fiction. Ils ne représentent aucune tradition réelle.
 
 ## Dans le code
@@ -89,4 +117,4 @@ VATO et les Sept Échos sont une fiction. Ils ne représentent aucune tradition 
 | `src/world` | personnages, animaux, plantes, ville, ciel |
 | `src/game.js`, `src/ui.js`, `src/audio.js` | moteur, interface, son synthétisé |
 
-Pour corriger une réplique, il suffit de modifier `src/content/dialogues.js` (chapitre 1), `src/content/chapitre2.js` (chapitre 2), `src/content/chapitre3.js` (chapitre 3) ou `src/content/chapitre4.js` (chapitre 4).
+Pour corriger une réplique, il suffit de modifier `src/content/dialogues.js` (chapitre 1), `src/content/chapitre2.js` (chapitre 2), `src/content/chapitre3.js` (chapitre 3), `src/content/chapitre4.js` (chapitre 4) ou `src/content/chapitre5.js` (chapitre 5). La liste des stations et des relais est dans `src/content/stations.js`.
