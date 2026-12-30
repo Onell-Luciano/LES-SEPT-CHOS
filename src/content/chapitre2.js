@@ -183,6 +183,11 @@ export const TALKS2 = {
     },
     end: { who: 'Solo', text: 'Elle est quelque part entre la travée deux et la travée cinq. On t’éclaire. Toi, tu as l’oreille.' },
   },
+  guard: {
+    start: { go: (s) => (did(s, 'guarded') ? 'again' : 'first') },
+    first: { who: 'Gardien', text: 'Eh ! Le port est fermé. …Ah. C’est toi, l’ami de Bako ? Je ne t’ai pas vu. Recommence, mais mieux.' },
+    again: { who: 'Gardien', text: 'Je ne t’ai toujours pas vu. Mon chien non plus. Ça commence à faire beaucoup.' },
+  },
   freq: {
     start: { go: (s) => (cold(s) ? 'cold' : 'warm') },
     warm: { who: 'Noro', text: 'Je te capte mal, mais je te capte. L’ancien canal du port est dans le bas du filtre, vers deux cent vingt. Je t’ai mis un repère.' },

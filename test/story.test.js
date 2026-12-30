@@ -30,7 +30,7 @@ const variants = [
   {}, { nenyTalked: true, ate: true }, { bedMade: true, heardNoro: true, jacket: true, water: true }, { tone: 'sceptique' },
   { scared: true }, { station: 'public' }, { station: 'public', photo: 'public', repaired: true }, { station: 'zone', photo: 'guide', debt: 'gift' },
   { station: 'zone', photo: 'public' }, { cut: 'guess' }, { cut: 'guess', accused: true }, { accused: true, tRandria: true, cut: 'guess' },
-  { tRandria: true, tSolo: true, coco: true, crate: 'accuse', credit: 'name' }, { crate: 'quiet', credit: 'quay' }, { crate: 'meet' }, { station: 'local', photo: 'nolocation', debt: 'lalao' },
+  { tRandria: true, tSolo: true, coco: true, crate: 'accuse', credit: 'name' }, { crate: 'quiet', credit: 'quay' }, { crate: 'meet' }, { guarded: true }, { station: 'local', photo: 'nolocation', debt: 'lalao' },
 ].map((flags) => ({ ...fresh(), flags }));
 
 test('tous les dialogues se terminent et toutes les répliques sont atteignables', () => {
