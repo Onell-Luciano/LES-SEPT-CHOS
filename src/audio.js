@@ -286,6 +286,15 @@ export class Sound {
       if (flat) { this.every('pop', [0.3, 1.1], () => this.tone(this.at(null, 'nature', { wet: 0.2 }), { f: rand(500, 1500), f2: rand(900, 2600), a: 0.002, d: 0.03, g: rand(0.008, 0.024) })); this.every('eagle', [16, 34], () => { const p = this.at(null, 'nature', { wet: 1.3 }); for (let i = 0; i < 5; i++) this.tone(p, { f: 1500 - i * 90, f2: 1150 - i * 60, t: i * 0.21, a: 0.02, d: 0.13, g: 0.018 }); }, 8); }
       if (name === 'tree') this.every('voices', [3, 8], () => { let t = 0; for (let i = 0; i < rand(3, 8); i++) { const f = rand(140, 290); this.tone(amb(), { f, f2: f * rand(0.8, 1.2), type: 'triangle', t, a: 0.03, d: 0.13, g: 0.013 }); t += rand(0.12, 0.25); } });
     }
+    if (['menabe', 'ember', 'veillee', 'rains'].includes(name)) { // l'ouest sec : du vent, des insectes, une tourterelle
+      const eve = name === 'ember' || name === 'veillee';
+      this.bed({ f: 480, q: 0.3, g: name === 'rains' ? 0.03 : 0.05, lfo: 0.7, rate: 0.08, bus: nat() });
+      this.bed({ f: name === 'veillee' ? 4100 : 6300, q: 13, g: eve ? 0.014 : 0.009, lfo: 0.8, rate: eve ? 2.4 : 5.1, bus: nat() });
+      if (name !== 'veillee') this.every('dove', [6, 15], () => { const p = this.at(null, 'nature', { wet: 0.9 }); for (let i = 0; i < 4; i++) this.tone(p, { f: 470, f2: 420, t: i * 0.3, a: 0.04, s: 0.06, d: 0.13, g: 0.022 }); });
+      if (!eve) { this.every('bird', name === 'rains' ? [1.2, 4] : [4, 10], () => chirp(rand(0.01, 0.03))); this.every('far', [10, 26], () => this.bell(null, 0.05)); }
+      if (name === 'rains') this.every('frog', [1.5, 4], () => { const p = this.at(null, 'nature'); const f = rand(520, 1000); for (let i = 0; i < 6; i++) this.tone(p, { f, t: i * 0.12, a: 0.004, d: 0.05, g: 0.018 }); });
+      if (name === 'veillee') { this.every('spark', [0.15, 0.7], () => this.hiss(this.bus.effects, { f: rand(1600, 4200), q: 1.4, a: 0.001, d: rand(0.01, 0.04), g: rand(0.02, 0.09) })); this.bed({ f: 260, q: 0.5, g: 0.05, lfo: 0.4, rate: 0.6, bus: this.bus.effects }); this.every('owl', [14, 30], () => { const p = this.at(null, 'nature', { wet: 1.2 }); for (let i = 0; i < 2; i++) this.tone(p, { f: 350, f2: 310, t: i * 0.6, a: 0.07, s: 0.12, d: 0.22, g: 0.02 }); }); }
+    }
     if (name === 'road') {
       this.bed({ f: 95, type: 'lowpass', g: 0.6, lfo: 0.2, rate: 0.4 });
       this.bed({ f: 520, q: 0.4, g: 0.07, lfo: 0.4, rate: 0.13 });
@@ -301,6 +310,35 @@ export class Sound {
       this.every('call', [11, 26], () => { const p = this.at(null, 'nature', { wet: 1 }); this.tone(p, { f: 1500, f2: 900, a: 0.05, s: 0.12, d: 0.35, g: 0.03 }); this.tone(p, { f: 1500, f2: 900, t: 0.6, a: 0.05, s: 0.12, d: 0.35, g: 0.022 }); });
     }
   }
+
+  /** Une clochette de zébu : deux partiels un peu faux, et ça suffit à rentrer chez soi. */
+  bell(pos, g = 0.3) {
+    if (!this.ctx) return;
+    const p = this.at(pos, 'nature', { ref: 7, roll: 0.8, wet: 0.35 });
+    for (let i = 0; i < 2; i++) for (const [m, k] of [[1, 1], [2.41, 0.5], [3.86, 0.22]]) this.tone(p, { f: 610 * m * (i ? 0.97 : 1), t: i * 0.19 + rand(0, 0.03), a: 0.002, d: 0.55 / m, g: g * k * (i ? 0.6 : 1) });
+  }
+
+  /** Le vent dans le géant creux : une seule note grave qui se cherche. `v` de 0 à 1, 0 l'éteint. */
+  trunk(v) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    if (!this.hollow) {
+      if (!v) return;
+      const g = this.ctx.createGain();
+      g.gain.value = 0;
+      g.connect(this.bus.nature); g.connect(this.wet);
+      const all = [[98, 'sine', 0.5], [147.3, 'sine', 0.24], [196.8, 'triangle', 0.1], [293, 'sine', 0.05]].map(([f, type, k]) => { const o = this.ctx.createOscillator(); const q = this.ctx.createGain(); o.type = type; o.frequency.value = f; o.f0 = f; q.gain.value = k; o.connect(q).connect(g); o.start(); return o; });
+      this.hollow = { g, all, air: this.bed({ f: 300, q: 1.6, g: 0.0001, bus: g }) };
+    }
+    const h = this.hollow;
+    h.g.gain.setTargetAtTime(v * 0.55, t, 0.5);
+    h.air.gain.setTargetAtTime(v * 0.9, t, 0.4);
+    h.all.forEach((o, i) => o.frequency.setTargetAtTime(o.f0 * (0.97 + v * 0.05 + Math.sin(t * (0.7 + i * 0.3)) * 0.006), t, 0.3));
+    if (!v) { h.all.forEach((o) => o.stop(t + 3)); this.hollow = null; }
+  }
+
+  /** La même chose, rejouée depuis le carnet. */
+  giantsTape() { this.trunk(0.9); setTimeout(() => this.trunk(0.45), 2400); setTimeout(() => this.trunk(0.95), 3600); setTimeout(() => this.trunk(0), 6200); }
 
   gust(v) { if (this.windBed && this.ctx) this.windBed.gain.setTargetAtTime(0.004 + v * 0.16, this.ctx.currentTime, 0.4); }
 
@@ -518,6 +556,15 @@ export class Sound {
       raffia: () => { for (let i = 0; i < 6; i++) this.hiss(e, { f: 2600 + i * 240, q: 2, t: i * 0.035, d: 0.035, g: 0.1 }); },
       pod: () => { this.hiss(e, { f: 1900, f2: 1200, q: 0.8, a: 0.03, d: 0.12, g: 0.13 }); this.tone(e, { f: 190, f2: 120, t: 0.09, d: 0.06, g: 0.1 }); },
       sniff: () => { this.hiss(e, { f: 1100, f2: 2300, q: 0.7, a: 0.35, d: 0.2, g: 0.07 }); },
+      call: () => { for (let i = 0; i < 2; i++) this.tone(e, { f: 260 + i * 60, f2: 340 + i * 30, type: 'triangle', t: i * 0.24, a: 0.03, d: 0.14, g: 0.11 }); this.hiss(e, { f: 1500, q: 3, t: 0.55, d: 0.05, g: 0.12 }); },
+      moo: () => { this.tone(e, { f: 118, f2: 92, type: 'sawtooth', t: 0.5, a: 0.25, s: 0.5, d: 0.6, g: 0.05, vib: 3, vf: 5 }); this.tone(e, { f: 236, f2: 178, t: 0.5, a: 0.25, s: 0.4, d: 0.6, g: 0.05 }); },
+      creak: () => this.tone(e, { f: rand(190, 330), f2: rand(150, 280), type: 'sawtooth', a: 0.06, s: 0.05, d: 0.16, g: 0.012, vib: 12, vf: 19 }),
+      pass: () => { this.hiss(e, { f: 220, f2: 90, type: 'lowpass', a: 1.1, s: 0.3, d: 1.7, g: 0.5 }); this.tone(e, { f: 96, f2: 62, type: 'sawtooth', a: 1, s: 0.3, d: 1.5, g: 0.06 }); },
+      develop: () => { this.hiss(e, { f: 500, f2: 3200, q: 0.5, a: 1.4, d: 1.2, g: 0.09 }); [220, 329.63, 440, 659.26].forEach((f, i) => this.tone(this.bus.music, { f, t: 0.3 + i * 0.22, a: 0.6, s: 1.2, d: 2.2, g: 0.045 })); },
+      pencil: () => { for (let i = 0; i < 3; i++) this.hiss(e, { f: 2100 + i * 300, q: 1.2, t: i * 0.13, a: 0.03, d: 0.1, g: 0.1 }); },
+      plank: () => { this.hiss(e, { f: 700, f2: 300, q: 4, a: 0.05, d: 0.25, g: 0.2 }); this.tone(e, { f: 170, f2: 95, t: 0.22, a: 0.003, d: 0.14, g: 0.28 }); },
+      peg: () => { this.tone(e, { f: 240, f2: 130, a: 0.002, d: 0.09, g: 0.3 }); this.hiss(e, { f: 900, d: 0.06, g: 0.16 }); },
+      dig: () => { this.hiss(e, { f: 1100, f2: 380, q: 0.6, a: 0.05, d: 0.22, g: 0.2 }); this.tone(e, { f: 95, f2: 60, t: 0.14, a: 0.004, d: 0.12, g: 0.22 }); },
       thunder: () => { this.hiss(e, { f: 130, f2: 50, type: 'lowpass', a: 0.08, s: 0.7, d: 2.6, g: 0.75 * k }); this.hiss(e, { f: 260, f2: 70, type: 'lowpass', t: 0.5, a: 0.1, s: 0.3, d: 1.8, g: 0.45 * k }); },
       wash: () => this.hiss(e, { f: 700, f2: 2100, q: 0.5, a: 0.05, d: 0.5, g: 0.2 }),
       lid: () => { this.hiss(e, { f: 420, f2: 230, q: 6, a: 0.12, d: 0.4, g: 0.2 }); this.tone(e, { f: 110, f2: 60, t: 0.5, d: 0.16, g: 0.3 }); },

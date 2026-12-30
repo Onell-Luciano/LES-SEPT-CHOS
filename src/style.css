@@ -195,6 +195,10 @@ body:not(.cine) #talk { bottom: 9vh; }
 .trail { fill: none; stroke: var(--red); stroke-width: 3; stroke-dasharray: 5 6; } .been { fill: var(--red); } .next { fill: none; stroke: var(--red); stroke-width: 3; }
 .map text { font: 600 21px var(--hand); fill: var(--ink); } .notes { align-self: center; display: grid; gap: 0.8em; font-size: 1.08em; } .notes .big { font: 600 1.85em/1.1 var(--hand); color: var(--red); }
 .p-carte h2 { margin-bottom: 0; }
+.seven { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.22em; } .seven li { display: grid; grid-template-columns: auto 1fr; gap: 0.6em; align-items: center; color: #9a7c58; }
+.seven b { width: 1.75em; height: 1.75em; display: grid; place-items: center; border-radius: 50%; border: 2px dashed #b08f63; font: 700 0.95em/1 var(--serif); } .seven .got { color: var(--ink); } .seven .got b { border: 0; background: var(--red); color: #fff4dc; }
+.seven span { font: 500 1.08em/1.1 var(--serif); } .seven small, .relays small { font: 400 0.82em/1 var(--sans); opacity: 0.75; } .seven small { margin-left: 0.5em; }
+.relays { font-size: 0.95em; line-height: 1.3; } .relays i { display: inline-block; width: 0.62em; height: 0.62em; margin-right: 0.5em; rotate: 45deg; border: 2px solid var(--red); }
 
 .opt { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 1em; padding: 0.42em 0; border-bottom: 1.5px dashed #d2b98a; }
 .opt label { font-weight: 500; } .opt small { display: block; color: #6d5a43; font-weight: 400; }
@@ -286,3 +290,22 @@ body:not(.cine) #talk { bottom: 9vh; }
 .board.two .bins { grid-template-columns: 1fr; } .board.two .bins button { border-radius: 0.3em 1em 0.3em 1em; padding: 0.7em 1em; grid-template-columns: auto 1fr; justify-items: start; text-align: left; align-items: center; gap: 0.7em; } .board.two .says { text-align: left; min-height: 5em; }
 .coal { fill: none; stroke: #2b231c; stroke-width: 8; stroke-linecap: round; stroke-dasharray: 700; animation: coal 1.1s ease-out; } .coal.no { stroke: #c8472f; stroke-dasharray: 14 14; animation: none; } @keyframes coal { from { stroke-dashoffset: 700; } to { stroke-dashoffset: 0; } }
 #panel.route g.now text { fill: #a3261a; font-weight: 700; }
+
+/* chapitre 5 : la vieille photo, la planche-contact */
+#old { position: absolute; inset: 0; opacity: 0; transition: opacity 0.35s; pointer-events: none; --near: 0; --hold: 0; --dx: 0px; }
+#old.on { opacity: 1; }
+#old figure { position: absolute; left: 50%; top: 50%; height: 58vh; aspect-ratio: 3 / 2; margin: 0; translate: -50% -50%; }
+#old figure::before { content: ''; position: absolute; inset: -1.1em -1.1em -2.6em; background: linear-gradient(170deg, #f6ecd4, #e4d2aa); box-shadow: 0 18px 60px rgb(0 0 0 / calc(0.55 - 0.3 * var(--near))); opacity: calc(1 - 0.55 * var(--near)); clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 1.1em 1.1em, 1.1em calc(100% - 2.6em), calc(100% - 1.1em) calc(100% - 2.6em), calc(100% - 1.1em) 1.1em, 1.1em 1.1em); }
+#old img { width: 100%; height: 100%; display: block; filter: sepia(0.72) contrast(1.08) brightness(1.06); opacity: calc(0.96 - 0.34 * var(--near)); }
+#old figure i { position: absolute; inset: -5px; border: 4px solid #ffb648; opacity: calc(var(--near) * var(--near)); box-shadow: 0 0 calc(var(--hold) * 40px) #ffb648; }
+#old.fits figure i { border-color: #cfe58a; box-shadow: 0 0 calc(12px + var(--hold) * 50px) #cfe58a; }
+#old p { position: absolute; left: 50%; bottom: 11vh; translate: -50% 0; white-space: nowrap; font: 700 1.55em/1 var(--serif); text-shadow: 0 2px 8px #000, 0 0 3px #000; }
+#old small { position: absolute; left: 50%; bottom: 4.5vh; translate: -50% 0; white-space: nowrap; font-size: 1em; text-shadow: 0 1px 6px #000; }
+#panel.contact .board { width: min(64em, 96vw); padding-bottom: 1.4em; }
+.film { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.5em; margin: 0.9em -0.6em 0.6em; padding: 1.5em 0.7em; border-radius: 0.3em; background: repeating-linear-gradient(90deg, transparent 0 1.1em, #efe2c4 1.1em 1.75em, transparent 1.75em 2.2em) 0 0.45em / 100% 0.6em no-repeat, repeating-linear-gradient(90deg, transparent 0 1.1em, #efe2c4 1.1em 1.75em, transparent 1.75em 2.2em) 0 calc(100% - 0.45em) / 100% 0.6em no-repeat, #1b1511; }
+.film figure { position: relative; margin: 0; transition: 0.3s; opacity: 0.55; } .film .now { opacity: 1; scale: 1.13; z-index: 1; box-shadow: 0 0 0 3px var(--amber), 0 12px 26px rgb(0 0 0 / 0.6); } .film .m1, .film .m2 { opacity: 1; } .film .m3 { opacity: 0.4; } .film .now.m3 { opacity: 0.8; }
+.film img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; } .film figcaption { position: absolute; right: 0.3em; bottom: 0.1em; font: 700 0.75em/1.2 var(--sans); color: #ffb648; text-shadow: 0 0 3px #000; }
+.film svg { position: absolute; inset: -4% -3%; width: 106%; height: 108%; } .film svg * { fill: none; stroke: #ef3b26; stroke-width: 4.5; stroke-linecap: round; } .film .hide { stroke: #ffd24a; stroke-width: 6; }
+.film .draw * { stroke-dasharray: 320; animation: pencil 0.8s ease-out; } @keyframes pencil { from { stroke-dashoffset: 320; } to { stroke-dashoffset: 0; } }
+#panel.contact .ask { min-height: 6.6em; text-align: center; } .ask h3 { margin: 0.5em 0 0.1em; font: 700 1.4em/1.1 var(--serif); } .ask small { opacity: 0.75; } .ask .no { animation: shake 0.4s; }
+#panel.contact .bins { grid-template-columns: repeat(3, 1fr); margin-top: 0.4em; } #panel.contact .bins button { padding: 0.8em 0.6em 0.9em; border-radius: 0.3em 1em 0.3em 1em; } #panel.contact .bins small { opacity: 0.85; }

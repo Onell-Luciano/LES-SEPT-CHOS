@@ -1,5 +1,6 @@
-// Les gestes des chapitres 3 et 4 : trier, lire entre les lignes, reconnaître un nœud, lire l'eau. Aucun chronomètre, aucun échec définitif.
+// Les gestes des chapitres 3, 4 et 5 : trier, lire entre les lignes, reconnaître un nœud, lire l'eau. Aucun chronomètre, aucun échec définitif.
 import { BINS, BUNDLES, CLAUSES, FAMILIES, PODS } from './content/chapitre3.js';
+import { SHEET } from './content/chapitre5.js';
 import { NOTCH, ROUTE, TIDE, levelAt, passable } from './content/chapitre4.js';
 
 const digit = (e) => Number(/^(Digit|Numpad)([1-9])$/.exec(e.code)?.[2] ?? 0);
@@ -291,4 +292,53 @@ export async function drawChannel(ui) {
   ui.audio.fx('good');
   await later(500);
   close();
+}
+
+// ------------------------------------------------------------ chapitre 5 : la planche-contact
+const PENCIL = {
+  1: '<ellipse cx="60" cy="41" rx="52" ry="34" transform="rotate(-4 60 41)"/>',
+  2: '<ellipse cx="60" cy="41" rx="52" ry="34" transform="rotate(-4 60 41)"/><path d="M18 71C42 64 78 76 104 66M20 75C46 69 76 79 102 71" class="hide"/>',
+  3: '<path d="M14 10C46 34 76 50 108 74M106 8C78 30 44 52 12 75"/>',
+};
+
+/** Trier dix ans de photos : ce que chacun a permis. `pics` : une image par vue. Renvoie le nombre d'hésitations. */
+export async function contactSheet(ui, pics) {
+  const { p, close } = open(ui, 'contact');
+  const done = {};
+  let miss = 0;
+  for (const [n, q] of SHEET.entries()) {
+    let tip = '';
+    let bad = 0;
+    let dirty = false;
+    for (;;) {
+      p.innerHTML = `<div class="board"><header><h2>La planche-contact</h2><b>${n + 1} / ${SHEET.length}</b></header>
+        <div class="film">${SHEET.map((s, i) => `<figure class="${i === n ? 'now' : ''} ${done[i] ? `m${done[i]}` : ''}"><img src="${pics[i]}" alt="${s.name}">${done[i] ? `<svg viewBox="0 0 120 82">${PENCIL[done[i]]}</svg>` : ''}<figcaption>${i + 21}</figcaption></figure>`).join('')}</div>
+        <div class="ask"><h3>${q.name}</h3><p class="says ${bad ? 'no' : ''}">${tip || q.ask}</p>${tip ? `<small>${q.ask}</small>` : ''}</div>
+        <div class="bins">${[['Montrer', 'telle quelle'], ['Montrer sans dire où', 'l’image, pas l’adresse'], ['Garder', 'elle reste dans la boîte']].map(([t, s], i) => `<button data-n="${i + 1}" class="${bad === i + 1 ? 'bad' : ''}"><kbd>${i + 1}</kbd><b>${t}</b><small>${s}</small></button>`).join('')}</div></div>`;
+      const pick = await new Promise((r) => { ui.panelKey = (e) => { const d = digit(e); if (d >= 1 && d <= 3) r(d); }; p.querySelectorAll('[data-n]').forEach((b) => { b.onclick = () => r(Number(b.dataset.n)); }); });
+      ui.panelKey = () => {};
+      if (pick !== q.ok) {
+        if (!dirty) miss++;
+        dirty = true;
+        bad = pick;
+        tip = q.no;
+        ui.audio.fx('bad');
+        continue;
+      }
+      done[n] = pick;
+      ui.audio.fx('pencil');
+      const f = p.querySelector('.film .now');
+      f.classList.add(`m${pick}`);
+      f.insertAdjacentHTML('beforeend', `<svg class="draw" viewBox="0 0 120 82">${PENCIL[pick]}</svg>`);
+      p.querySelector('.says').className = 'says';
+      p.querySelector('.says').textContent = q.yes;
+      p.querySelector(`[data-n="${pick}"]`).classList.add('ok');
+      await later(1900);
+      break;
+    }
+  }
+  ui.audio.fx('good');
+  await later(600);
+  close();
+  return miss;
 }

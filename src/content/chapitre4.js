@@ -264,7 +264,7 @@ export const TALKS4 = {
   },
   ripple4: {
     start: { go: (s) => (closed4(s) ? 'noro' : 'saholy') },
-    noro: { who: 'Noro (message)', text: 'Nell, j’ai fouillé les vieux carnets toute seule. La cinquième est dans le Menabe. Une photographe s’appelle Saholy. Et la prochaine fois, laisse-moi t’aider avant de décider.', go: 'saholy' },
+    noro: { who: 'Noro (message)', text: 'Nell, j’ai fouillé les vieux carnets toute seule. Il y a quelque chose de VATO dans le Menabe. La cinquième station, peut-être. Et la prochaine fois, laisse-moi t’aider avant de décider.', go: 'saholy' },
     saholy: { who: 'Saholy (message)', fx: { met: 'saholy', clue: 'giants' }, text: 'Bonjour Nell. Saholy, à Morondava. J’ai une vieille photo : trois baobabs, et la même cicatrice sur les trois. Une adresse au dos, signée « D ». C’est la tienne.', go: 'end' },
     end: { who: 'Saholy (message)', text: 'Venez quand vous voulez. Eux, ils ont mille ans. Moi, j’ai jusqu’à jeudi.' },
   },

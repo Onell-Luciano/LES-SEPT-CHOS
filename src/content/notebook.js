@@ -24,6 +24,10 @@ export const PEOPLE = {
   lanto: ['Lanto', 'Dirige le projet de chenal. Des bottes neuves, pleines d’eau, et de vraies raisons.'],
   nirina: ['Nirina', 'La petite-nièce de Fara. Elle a onze sandales gauches et une droite.'],
   saholy: ['Saholy', 'Photographe à Morondava. Elle connaît trois géants qui portent la même cicatrice.'],
+  ravo: ['Ravo', 'Charron. Il fait des roues, de petits géants en bois mort, et il parle à deux zébus qui ne l’écoutent pas.'],
+  joela: ['Joela', 'Elle a connu la forêt, quand les géants étaient cachés dedans.'],
+  fano: ['Fano', 'Dix ans. Il a numéroté tous les baobabs. Le vingt-deux est à lui.'],
+  toky: ['Toky', 'Guide dans les Tsingy. Il demande de bonnes chaussures, et pas trop de certitudes.'],
   tojo: ['Tojo', 'Va à l’école par le port. C’est un détour.'],
 };
 export const CLUES = {
@@ -52,6 +56,15 @@ export const CLUES = {
   faraVoice: 'La deuxième voix, sur le morceau perdu, c’est Fara. Elle demandait qu’on pose la question aux gens. Dera a fermé les stations sans le faire.',
   halfVoice: 'Le morceau perdu est à moitié noyé. Une femme répond à Dera. Je connais cette voix.',
   giants: 'Trois baobabs du Menabe portent la même cicatrice. Au dos de la photo, « D » a écrit mon adresse.',
+  haja: 'La photo des trois géants est de Haja, la mère de Saholy. Un jour, elle a rangé son appareil sans dire pourquoi.',
+  forestGone: 'Il y a vingt-cinq ans, une forêt entourait les géants. On ne les voyait pas de loin. Leur solitude est récente.',
+  sevenLines: 'Sept traits dans l’écorce des trois arbres. Les anciens fils partaient de là, tous vers le même point.',
+  relay5: 'Dans le Menabe, il n’y a pas de station. L’arbre creux est un relais secondaire : il passe les voix, il ne les garde pas. Les stations sont sept, et le resteront.',
+  hajaVoice: 'Haja a rangé son appareil le jour où un visiteur a demandé à sa fille de se pousser. « Ce n’est pas la faute des arbres. »',
+  stone: 'La cinquième station est plus au nord, dans la pierre.',
+  young: 'Il n’y a presque pas de jeunes baobabs. On les broute, on les brûle, on marche dessus.',
+  backRoom: 'L’adresse au dos de la photo n’était pas la mienne : c’était la pièce du fond, chez Neny. VATO y a eu un atelier. Il reste une caisse et une clé.',
+  tsingy: 'Toky, guide dans les Tsingy, connaît « de la pierre ». Beaucoup de pierre.',
   deraPath: 'Dera est parti dans l’ouest, dans la mangrove, chez une femme qui s’appelle Fara.',
   voice: 'Une femme parle dans la station. Elle accepte qu’on garde sa voix, pas son nom.',
 };
@@ -63,9 +76,13 @@ export const SOUNDS = {
   voice: ['Voix de la station', 'Anonyme, à sa demande'],
   quay: ['La chanson du quai', 'Port de Toamasina'],
   hands: ['La table de tri', 'Antalaha. Des mains, et pas de noms'],
+  giants: ['Le vent dans le géant creux', 'Menabe. Le relais ne garde rien : il laisse passer'],
   slack: ['L’étale', 'Quelque part dans l’ouest. L’eau, quand elle ne va nulle part'],
 };
 export const SPECIES = {
+  baobab: ['Renala, le baobab de Grandidier', 'Il ne pousse qu’à Madagascar, dans l’ouest. Vingt-cinq à trente mètres, un tronc lisse qui garde l’eau. Son nom veut dire « mère de la forêt ». Il perd ses feuilles à la saison sèche.'],
+  sphinx: ['Sphinx', 'Un papillon de nuit qui boit sans se poser. Il vient à la tombée du jour, quand la fleur du baobab s’ouvre, et porte le pollen d’un géant à l’autre.'],
+  zebu: ['Zébu', 'Une bosse, de grandes cornes, et beaucoup de caractère. Il tire les charrettes et piétine les rizières avant le repiquage.'],
   paletuvier: ['Palétuvier', 'Un arbre qui vit les pieds dans l’eau salée. Ses racines en arceaux tiennent la vase et abritent les jeunes poissons.'],
   crabe: ['Crabe de mangrove', 'Il creuse un terrier au bord des chenaux. À Madagascar, on relâche ceux de moins de onze centimètres, les femelles qui portent des œufs et ceux qui viennent de muer.'],
   violoniste: ['Crabe violoniste', 'Le mâle a une pince énorme et colorée. Il l’agite pour se faire remarquer, puis rentre chez lui à toute vitesse.'],
@@ -89,4 +106,4 @@ export const COAST = [
   [44.2, -18.6], [44.02, -17.9], [44.4, -16.9], [44.45, -16.2], [45.35, -16.05], [46.3, -15.75], [47.0, -15.3], [47.45, -14.7],
   [47.95, -13.75], [48.75, -13.2], [48.95, -12.5],
 ];
-export const PLACES = { tana: ['Antananarivo', 47.52, -18.9], est: ['Forêt de l’Est', 48.45, -18.8], toamasina: ['Toamasina', 49.4, -18.15], sava: ['SAVA', 50.17, -14.27] };
+export const PLACES = { tana: ['Antananarivo', 47.52, -18.9], est: ['Forêt de l’Est', 48.45, -18.8], toamasina: ['Toamasina', 49.4, -18.15], sava: ['SAVA', 50.17, -14.27], mangrove: ['La mangrove', 46.3, -15.85], menabe: ['Menabe', 44.42, -20.25], tsingy: ['Tsingy', 44.8, -18.7] };

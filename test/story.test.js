@@ -7,7 +7,9 @@ import { TALKS, THOUGHTS } from '../src/content/dialogues.js';
 import { cold, TRAIL, TRAIL_ORDER } from '../src/content/chapitre2.js';
 import { closed, PODS, BINS, SMELLS, CLAUSES, BUNDLES, FAMILIES } from '../src/content/chapitre3.js';
 import { closed4, CRABS, NOTCH, ROUTE, TIDE, levelAt, passable } from '../src/content/chapitre4.js';
-import { PEOPLE, CLUES, SPECIES } from '../src/content/notebook.js';
+import { closed5, drift, OLD, PLANKS, RELAY, SHEET } from '../src/content/chapitre5.js';
+import { RELAYS, STATIONS } from '../src/content/stations.js';
+import { PEOPLE, CLUES, SOUNDS, SPECIES } from '../src/content/notebook.js';
 
 const clone = (s) => structuredClone(s);
 
@@ -34,6 +36,7 @@ const variants = [
   { station: 'zone', photo: 'public' }, { cut: 'guess' }, { cut: 'guess', accused: true }, { accused: true, tRandria: true, cut: 'guess' },
   { tRandria: true, tSolo: true, coco: true, crate: 'accuse', credit: 'name' }, { crate: 'quiet', credit: 'quay' }, { crate: 'meet' }, { guarded: true }, { station: 'local', photo: 'nolocation', debt: 'lalao' },
   { restless: true, sortMiss: 2, contract: 'exclusive', tale: 'stolen', lost: 1 }, { sortMiss: 6, contract: 'exclusive', repaired3: true, tale: 'kept', lost: 7 }, { contract: 'refuse', lost: 2 }, { contract: 'collective' },
+  { fame: 'crowd', repaired5: true, contract: 'exclusive' }, { fame: 'crowd', repaired5: false, contract: 'collective' }, { fame: 'locked', repaired5: true }, { fame: 'locked', repaired5: false }, { fame: 'shared' },
   { slack4: 'late', birds: 'fled', crabMiss: 2, channel: 'open', place4: 'exact', unheard: 'tovo', frag4: 'half' }, { channel: 'block', place4: 'vague', unheard: 'zaina', repaired4: true, frag4: 'whole' }, { channel: 'study', place4: 'asked', unheard: 'lanto' }, { channel: 'open', repaired4: false, unheard: 'nirina' },
 ].map((flags) => ({ ...fresh(), flags }));
 
@@ -219,4 +222,45 @@ test('chapitre 4 : l’heure du passage existe, les crabes suivent la règle, le
   for (const c of CRABS) { assert.equal(c.keep, c.cm >= NOTCH && !c.eggs && !c.soft); assert.ok(c.note); }
   assert.equal(CRABS.filter((c) => c.keep).length, 1);
   assert.ok(ROUTE.every((q) => q.options[q.ok] && q.no && q.yes));
+});
+
+test('VATO : exactement sept stations, et les relais restent des relais', () => {
+  assert.deepEqual(STATIONS.map((q) => q.n), [1, 2, 3, 4, 5, 6, 7]);
+  assert.equal(new Set(STATIONS.map((q) => q.place)).size, 7);
+  assert.ok(STATIONS.slice(0, 4).every((q) => q.name && q.look && q.lock && q.keeps && q.teller && q.trace));
+  assert.ok(RELAYS.every((r) => !STATIONS.some((q) => q.place === r.place)));
+  assert.ok(STATIONS.every((q) => !q.found(fresh())) && RELAYS.every((r) => !r.found(fresh())));
+  // fini le chapitre 5 : le relais est noté, et le compte des stations n'a pas bougé
+  const s = { ...fresh(), sounds: { voice: 1, quay: 1, slack: 1 }, clues: ['dera2'] };
+  for (const e of explore('relayVoice', s)) {
+    assert.equal(STATIONS.filter((q) => q.found(e)).length, 4);
+    assert.ok(RELAYS.some((r) => r.place === 'Menabe' && r.found(e)));
+  }
+});
+
+test('chapitre 5 : chaque réponse à Aina laisse sa trace, et les deux premières se réparent', () => {
+  const after = new Set();
+  const doors = new Set();
+  for (const a of explore('fame', fresh())) for (const s of explore('rains', a)) {
+    after.add(s.decisions.find((d) => d.id === 'geants').after);
+    doors.add(`${s.flags.fame}/${closed5(s)}`);
+    explore('planted', s);
+    for (const e of explore('ripple5', s)) assert.ok(e.met.includes('toky') && e.clues.includes('tsingy') && e.clues.includes('backRoom')); // la route reste ouverte
+  }
+  assert.equal(after.size, 5);
+  assert.ok(![...after].includes(''));
+  assert.deepEqual([...doors].sort(), ['crowd/false', 'crowd/true', 'locked/false', 'locked/true', 'shared/false']);
+});
+
+test('chapitre 5 : les fils se croisent au relais, une seule planche prend le vent, la planche-contact a des réponses', () => {
+  assert.equal(OLD.length, 3);
+  for (const { tree, from, look } of OLD) {
+    assert.ok(drift(tree, ...RELAY) < 1e-6);
+    assert.ok(drift(tree, 2 * tree[0] - RELAY[0], 2 * tree[1] - RELAY[1]) > 170);
+    assert.ok(Math.hypot(tree[0] - from[0], tree[1] - from[1]) > 14 && Math.hypot(look[0] - from[0], look[2] - from[1]) > 10);
+  }
+  assert.equal(PLANKS.filter((q) => q.wind).length, 1);
+  assert.ok(SHEET.length === 6 && SHEET.every((q) => [1, 2, 3].includes(q.ok) && q.ask && q.yes && q.no));
+  assert.deepEqual([...new Set(SHEET.map((q) => q.ok))].sort(), [1, 2, 3]);
+  assert.ok(SOUNDS.giants);
 });

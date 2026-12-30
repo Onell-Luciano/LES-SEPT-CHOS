@@ -196,7 +196,8 @@ export const TALKS2 = {
   moduleVoice: {
     start: { who: 'Voix enregistrée', fx: { world: { network: 1 } }, text: 'Ici, le quai. On nous a demandé un son de la ville. On n’a pas de cloche. On a une chanson.', go: 'b' },
     b: { who: 'Voix enregistrée', text: 'Elle servait à lever ensemble. Si un seul la chante, la charge ne bouge pas.', go: 'c' },
-    c: { who: 'Voix enregistrée', text: 'Faites-la entendre, si vous voulez. Mais dites qu’elle est au quai. Pas à moi.', fx: { clue: 'quaySong' }, go: 'tape' },
+    c: { who: 'Voix enregistrée', text: 'Faites-la entendre, si vous voulez. Mais dites qu’elle est au quai. Pas à moi.', fx: { clue: 'quaySong' }, go: 'two' },
+    two: { who: 'Nell', text: '« V-2 ». V comme VATO, 2 comme deuxième. La station du quai n’a pas disparu : quelqu’un l’a démontée, et rangée dans une caisse.', go: 'tape' },
     tape: {
       who: 'Nell', text: 'Il y a un nom au crayon, sur la bobine. Celui du chanteur, sans doute.',
       choices: [

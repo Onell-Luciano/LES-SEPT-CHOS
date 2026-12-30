@@ -19,7 +19,7 @@ export const TALKS5 = {
         { tone: 'Curieux', text: 'Qui a pris la photo ?', fx: { trust: { saholy: 1 } }, go: 'mother' },
       ],
     },
-    odd: { who: 'Saholy', text: 'Moi non plus, je ne te connaissais pas. L’encre a vingt-cinq ans. À cette époque, ton adresse à toi, c’était un berceau.', go: 'mother' },
+    odd: { who: 'Saholy', text: 'Moi non plus, je ne te connaissais pas. L’encre a vingt-cinq ans. À cette époque, tu n’étais même pas né.', go: 'mother' },
     mother: { who: 'Saholy', fx: { clue: 'haja' }, text: 'Ma mère. Haja. Elle photographiait tout, et puis un jour elle a rangé l’appareil. Elle ne m’a jamais dit pourquoi. J’aimerais savoir ce que ces arbres ont vu.', go: 'noro' },
     noro: { who: 'Nell', text: 'Noro pense que la cinquième station pourrait être par ici.', go: 'relay' },
     relay: { who: 'Saholy', text: 'Par ici, il y a des arbres, de la poussière et moi. Mais viens. Ravo part livrer des roues au village. Ses zébus nous emmènent.' },
@@ -197,7 +197,7 @@ export const TALKS5 = {
   planted: {
     start: { who: 'Joela', text: 'Bien. Dans mille ans, ils seront présentables.', go: 'nell' },
     nell: { who: 'Nell', text: 'On ne les verra pas grands.', go: 'point' },
-    point: { who: 'Joela', text: 'Moi non plus, petite, je ne voyais pas les géants. Il y avait la forêt devant. C’est exactement ça que je voudrais te laisser : une forêt devant.', go: 'photo' },
+    point: { who: 'Joela', text: 'Moi, quand j’étais petite, je ne voyais pas les géants. Il y avait la forêt devant. C’est exactement ça que je voudrais te laisser : une forêt devant.', go: 'photo' },
     photo: { go: (s) => (closed5(s) ? 'shut' : 'open') },
     shut: { who: 'Saholy', text: 'Je range l’appareil. Ce n’est pas contre toi. Enfin, si, un peu.' },
     open: { who: 'Saholy', text: 'Venez tous. Non, Fano, tu ne te pousses pas. C’est moi qui me pousse. Dites-moi où me mettre.' },

@@ -17,6 +17,13 @@ const TIMES = {
   tamarin: { top: '#3f7fae', mid: '#e7cfa0', low: '#ffdf9e', sun: '#ffd68a', light: '#ffdca4', power: 2.75, dir: [-0.72, 0.38, -0.35], hemi: ['#bcd6e2', '#94805a', 2.25], fog: '#e4d3a8', near: 28, far: 190, clouds: 0.55 },
   moonwater: { top: '#070f26', mid: '#17304c', low: '#3c5f70', sun: '#c4d8ea', light: '#a4c2ea', power: 1.5, dir: [0.5, 0.5, -0.45], hemi: ['#6f8fd6', '#33404f', 1.95], fog: '#142a38', near: 12, far: 95, clouds: 0.3 },
   night: { top: '#0b1430', mid: '#1d3156', low: '#3f5674', sun: '#9fb8d8', light: '#a9c0ee', power: 1.35, dir: [0.45, 0.55, -0.6], hemi: ['#7f9ad0', '#4c5262', 2.3], fog: '#20304a', near: 25, far: 230, clouds: 0.4 },
+  dry: { top: '#4a8cc0', mid: '#cfd6c4', low: '#f6dcaa', sun: '#fff0c4', light: '#ffeabf', power: 2.95, dir: [-0.72, 0.6, 0.3], hemi: ['#c4d8e2', '#b0784e', 2.35], fog: '#e6cfa6', near: 36, far: 300, clouds: 0.3 },
+  dustcloud: { top: '#d79a62', mid: '#e0a66e', low: '#e2a673', sun: '#ffdc9c', light: '#ffd49a', power: 1.35, dir: [-0.76, 0.46, 0.2], hemi: ['#f0c896', '#c07a4c', 2.5], fog: '#dfa26c', near: 1.5, far: 21, clouds: 0 },
+  gold: { top: '#5a7fa8', mid: '#f0bd84', low: '#ffdb98', sun: '#ffcf80', light: '#ffd094', power: 2.9, dir: [-0.88, 0.3, 0.05], hemi: ['#c6cddc', '#b87a50', 2.15], fog: '#efbd86', near: 26, far: 250, clouds: 0.4 },
+  past: { top: '#7fa6a0', mid: '#cdd9a8', low: '#f2edbc', sun: '#fff2c2', light: '#fff0c4', power: 2.5, dir: [-0.5, 0.78, 0.24], hemi: ['#cfe4c0', '#5a5a38', 2.35], fog: '#b9c898', near: 9, far: 66, clouds: 0.2 },
+  ember: { top: '#38356e', mid: '#d9645c', low: '#ffb45e', sun: '#ff9440', light: '#ffab6c', power: 2.2, dir: [-0.97, 0.13, -0.1], hemi: ['#b9a4c8', '#8a5a56', 1.95], fog: '#d9785e', near: 40, far: 330, clouds: 0.65 },
+  bluenight: { top: '#0c1638', mid: '#24365f', low: '#6a5a70', sun: '#b9c8e4', light: '#a9bdf0', power: 1.3, dir: [0.42, 0.62, 0.4], hemi: ['#8096d2', '#5a4a4e', 2.2], fog: '#2c3350', near: 24, far: 210, clouds: 0.35 },
+  firstrain: { top: '#5f7f92', mid: '#b4c4bc', low: '#e4dcba', sun: '#fff0c8', light: '#fff0d2', power: 2.05, dir: [-0.5, 0.68, 0.42], hemi: ['#c4d8dc', '#8f7a50', 2.5], fog: '#c4cdb8', near: 24, far: 210, clouds: 1.05 },
   dusk: { top: '#2b2f63', mid: '#c4607a', low: '#ffb067', sun: '#ff9a4a', light: '#ffb27c', power: 2, dir: [-0.75, 0.16, -0.65], hemi: ['#b0a6d2', '#80606c', 1.84], fog: '#b0657a', near: 60, far: 520, clouds: 0.7 },
 };
 

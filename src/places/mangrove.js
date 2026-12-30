@@ -1068,8 +1068,9 @@ export const spring = {
     ui.recap(state.decisions, 'L’eau remonte.');
     G.unlock();
     await G.wait(1);
-    const i = await G.ask(ui.choose([{ text: 'Relire mon carnet' }, { text: 'Revenir au menu' }]));
-    if (i === 0) { ui.card(''); await G.ask(ui.notebook(state, 'choix')); }
+    const i = await G.ask(ui.choose([{ text: 'Partir pour le Menabe (chapitre 5)' }, { text: 'Relire mon carnet' }, { text: 'Revenir au menu' }]));
+    if (i === 0) { await G.fade(1, 1.4); return 'dust'; }
+    if (i === 1) { ui.card(''); await G.ask(ui.notebook(state, 'choix')); }
     await G.fade(1, 1.4);
     return null;
   },
