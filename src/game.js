@@ -231,7 +231,7 @@ export class Game {
     this.ui.closePanel();
     this.ui.$.panel.className = '';
     this.ui.hush(); this.ui.bars(false); this.ui.goal(''); this.ui.use(null); this.ui.marker(null); this.ui.direction(null); this.ui.recorder(null); this.ui.photoFrame(null); this.ui.keys([]); this.ui.card(''); this.ui.skip(null); this.ui.clearEchoes();
-    this.busy = 0; this.shot_ = null; this.recording = false; this.shooting = false; this.goal_ = null; this.onSkip = null; this.actors = {}; this.spot = null; this.running = false; this.quitting = false;
+    this.busy = 0; this.cineN = 0; this.shot_ = null; this.recording = false; this.shooting = false; this.goal_ = null; this.onSkip = null; this.actors = {}; this.spot = null; this.running = false; this.quitting = false;
     if (this.nell) Object.assign(this.nell, { want: 'stand', crouch: false, lookAt: null, speed: 0, talking: 0 });
     this.nell?.hold(null);
     this.nell?.body.rotation.set(0, 0, 0);
@@ -277,7 +277,12 @@ export class Game {
 
   think(key) { return this.ask(this.ui.line({ who: 'Nell', text: THOUGHTS[key] ?? key, think: true })).then(() => { if (!this.ui.endLine) this.ui.hush(); }); }
 
-  cine(on) { this.busy += on ? 1 : -1; this.ui.bars(on || this.busy > 1); if (on) { this.ui.use(null); this.stopTools(); } else if (!this.busy) this.shot_ = null; }
+  cine(on) {
+    this.busy += on ? 1 : -1;
+    this.cineN = (this.cineN ?? 0) + (on ? 1 : -1);
+    this.ui.bars(this.cineN > 0);
+    if (on) { this.ui.use(null); this.stopTools(); } else if (!this.cineN) this.shot_ = null;
+  }
 
   stopTools() { if (this.recording) this.record(false); if (this.shooting) this.photo(false); this.nell.speed = 0; this.vel.set(0, 0, 0); }
 
