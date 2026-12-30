@@ -230,7 +230,7 @@ export function surface(root, G, lagoon) {
           if(uGlow>.01) c+=vec3(.1,.5,.6)*uGlow*rip*.3;
           float k=smoothstep(6.,34.,d);
           c=mix(c*uDim,uFog*uDim,k);
-          gl_FragColor=vec4(c,1.);
+          gl_FragColor=vec4(c,1.-k*k);
         } else {
           vec4 L=land(p+N.xz*.9); float dep=-L.r;
           if(land(p).r>.03) discard;
@@ -252,8 +252,8 @@ export function surface(root, G, lagoon) {
           edge+=smoothstep(.55,.95,L.g)*smoothstep(.75,.3,dep)*smoothstep(.66,.84,n1(p*.8+vec2(t*.35,0.))*.6+n1(p*3.-t*.5)*.4)*.75; // l'eau frise sur le corail
           c=mix(c,vec3(.96,.98,.95)*(.25+.75*uMid),clamp(edge,0.,.9)*uDay);
           vec2 q=vW.xz-uWake.xy; float ql=length(q);
-          float wk=uWake.z*smoothstep(5.,.6,ql)*smoothstep(.45,.75,n1(p*3.+t));
-          c=mix(c,vec3(.95,.98,.97)*uDay,wk*.55*step(uGlow,.01));
+          float wk=uWake.z*smoothstep(3.6,.4,ql)*smoothstep(.52,.8,n1(p*7.+t*1.3)*.6+n1(p*15.-t)*.4);
+          c=mix(c,vec3(.95,.98,.97)*uDay,wk*.8*step(uGlow,.01));
           float al=mix(1.,clamp(.38+dep*.085+fr,0.,1.),uSee*smoothstep(26.,8.,d));
           if(uGlow>.01){ float sp=smoothstep(.6,.95,n1(p*6.+t*.7)*n1(p*12.-t)*1.9); float g=uGlow*(uWake.z*smoothstep(4.,.3,ql)*(.35+1.6*sp)+edge*.5*sp); c+=vec3(.16,.8,.95)*g; al=clamp(al+g,0.,1.); }
           float k=smoothstep(uNear,uFar,d);
@@ -547,13 +547,13 @@ export class Turtle {
   constructor(s = 1) {
     this.root = new THREE.Group();
     const mat = wet();
-    const shell = new THREE.SphereGeometry(1, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2);
+    const shell = bare(new THREE.SphereGeometry(1, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2));
     shell.scale(0.42, 0.2, 0.54);
     paint(shell, (c, x, y, z) => { const q = Math.min(Math.abs(Math.sin(x * 11)), Math.abs(Math.sin(z * 9.5 + (Math.abs(x) > 0.14 ? 0.8 : 0)))); c.set(q < 0.22 ? '#3f3a22' : '#7d7038').lerp(new THREE.Color('#a59a56'), q > 0.7 ? 0.5 : 0); });
     const under = paint(bare(new THREE.SphereGeometry(1, 14, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2)).scale(0.4, 0.09, 0.52), (c) => c.set('#efe4b8'));
     const head = paint(bare(new THREE.SphereGeometry(0.12, 10, 8)).scale(0.85, 0.8, 1.25).translate(0, 0.02, 0.66), (c, x, y, z) => c.set(y > 0.03 ? '#6b6236' : '#d8cc92').lerp(new THREE.Color('#101010'), Math.abs(x) > 0.075 && Math.abs(y - 0.045) < 0.03 && z > 0.68 ? 1 : 0));
     const neck = paint(bare(new THREE.CylinderGeometry(0.075, 0.1, 0.24, 8)).rotateX(Math.PI / 2).translate(0, 0, 0.53), (c) => c.set('#b8ac70'));
-    const body = new THREE.Mesh(mergeGeometries([bare(shell), under, head, neck]), mat);
+    const body = new THREE.Mesh(mergeGeometries([shell, under, head, neck]), mat);
     this.root.add(body);
     const flip = (l, w) => { const g = bare(new THREE.SphereGeometry(1, 8, 6)).scale(l, 0.022, w); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - (p.getX(i) / l + 1) ** 2 * w * 0.55); return paint(g.translate(l, 0, 0), (c, x, y, z) => c.set(Math.sin(x * 34) * Math.sin(z * 40) > 0.1 ? '#5a5330' : '#8d824a').lerp(new THREE.Color('#d9ce96'), y < -0.004 ? 0.7 : 0)); };
     this.fins = [[1, 0.36, 0.3, 0.13], [-1, 0.36, 0.3, 0.13], [1, 0.27, -0.42, 0.09], [-1, 0.27, -0.42, 0.09]].map(([side, x, z, w], i) => { const j = new THREE.Group(); j.position.set(side * x, -0.02, z); const m = new THREE.Mesh(flip(i < 2 ? 0.3 : 0.14, w), mat); m.scale.x = side; j.add(m); this.root.add(j); m.material.side = THREE.DoubleSide; return j; });
@@ -604,7 +604,7 @@ export class Whale {
     const dark = new THREE.Color('#2f3c48');
     const pale = new THREE.Color('#dfe3dc');
     paint(g, (c, x, y, z) => { c.copy(dark).lerp(pale, smooth(-0.5, -1.05, y) * smooth(-5, -1, z)); if (y < -0.2 && z > 0.5 && Math.sin(Math.atan2(x, -y) * 26) > 0.35) c.multiplyScalar(0.62); });
-    const parts = [bare(g)];
+    const parts = [g];
     const r = rng(9);
     for (let i = 0; i < 26; i++) { const z = r.range(4.6, 7); const w = 1.5 - (z - 4.6) * 0.4; const a = r.range(-1.2, 1.2); parts.push(paint(bare(new THREE.OctahedronGeometry(0.09, 0)).translate(Math.sin(a) * w * 0.92, Math.cos(a) * w * 0.8, z), (c) => c.set('#4a5a66'))); }
     parts.push(paint(bare(new THREE.ConeGeometry(0.42, 0.6, 5)).scale(0.35, 1, 1.5).rotateX(-0.5).translate(0, 1.35, -3), (c) => c.copy(dark)));
@@ -886,7 +886,7 @@ export function beams(root, list) {
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
     uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
     vertexShader: 'varying vec2 vU; varying float vS; varying float vD; uniform float uSeaT; void main(){ vU=uv; vec3 p=position; p.x+=sin(uSeaT*.35+position.z)*(1.-uv.y)*.7; vS=position.x*.31+position.z*.17; vec4 q=viewMatrix*modelMatrix*vec4(p,1.); vD=-q.z; gl_Position=projectionMatrix*q; }',
-    fragmentShader: 'varying vec2 vU; varying float vS; varying float vD; uniform float uSeaT,uK; void main(){ float a=smoothstep(0.,.5,vU.x)*smoothstep(1.,.5,vU.x); a*=.6+.4*sin(uSeaT*.7+vS*9.+vU.x*7.); a*=smoothstep(0.,.55,vU.y)*smoothstep(1.4,4.,vD)*smoothstep(26.,12.,vD); gl_FragColor=vec4(vec3(.65,.95,.9)*a*.2*uK,1.); }',
+    fragmentShader: 'varying vec2 vU; varying float vS; varying float vD; uniform float uSeaT,uK; void main(){ float a=smoothstep(0.,.5,vU.x)*smoothstep(1.,.5,vU.x); a*=.6+.4*sin(uSeaT*.7+vS*9.+vU.x*7.); a*=smoothstep(0.,.55,vU.y)*smoothstep(1.4,4.,vD)*smoothstep(26.,12.,vD); gl_FragColor=vec4(vec3(.65,.95,.9)*a*.4*uK,1.); }',
   }));
   m.frustumCulled = false;
   m.renderOrder = 3;

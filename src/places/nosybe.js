@@ -256,7 +256,7 @@ export const cove = {
       G.lock();
       if (first === 'up') f.thumb7 = true;
       G.cine(false);
-      await G.say('signsDone', { on: async (id) => { if (id !== 'gear') return; ui.hush(); G.withFins = true; G.dress(); audio.fx('cloth'); G.shot(nell.position.clone().add(V(1.7, 0.7, -1.9)), nell.position.clone().add(V(0, 0.75, 0)), { time: 6, fov: 48 }); await G.wait(1.3); } });
+      await G.say('signsDone', { on: async (id) => { if (id !== 'gear') return; ui.hush(); G.withFins = true; G.dress(); audio.fx('cloth'); G.shot(nell.position.clone().add(V(2.1, 0.5, -2.4)), nell.position.clone().add(V(0, 0.8, 0)), { time: 6, fov: 46 }); await G.wait(1.3); } });
       G.save();
       left--;
       tell();
@@ -313,6 +313,8 @@ export const blues = {
         const d = Math.hypot(helm.x - HOME.x, helm.z - HOME.z);
         G.audio.motor(d < 62 ? 0.12 + 0.5 * (1 - d / 62) : 0);
         const front = G.camera.position;
+        const turn = G.busy && helm.on && t > 0 ? 2.5 : 0; // pour parler, on se retourne
+        for (const h of [mamy, tiana]) h.turnBack = (h.turnBack ?? 0) + (turn - (h.turnBack ?? 0)) * Math.min(1, dt * 4);
         for (const h of [mamy, tiana]) h.root.visible = Boolean(G.shot_) || h.position.distanceTo(front) > 1.4;
         if (helm.dry > 0.5 && t - (this.told ?? -20) > 9 && !G.busy) { this.told = t; G.ui.toast('Brun !', 'Mamy a relevé la barre : rien de cassé. Cherche le bleu, et fais le tour.'); G.audio.fx('wood'); }
       },
